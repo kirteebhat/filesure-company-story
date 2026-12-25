@@ -31,7 +31,7 @@ src/services/anomalies/    scale outliers, loan order, board consistency
 src/services/narrative/    plain-English sentences, timeline, chapters, issues
 src/components/story/      page sections
 src/components/ui/         small shared pieces
-src/components/chart/      the one chart component and its theme
+src/components/chart/      bar and line charts and their theme
 src/lib/                   formatting and class names
 src/preview/               design system page (second build entry)
 tests/unit/                unit tests and an independent expected-value script
@@ -39,7 +39,7 @@ scripts/audit/             dataset audit generator and verifier
 scripts/qa/                browser checks
 ```
 
-**Dependency direction:** components → data → services. Services import no React, components or bundled data, so they can be tested with any input. Components import only types from services.
+**Dependency direction:** components → data → services. Services import no React, components or bundled data, so they can be tested with any input. Components import types from services, plus one pure helper (`chartSeries`, used by `Charts.tsx`).
 
 ## 4. React and components
 
@@ -67,7 +67,7 @@ The year panel once calculated margin itself (risk R3); since Phase 9 it shows t
 - Runtime validation is hand-written (`validate.ts`); there is no schema library.
 - `ValidRecord` → `Filing` → `YearRecord` → `FinancialSummary` → `Story` are all typed.
 - `src/data/filings.ts` lists every record without requiring it to pass validation, and tolerates damaged ones.
-- A few non-null assertions (`!`) in the narrative code rely on rules enforced elsewhere (risk R4).
+- A few non-null assertions (`!`) in the narrative code rely on rules enforced elsewhere; the damaged-record test exercises them.
 
 ## 7. Errors and missing data
 
@@ -83,8 +83,8 @@ The year panel once calculated margin itself (risk R3); since Phase 9 it shows t
 | Kind | What it covers | How to run |
 |---|---|---|
 | Unit (130) | parsing, rules, summary against an independent Python calculation, narrative, charts, evidence views, every field of every record damaged in turn, format, colour contrast | `npm test` |
-| Coverage | of the files the tests load: 99% lines, 89% branches | `npx vitest run --coverage` |
-| Browser | layout at six widths, axe, touch targets, keyboard, deep links, chart failure | build, `npm run preview`, then `node scripts/qa/check-story.mjs` |
+| Coverage | of the files the tests load: 99% lines, 96% branches | `npx vitest run --coverage` |
+| Browser | layout at six widths, axe, touch targets, keyboard, deep links, timeline, charts, chart failure | build, `npm run preview`, then `node scripts/qa/check-story.mjs` |
 | Audit | dataset findings (74 checks) | `python scripts/audit/verify.py` |
 
 The coverage figure does **not** include components; they are only exercised by the browser checks, which are run by hand and assert facts of the real dataset. Not tested at all: Firefox, Safari, real devices, a screen reader, Lighthouse, printing.
@@ -102,7 +102,7 @@ The coverage figure does **not** include components; they are only exercised by 
 ## 10. Build, deployment, configuration
 
 - `npm run build` runs the type check, then builds two pages: `index.html` and `design-system.html`.
-- Gzipped JavaScript: about 85 kB for the page, plus 119 kB for charts, loaded on demand.
+- Gzipped JavaScript: about 96 kB for the page, plus 129 kB for charts, loaded on demand.
 - No environment variables or secrets. Both pages are `noindex`.
 - `npm audit` reports no vulnerabilities.
 - **Not deployed, and no deployment configuration.** Asset paths start at `/`, so hosting under a sub-folder needs Vite's `base` set and the two image paths changed.
@@ -118,7 +118,7 @@ The audit's risks R1 to R5 are closed. None of R1 to R4 occurred with the real f
 | R2 | Repeated IDs were always called "the same" | The wording follows the duplicate check |
 | R3 | The year panel calculated margin itself | Fixed in Phase 9 |
 | R4 | Missing loan amounts printed as "NaN"; notes could share a React key | The amount is described as not stated; unknowns no longer match; keys are unique |
-| R5 | Not a git repository | Initialised, files staged |
+| R5 | Not a git repository | Initialised and committed locally |
 
 Found while fixing: a loan registration with an unreadable date stopped the whole story being built. Fixed, and covered by the damaged-record test.
 

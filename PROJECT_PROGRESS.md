@@ -48,15 +48,22 @@ Technical
 | 7 | Financial processing engine | Approved |
 | 8 | Company story and timeline | Approved |
 | 9 | Financial charts and visual storytelling | Approved |
-| Pre-10 | Architecture risks and git setup | Delivered; awaiting approval |
+| Pre-10 | Architecture risks and git setup | Approved; first commit made |
+| Pre-10 | Assignment compliance review | Reviewed; provisional until the brief can be read (401) |
 | 10-15 | Titles not yet provided | Not started |
+
+## Assignment compliance (25 Dec 2026)
+
+- docs/ASSIGNMENT_COMPLIANCE.md
+- The brief still returns 401, so the comparison uses the public job posting and this project's own requirements
+- Missing for submission: brief review, deployment, README, device and screen reader testing
 
 ## Pre-Phase 10 output
 
 - Fixed audit risks R1, R2 and R4, and a related crash (loan registration with an unreadable date)
 - src/data/filings.ts, SourceRef, Filings, loan rules, timeline wording, PageBoundary, static fallback in index.html
 - tests/unit/evidence.test.ts and robustness.test.ts
-- Git repository initialised on branch main; files staged, no commit yet, no remote
+- Git repository on branch main; first commit made (local only, no remote)
 
 ## Phase 9 output
 
@@ -65,14 +72,14 @@ Technical
 - Engine: added profitDelta. The year panel now shows the engine's margin (audit risk R3 fixed)
 - Panel and tooltips show exact rupees, the number as filed and the filing
 - tests/unit/charts.test.ts; chart checks added to scripts/qa/check-story.mjs
-- Audit risks R1, R2, R4, R5 were closed before Phase 10
+- Left open at the time: audit risks R1, R2, R4, R5 (all closed before Phase 10)
 
 ## Phase 3 output (retrospective, done after Phase 8)
 
 - docs/TECHNICAL_ARCHITECTURE.md, docs/DATA_FLOW.md
 - No code changed
-- With the real data file the page has no known blocking fault. With altered data it can go blank or misstate things: risks R1 to R4, fixes proposed and not made
-- R5: the folder is not a git repository
+- With the real data file the page has no known blocking fault. With altered data it can go blank or misstate things: risks R1 to R4, fixes proposed and not made (all fixed later)
+- R5: the folder was not a git repository (initialised later)
 
 ## Phase 8 output
 
@@ -96,25 +103,25 @@ Technical
 
 - src/App.tsx, src/components/story, src/components/ui, src/data, index.html
 - scripts/qa/check-story.mjs, tests/view.test.ts (replaces specimen.test.ts)
-- src/data/view.ts is hand-written from the audit (real values, tested against raw). The data layer must replace it
+- src/data/view.ts was hand-written from the audit at this stage; removed in Phase 8, when the page began reading the engine
 - Charts load separately (about 119 kB gzipped; rest of the page about 84 kB)
-- Not yet built from the interaction spec: handling of records that fail validation (needs the data layer); printing does not open filing records
+- Not yet built from the interaction spec: handling of records that fail validation (needs the data layer); printing does not open filing records (still true)
 
 ## Phase 5 output
 
 - docs/UX_ARCHITECTURE.md, docs/USER_JOURNEYS.md, docs/INTERACTION_SPECIFICATION.md
 - Proposed: opening sentence instead of metric tiles; year panel for money, separate event list; record map instead of a reliability score; no number-format switch on the story page
-- Dependency: the page templates need the data layer (normalisation, calculations, issue detection), which no phase so far has covered
+- Dependency noted then: the page needs the data layer (built in Phase 7)
 - No code changed
 
 ## Phase 4 output
 
 - docs/DESIGN_SYSTEM.md, src/styles/tokens.css, src/styles/app.css
 - src/components (ui, chart), src/preview, design-system.html
-- Vite, React, TypeScript, Tailwind 4, Recharts, Lucide scaffold; index.html is a placeholder
+- Vite, React, TypeScript, Tailwind 4, Recharts, Lucide scaffold; index.html was a placeholder at this stage
 - tests/, scripts/qa/check-preview.mjs
 - Decisions: light theme only; #864d94 for actions; charts plot FY2023-24 as filed (recommendation A)
-- To do later: lazy-load the chart (preview bundle is about 660 kB, 195 kB gzipped); replace src/preview/specimen.ts with the data layer
+- Noted then, both done since: lazy-load the chart; replace the preview's sample data with the data layer
 
 ## Phase 2 output
 
@@ -131,18 +138,24 @@ Technical
 
 ## Design decisions
 
-Proposed, not yet approved: use FileSure's published tokens; use #864d94 where #a860b9 fails contrast.
+- FileSure's published tokens; #864d94 for actions where #a860b9 fails contrast. Light theme only.
+- FY2023-24 is shown as filed and marked, never corrected.
 
 ## Architecture decisions
 
-Proposed, not yet approved: static React + TypeScript + Vite; money stored as integer rupees; dataset bundled locally.
+- Static React + TypeScript + Vite; dataset bundled with the page.
+- Money stored as integer rupees.
+- Page wording comes from fixed templates fed by the calculations; no AI text at run time.
 
 ## Known issues and open points
 
 - Brief not read. Deadline unknown (job posting: 72-hour window, about 3 hours of work).
-- filesure.in company page, About page and navigation not seen. Screenshots needed.
+- filesure.in company page, About page and navigation not seen.
+- Not deployed; no README.
 
 ## Testing results
+
+Documentation review (25 Dec 2026): 130 unit tests passed; coverage of loaded files 99% lines, 96% branches; build succeeded; npm audit found no vulnerabilities.
 
 Pre-Phase 10 (25 Dec 2026): typecheck and lint clean; 130 unit tests passed; build succeeded; audit verifier 74/74; story and preview browser checks passed in Edge. Temporary damaged builds checked in Edge: damaged data drew without errors, a forced drawing error showed the fallback, a forced loading error left the static message.
 
