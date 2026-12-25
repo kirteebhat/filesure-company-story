@@ -30,6 +30,16 @@ function describe(value: number | null, flagged?: boolean) {
   return `${formatInrShort(value)}${flagged ? ', needs verification' : ''}`
 }
 
+/* The marks on a bar, in words, for the readout above the chart. */
+export const statusNote = ({ flagged, revised }: BarDatum) => (flagged ? ', needs verification' : revised ? ', revised' : '')
+
+/*
+ * On the page a chart is announced as one image: its text alternative is the sentence above it and
+ * the table below. Without this a screen reader reads out every axis label. Choosing a year by
+ * keyboard is the year picker's job.
+ */
+export const asImage = (title: string) => ({ role: 'img', 'aria-label': `${title} chart by financial year. The same figures are under “View as table”.` })
+
 /*
  * A full-height click target for each year. Recharts' own click state is empty when nothing was
  * hovered first, which is what a tap on a phone does.
@@ -118,9 +128,10 @@ export function YearBars({ data, title, tone, selected, onSelect, syncId, standa
       {chosen && (
         <p className="t-small t-num mt-1 font-semibold text-ink" data-readout>
           {chosen.year}: {chosen.value === null ? 'no accounts' : `${chosen.value < 0 ? 'loss of ' : ''}${formatInrShort(Math.abs(chosen.value))}`}
+          {statusNote(chosen)}
         </p>
       )}
-      <div className="mt-3 h-56 md:h-64">
+      <div className="mt-3 h-56 md:h-64" {...(onSelect && asImage(title))}>
         <ResponsiveContainer width="100%" height="100%" onResize={(width) => setNarrow(width < 340)}>
           <BarChart
             data={plotted}

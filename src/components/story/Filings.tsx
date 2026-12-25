@@ -99,12 +99,27 @@ export function Filings() {
                 aria-expanded={expanded}
                 aria-controls={`record-${row.index}`}
                 onClick={() => toggle(row.index)}
-                className={cx('t-small grid min-h-12 w-full scroll-mt-4 grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-2 text-left hover:bg-surface', columns)}
+                className={cx('t-small grid min-h-12 w-full scroll-mt-4 grid-cols-[minmax(0,1fr)_fit-content(45%)_1rem] items-center gap-x-3 py-2 text-left hover:bg-surface', columns)}
               >
-                <span className="t-num order-3 text-muted md:order-none md:text-body">{row.filedLabel}</span>
+                <span className="t-num order-3 text-muted md:order-none md:text-body">
+                  <span className="sr-only">Filed </span>
+                  {row.filedLabel}
+                </span>
                 <span className="order-1 font-medium text-ink md:order-none">{row.form}</span>
-                <span className="t-num order-4 text-right text-muted md:order-none md:text-left md:text-body">{row.financialYear ?? '—'}</span>
-                <span className="order-2 text-right font-mono text-xs md:order-none md:text-left" translate="no">{row.id}</span>
+                <span className="t-num order-4 text-right text-muted md:order-none md:text-left md:text-body">
+                  {row.financialYear ? (
+                    <>
+                      <span className="sr-only">Year </span>
+                      {row.financialYear}
+                    </>
+                  ) : (
+                    <span aria-hidden="true">—</span>
+                  )}
+                </span>
+                <span className="order-2 min-w-0 text-right font-mono text-xs wrap-anywhere md:order-none md:text-left" translate="no">
+                  <span className="sr-only">Filing </span>
+                  {row.id}
+                </span>
                 <span className={cx('order-5 col-span-2 md:order-none md:col-span-1', /verification/.test(note) ? 'text-check' : 'text-muted')}>{note}</span>
                 <ChevronDown aria-hidden="true" className={cx('order-2 col-start-3 row-start-1 size-4 text-muted md:order-none md:col-start-auto md:row-start-auto', expanded && 'rotate-180')} strokeWidth={1.6} />
               </button>

@@ -12,7 +12,7 @@ export function YearPanel({ year }: { year: YearView }) {
   const filedAs = (value: unknown) => asFiled && <dd className="t-caption t-num">Filed as {String(value)} {asFiled.unit}</dd>
 
   return (
-    <Card className="lg:min-h-[28rem]">
+    <Card className="lg:max-h-[calc(100dvh-2rem)] lg:min-h-[min(28rem,calc(100dvh-2rem))] lg:overflow-y-auto">
       <h3 className="t-title">{year.year}</h3>
       <p className="t-caption">Year ending March {Number(year.year.slice(0, 4)) + 1}</p>
       {status !== 'asFiled' && (
@@ -22,7 +22,7 @@ export function YearPanel({ year }: { year: YearView }) {
       )}
 
       {revenue !== null && profit !== null ? (
-        <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-1">
+        <dl className="mt-4 flex flex-wrap gap-4 *:flex-[1_1_7rem] lg:grid lg:grid-cols-1">
           <div>
             <dt className="t-small text-muted">Revenue</dt>
             <dd className="t-title t-num">{formatInrShort(revenue)}</dd>
@@ -48,7 +48,7 @@ export function YearPanel({ year }: { year: YearView }) {
 
       {original && original.revenue !== null && original.profit !== null && revenue !== null && profit !== null && (
         <details className="mt-3">
-          <summary className="hit-area t-small inline-block font-medium text-action">What changed</summary>
+          <summary className="hit-area t-small inline-block font-medium text-action hover:underline">What changed</summary>
           <p className="t-small mt-2">
             First filed: revenue {formatInrExact(original.revenue)}, profit {formatInrExact(original.profit)}. Revised: revenue {formatInrExact(revenue)}, profit{' '}
             {formatInrExact(profit)}.
@@ -65,6 +65,7 @@ export function YearPanel({ year }: { year: YearView }) {
         {eventCount > 0 && (
           <a href={`#events-${year.year}`} className="hit-area t-small font-medium">
             {eventCount === 1 ? '1 event this year' : `${eventCount} events this year`}
+            <span className="sr-only">: {year.year}</span>
           </a>
         )}
       </div>

@@ -12,12 +12,13 @@ export function YearPicker({ value, onChange }: { value: string; onChange: (year
             className={cx(
               'relative flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center rounded-control border text-sm leading-tight',
               'transition-colors duration-(--motion-hover) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand',
-              year.year === value ? 'border-action bg-action-soft font-semibold text-action' : 'border-line text-body hover:border-line-input hover:bg-surface',
+              year.year === value ? 'border-action bg-action-soft font-semibold text-action forced-colors:border-4' : 'border-line text-body hover:border-line-input hover:bg-surface',
               year.status === 'missing' && 'border-dashed',
             )}
           >
             <input type="radio" name="year" value={year.year} checked={year.year === value} onChange={() => onChange(year.year)} className="absolute inset-0 cursor-pointer opacity-0" />
             <span className="t-num">FY{year.year.slice(5)}</span>
+            <span className="sr-only">, {year.year}</span>
             {year.status === 'check' && (
               <span className="text-xs font-semibold text-check">
                 <span aria-hidden="true">check</span>

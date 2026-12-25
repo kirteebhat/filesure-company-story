@@ -42,7 +42,7 @@ export function Closing() {
           <Points items={checkFirst} />
           <p className="mt-3">
             <a href="#checks" className="hit-area t-small font-medium" onClick={() => requestAnimationFrame(() => document.getElementById('checks-title')?.focus())}>
-              See the detail
+              See the detail<span className="sr-only"> of what needs verification</span>
             </a>
           </p>
         </>

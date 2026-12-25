@@ -37,10 +37,12 @@ export function RecordMap() {
   if (!years.length) return null
   return (
     <figure>
-      <figcaption className="t-subtitle">Which years have records</figcaption>
+      <figcaption id="record-map-title" className="t-subtitle">
+        Which years have records
+      </figcaption>
 
       {/* Wide screens: years across. Phones: years down, so nothing scrolls sideways. */}
-      <table className="mt-3 hidden w-full table-fixed border-collapse md:table">
+      <table aria-labelledby="record-map-title" className="mt-3 hidden w-full table-fixed border-collapse md:table">
         <thead>
           <tr>
             <td className="w-32" />
@@ -63,7 +65,7 @@ export function RecordMap() {
         </tbody>
       </table>
 
-      <table className="mt-3 w-full border-collapse md:hidden">
+      <table aria-labelledby="record-map-title" className="mt-3 w-full border-collapse md:hidden">
         <thead>
           <tr>
             <th scope="col" className="t-caption text-left font-normal">Year</th>

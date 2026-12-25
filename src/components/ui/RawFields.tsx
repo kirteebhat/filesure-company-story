@@ -7,7 +7,7 @@ export function RawFields({ record }: { record: object }) {
           <dt className="font-mono text-muted" translate="no">
             {key}
           </dt>
-          <dd className="font-mono break-words text-ink">{JSON.stringify(value)}</dd>
+          <dd className="font-mono wrap-anywhere text-ink">{JSON.stringify(value)}</dd>
         </div>
       ))}
     </dl>

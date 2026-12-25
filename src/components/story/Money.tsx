@@ -38,7 +38,9 @@ export function Money({ selected, onSelect }: { selected: string; onSelect: (yea
   const spoken =
     year.revenue === null || year.profit === null
       ? `${year.year}: no accounts in the data`
-      : `${year.year}: revenue ${formatInrShort(year.revenue)}, ${year.profit < 0 ? 'loss' : 'profit'} ${formatInrShort(Math.abs(year.profit))}`
+      : `${year.year}: revenue ${formatInrShort(year.revenue)}, ${year.profit < 0 ? 'loss' : 'profit'} ${formatInrShort(Math.abs(year.profit))}${
+          year.status === 'check' ? ', needs verification' : year.status === 'revised' ? ', revised accounts' : ''
+        }`
 
   return (
     <Section id="money" title="Revenue and profit" intro={story.headline.moneyIntro}>
@@ -73,12 +75,15 @@ export function Money({ selected, onSelect }: { selected: string; onSelect: (yea
           </ChartBoundary>
         </div>
         <div className="lg:sticky lg:top-4" data-panel>
-          <YearPanel year={year} />
+          {/* Keyed so a panel that had been scrolled starts again from the top. */}
+          <YearPanel key={year.year} year={year} />
         </div>
       </div>
       <Changes />
       <details className="mt-6">
-        <summary className="hit-area t-small inline-block font-medium text-action hover:underline">View as table</summary>
+        <summary className="hit-area t-small inline-block font-medium text-action hover:underline">
+          View as table<span className="sr-only">: revenue, profit and margin by year</span>
+        </summary>
         <div className="mt-3">
           <FiguresTable />
         </div>

@@ -34,7 +34,7 @@ Ordinary link to the checks section, labelled "See what needs verification". Foc
 ### 3. Year selector
 - Nine radio buttons, one group. One row on wide screens, two rows on phones.
 - Arrow keys move and select. Tab enters and leaves the group.
-- 2020-21 is selectable and explains the gap. 2023-24 carries a "?" in its label, read as "needs verification".
+- 2020-21 is selectable and explains the gap. 2023-24 shows "check" in its label, read as "needs verification". Each year is read in full ("FY24, 2023-24").
 - Drives the chart highlight and the year panel.
 
 ### 4. Charts
@@ -52,7 +52,7 @@ Selected year: a lavender band behind its column; bars keep full strength. No to
 - 2021-22 also shows "Original" figures and differences, collapsed under "What changed".
 - 2020-21 shows no numbers and no zeros.
 - Updates announced politely. Keeps a minimum height so the page does not jump.
-- On phones it sits under the year buttons.
+- Below 1024px it sits under the charts; each chart prints the chosen value, so a choice is answered at once.
 
 ### 6. View as table
 Native disclosure under the charts. Columns: year, revenue, profit, margin, status, source.

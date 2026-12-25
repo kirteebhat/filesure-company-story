@@ -2,6 +2,7 @@ import { story } from '../../data/story'
 
 const Filing = ({ id }: { id: string }) => (
   <a href={`#filing-${id}`} className="hit-area font-mono text-xs" translate="no">
+    <span className="sr-only">Filing </span>
     {id}
   </a>
 )
@@ -10,11 +11,13 @@ const Filing = ({ id }: { id: string }) => (
 export function Changes() {
   return (
     <div className="mt-10">
-      <h3 className="t-subtitle">Change from the year before</h3>
+      <h3 id="changes-title" className="t-subtitle">
+        Change from the year before
+      </h3>
       <p className="t-small mt-1 max-w-(--width-reading)">
         Revenue change is this year minus last year, divided by last year. Profit is compared in rupees, because a percentage between a loss and a profit means nothing. Only two years in a row with usable figures are compared.
       </p>
-      <table className="t-small mt-3 w-full border-collapse">
+      <table aria-labelledby="changes-title" className="t-small mt-3 w-full border-collapse">
         <thead>
           <tr className="border-b border-line-input text-left text-muted">
             <th scope="col" className="w-24 py-2 pr-3 font-medium sm:w-40">Year</th>

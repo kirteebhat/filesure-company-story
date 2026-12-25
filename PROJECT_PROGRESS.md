@@ -51,14 +51,24 @@ Technical
 | Pre-10 | Architecture risks and git setup | Approved; first commit made |
 | Pre-10 | Assignment compliance review | Reviewed; provisional until the brief can be read (401) |
 | 10 | Data quality, anomaly detection and source traceability | Approved; committed |
-| 11 | Full application integration | Approved |
-| 12-15 | Titles not yet provided | Not started |
+| 11 | Full application integration | Approved; committed |
+| 12 | Responsive design and accessibility | Approved; committed locally. Real phone check: Not yet done. Windows Narrator check: Not yet done |
+| 13-15 | Titles not yet provided | Not started |
 
 ## Assignment compliance (25 Dec 2026)
 
 - docs/ASSIGNMENT_COMPLIANCE.md
 - The brief still returns 401, so the comparison uses the public job posting and this project's own requirements
 - Missing for submission: brief review, deployment, README, device and screen reader testing
+
+## Phase 12 output
+
+- docs/RESPONSIVE_AND_ACCESSIBILITY.md
+- Fixed: overlapping tap areas; filing links under 44px; year panel partly off short screens; figures colliding at 320px with wider text spacing; links told apart by colour only; long values widening the page
+- Screen readers: charts announced as one image each, status spoken when a year is chosen, fuller names for years, filing rows, links and buttons, real headings inside records, named tables
+- scripts/qa/check-responsive.mjs and check-accessibility.mjs (no new dependencies)
+- No redesign; no change to the data, the calculations or the classifications
+- Not done: screen reader, real devices, Firefox, Safari, Lighthouse
 
 ## Phase 11 output
 
@@ -186,8 +196,13 @@ After review (approved)
 - Brief not read. Deadline unknown (job posting: 72-hour window, about 3 hours of work).
 - filesure.in company page, About page and navigation not seen.
 - Not deployed; no README.
+- Phase 12 manual checks: real phone, Not yet done; Windows Narrator, Not yet done. Manual accessibility verification is incomplete and no WCAG conformance is claimed (docs/RESPONSIVE_AND_ACCESSIBILITY.md, sections 8 and 9).
 
 ## Testing results
+
+Phase 12 pre-commit (25 Dec 2026): typecheck and lint clean; 156 unit tests passed; build succeeded; audit verifier 74/74; data file unchanged. Browser checks not re-run (only documents changed since the run below). Real phone check: Not yet done. Windows Narrator check: Not yet done.
+
+Phase 12 (25 Dec 2026): typecheck and lint clean; 156 unit tests passed; coverage of loaded files 88% statements, lines and branches; build succeeded; audit verifier 74/74; npm audit found no vulnerabilities. Browser checks passed in Edge: responsive 85, accessibility 45, journeys 132, story 77 (production build), preview 37 (development server). No screen reader, real device, Firefox, Safari or Lighthouse testing.
 
 Phase 11 pre-commit (25 Dec 2026): typecheck and lint clean; 154 unit tests passed; build succeeded; audit verifier 74/74; data file unchanged. Browser checks not re-run (only documents changed since the run below).
 

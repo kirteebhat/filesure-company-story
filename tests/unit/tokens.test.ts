@@ -33,6 +33,8 @@ const text: Array<[string, string]> = [
   ['--color-text-body', '--color-surface-strong'],
   ['--color-action', '--color-page'],
   ['--color-action', '--color-action-soft'],
+  ['--color-text-muted', '--color-action-soft'],
+  ['--color-check', '--color-action-soft'],
   ['--color-page', '--color-action'],
   ['--color-page', '--color-action-press'],
   ['--color-check', '--color-check-soft'],

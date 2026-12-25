@@ -1,6 +1,6 @@
 # Technical architecture
 
-What the repository contains as of 25 December 2026, updated in Phase 11. Written retrospectively (Phase 3). For how data moves, see [DATA_FLOW.md](DATA_FLOW.md).
+What the repository contains as of 25 December 2026, updated in Phase 12. Written retrospectively (Phase 3). For how data moves, see [DATA_FLOW.md](DATA_FLOW.md).
 
 ## 1. In one paragraph
 
@@ -85,10 +85,12 @@ The year panel once calculated margin itself (risk R3); since Phase 9 it shows t
 
 | Kind | What it covers | How to run |
 |---|---|---|
-| Unit (154) | parsing, rules, summary against an independent Python calculation, narrative, findings and record links, charts, evidence views, every field of every record damaged in turn, the whole page drawn to HTML with unusable data, format, colour contrast | `npm test` |
+| Unit (156) | parsing, rules, summary against an independent Python calculation, narrative, findings and record links, charts, evidence views, every field of every record damaged in turn, the whole page drawn to HTML with unusable data, format, colour contrast | `npm test` |
 | Coverage | of the files the tests load: 88% lines, 88% branches | `npx vitest run --coverage` |
 | Browser: page | layout at six widths, axe, touch targets, keyboard, timeline, charts, findings, chart failure | build, `npm run preview`, then `node scripts/qa/check-story.mjs` |
 | Browser: journeys | nine visitor journeys on a desktop and a phone size, Back and Forward, direct links, missing sources, the first screen at 320, 360, 375 and 390px, the preview page absent from the build | build, `npm run preview`, then `node scripts/qa/check-journeys.mjs` |
+| Browser: responsive | every agreed width, zoom sizes, text spacing, long values, tap areas, pinned panel | build, `npm run preview`, then `node scripts/qa/check-responsive.mjs` |
+| Browser: accessibility | axe, contrast, structure, names and states, keyboard, motion, forced colours | build, `npm run preview`, then `node scripts/qa/check-accessibility.mjs` |
 | Browser: design system | the preview page | `npm run dev`, then `node scripts/qa/check-preview.mjs` |
 | Audit | dataset findings (74 checks) | `python scripts/audit/verify.py` |
 
@@ -101,6 +103,7 @@ Unit coverage now includes the page components, which are drawn to HTML but not 
 - The record map is transposed on phones so nothing scrolls sideways; the filings list reflows into two lines.
 - Touch targets reach 44px through `.hit-area` and `pointer-coarse` rules.
 - Skip link, visible focus outline, reduced-motion override, heading order, `aria-live` announcement of the chosen year.
+- Full notes: [RESPONSIVE_AND_ACCESSIBILITY.md](RESPONSIVE_AND_ACCESSIBILITY.md).
 - Charts have a table alternative; status is shown by icon or word as well as colour.
 - Colour contrast of the tokens is unit-tested.
 - Light theme only.

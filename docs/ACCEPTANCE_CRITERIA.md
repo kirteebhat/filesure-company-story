@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Criteria: draft 1 (Phase 1), to be revised once the brief is read. The application is built, through Phase 11. It is not deployed. Where each criterion stands is recorded in [State at Phase 11](#state-at-phase-11).
+Criteria: draft 1 (Phase 1), to be revised once the brief is read. The application is built, through Phase 12. It is not deployed. Where each criterion stands is recorded in [State at Phase 12](#state-at-phase-12).
 
 ## Comprehension
 
@@ -54,7 +54,7 @@ Criteria: draft 1 (Phase 1), to be revised once the brief is read. The applicati
 | R3 | README explains data rules, assumptions, known limits and how to run it |
 | R4 | The page states the data is fictional and the project is not an official FileSure page |
 
-## State at Phase 11
+## State at Phase 12
 
 As of 25 December 2026. "Browser checks" are the scripts in `scripts/qa`, run by hand in headless Microsoft Edge.
 
@@ -66,11 +66,11 @@ As of 25 December 2026. "Browser checks" are the scripts in `scripts/qa`, run by
 | T1 | Built, partly checked | Browser checks follow the main routes; not every item was audited |
 | T2 | Partly | Margin, rupee conversions beside records and price per share are labelled. Growth percentages and “about ₹9 of every ₹100” are not |
 | T3 | Met | Findings are grouped and worded by classification |
-| U1 | Met except 1440 | No horizontal scroll at 360, 390, 768, 1024, 1280 and 1920px; 1440 was not checked |
-| U2 | Partly checked | Keyboard routes and focus moves are checked; touch target height is checked, width is not |
+| U1 | Met | No horizontal scroll at any of the listed widths, or at 320, 375 and 430px |
+| U2 | Met in Edge | Tab reaches every control with a visible outline; tap areas are 44×44px at touch sizes. No physical device |
 | U3 | Met for design tokens | Contrast is unit-tested; axe reports no violations |
 | U4 | Met | Charts have a table; status uses words or icons as well as colour |
-| U5 | Partly | axe reports no violations; Lighthouse not run |
+| U5 | Partly | axe reports no violations for WCAG 2.2 A and AA; Lighthouse not run |
 | U6 | Not measured | Layout shift was 0.003 or less in headless Edge; no Lighthouse run |
 | U7 | Met in Edge | No console errors or warnings in browser checks; reduced-motion rule in place |
 | U8 | Met | Unit-tested formatting |

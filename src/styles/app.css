@@ -155,7 +155,10 @@
     max-width: var(--width-page);
   }
 
-  /* Invisible hit area so small controls still meet the touch target on touch screens. */
+  /*
+   * Invisible hit area so small controls still meet the touch target on touch screens. It is 44px both
+   * ways, so anything stacking these links must keep them 44px apart or the areas overlap.
+   */
   @media (pointer: coarse) {
     .hit-area {
       position: relative;
@@ -163,10 +166,11 @@
     .hit-area::after {
       content: '';
       position: absolute;
-      inset-inline: 0;
       top: 50%;
+      left: 50%;
+      width: max(100%, var(--touch-target));
       height: var(--touch-target);
-      transform: translateY(-50%);
+      transform: translate(-50%, -50%);
     }
   }
 }

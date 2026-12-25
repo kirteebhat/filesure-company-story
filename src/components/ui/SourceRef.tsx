@@ -41,7 +41,7 @@ export function SourceRef({ id, showDate = true }: { id: string; showDate?: bool
           </div>
         ))}
         <a href={`#filing-${id}`} className="hit-area t-small inline-block font-medium">
-          Show in all filings
+          Show in all filings<span className="sr-only">: {id}</span>
         </a>
       </div>
     </div>

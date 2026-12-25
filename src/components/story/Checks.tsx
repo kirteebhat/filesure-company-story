@@ -23,9 +23,9 @@ function Item({ finding }: { finding: Finding }) {
   return (
     <li id={`finding-${finding.id}`} className="scroll-mt-4 border-b border-line">
       <details className="group">
-        <summary className="flex min-h-14 list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+        <summary className="group/summary flex min-h-14 list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
-            <span className="block font-medium text-ink">
+            <span className="block font-medium text-ink underline-offset-3 group-hover/summary:underline">
               <KeepYears text={finding.title} />
             </span>
             <span className="t-caption block">
@@ -53,7 +53,7 @@ function Item({ finding }: { finding: Finding }) {
               <p className="t-small">
                 No filing ID to cite.{' '}
                 {finding.rows.map((row) => (
-                  <a key={row} href={`#row-${row}`} className="hit-area mr-2 font-medium">
+                  <a key={row} href={`#row-${row}`} className="hit-area mr-2 font-medium underline">
                     Record {row + 1} in the list
                   </a>
                 ))}

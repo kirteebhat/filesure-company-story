@@ -57,16 +57,18 @@ function Entry({ event, anchor }: { event: StoryEvent; anchor?: string }) {
           <ChevronDown aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted group-open:rotate-180" strokeWidth={1.6} />
         </summary>
         <div className="reveal space-y-3 px-2 pt-1 pb-4">
-          <div>
-            <p className="t-small font-semibold text-ink">Why it matters</p>
-            <p className="t-small">{event.why}</p>
-          </div>
-          {event.context && (
+          <dl className="space-y-3">
             <div>
-              <p className="t-small font-semibold text-ink">{event.kind === 'results' ? 'The year in figures' : 'Same year'}</p>
-              <p className="t-small">{event.context}</p>
+              <dt className="t-small font-semibold text-ink">Why it matters</dt>
+              <dd className="t-small">{event.why}</dd>
             </div>
-          )}
+            {event.context && (
+              <div>
+                <dt className="t-small font-semibold text-ink">{event.kind === 'results' ? 'The year in figures' : 'Same year'}</dt>
+                <dd className="t-small">{event.context}</dd>
+              </div>
+            )}
+          </dl>
           <SourceList ids={event.sources} />
         </div>
       </details>
@@ -130,7 +132,7 @@ export function Timeline() {
       </p>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <nav aria-label="Chapters" className="flex flex-wrap gap-x-4 gap-y-2">
+        <nav aria-label="Chapters" className="flex flex-wrap gap-x-4 gap-y-2 pointer-coarse:gap-y-6">
           {story.chapters.map((chapter) => (
             <a key={chapter.id} href={`#${chapter.id}`} className="hit-area t-small font-medium">
               {chapter.title}
@@ -139,10 +141,10 @@ export function Timeline() {
         </nav>
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => setAll(true)}>
-            Open all
+            Open all<span className="sr-only"> entries</span>
           </Button>
           <Button variant="ghost" onClick={() => setAll(false)}>
-            Close all
+            Close all<span className="sr-only"> entries</span>
           </Button>
         </div>
       </div>
