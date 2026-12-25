@@ -22,7 +22,7 @@ function extremes(series: ReturnType<typeof chartSeries>) {
   return { valued, low: sorted[0]!, high: sorted.at(-1)! }
 }
 
-const caution = (p: Valued) => (p.flagged ? ' (needs checking)' : '')
+const caution = (p: Valued) => (p.flagged ? ' (needs verification)' : '')
 const at = (p: Valued, text = money(p.value)) => `${text} in ${p.year}${caution(p)}`
 
 function summaries(summary: FinancialSummary, years: readonly YearView[]): ChartStory['summaries'] {
@@ -39,7 +39,7 @@ function summaries(summary: FinancialSummary, years: readonly YearView[]): Chart
       ? `${losses.length ? `Losses in ${list(losses.map((p) => p.year))}, the largest ${money(-profit.low.value)}.` : 'No losses.'}${profit.high.value > 0 ? ` Largest profit ${at(profit.high)}.` : ''}${gaps}`
       : 'No profit figures.',
     margin: margin
-      ? `From ${at(margin.low, signedPercent(margin.low.value))} to ${at(margin.high, signedPercent(margin.high.value))}.${flagged.length ? ` ${list(flagged)} comes from figures that need checking.` : ''}${gaps}`
+      ? `From ${at(margin.low, signedPercent(margin.low.value))} to ${at(margin.high, signedPercent(margin.high.value))}.${flagged.length ? ` ${list(flagged)} comes from figures that need verification.` : ''}${gaps}`
       : 'No year has the figures needed for a margin.',
   }
 }
@@ -53,7 +53,7 @@ function changeRow(year: YearRecord, previous: YearRecord): ChangeRow {
     'previous-missing': `No usable accounts for ${previous.year}`,
     'previous-unresolved': `${previous.year} has competing accounts`,
     'zero-or-negative-base': 'Revenue is zero or negative',
-    flagged: `${list(flagged)} needs checking`,
+    flagged: `${list(flagged)} ${flagged.length === 1 ? 'needs' : 'need'} verification`,
   }
   const amount = profitDelta === null ? '' : money(Math.abs(profitDelta))
   const profitWords = {

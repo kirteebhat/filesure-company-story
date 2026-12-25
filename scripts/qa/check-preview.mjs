@@ -1,10 +1,11 @@
 // Browser checks for the design-system preview, using the installed Microsoft Edge.
-// Start the server first: npm run build && npm run preview
+// The preview is not part of the production build, so this runs against the dev server.
+// Start it first: npm run dev
 // Run: node scripts/qa/check-preview.mjs [screenshotDir]
 import { AxeBuilder } from '@axe-core/playwright'
 import { chromium } from 'playwright-core'
 
-const url = 'http://localhost:4173/design-system.html'
+const url = 'http://localhost:5173/design-system.html'
 const shots = process.argv[2]
 const browser = await chromium.launch({ channel: 'msedge' })
 let problems = 0

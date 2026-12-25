@@ -1,3 +1,4 @@
+import { SCALE_FACTOR } from '../../services/anomalies/scale'
 import { Section } from './Section'
 
 const rules = [
@@ -5,9 +6,11 @@ const rules = [
   ['Years', 'A financial year is taken to run from April to March. The data does not say so.'],
   ['Revisions', 'When accounts are revised we use the newer figures and keep the older ones visible.'],
   ['Repeats', 'A filing listed twice is counted once. Both rows stay in the list.'],
-  ['Growth', 'We do not give one-year growth across a missing year or a figure that needs checking.'],
+  ['Growth', 'We do not give one-year growth across a missing year or a figure that needs verification.'],
   ['Profit', 'The data does not say whether profit is before or after tax.'],
   ['Dates', '“Filed” is when a record reached the register, not when the event happened.'],
+  ['Source', 'This page has only the supplied data file, not the documents filed with the Ministry of Corporate Affairs. No value has been checked against them.'],
+  ['Limits', `Only revenue is tested for unusual jumps, of ${SCALE_FACTOR} times or more. A smaller error, or a doubtful profit, can pass unnoticed.`],
 ]
 
 export function Method() {

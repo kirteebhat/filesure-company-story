@@ -21,6 +21,8 @@ function detail(year: YearView, measure: 'revenue' | 'profit' | 'margin'): strin
 }
 
 const data = (measure: 'revenue' | 'profit' | 'margin') => chartSeries(story.years, measure).map((point, i) => ({ ...point, detail: detail(story.years[i]!, measure) }))
+// Built once: the figures never change while the page is open.
+const [revenue, profit, margin] = [data('revenue'), data('profit'), data('margin')]
 
 /** Loaded on demand: the charting library is the largest part of the page. */
 export default function Charts({ selected, onSelect }: { selected: string; onSelect: (year: string) => void }) {
@@ -28,9 +30,9 @@ export default function Charts({ selected, onSelect }: { selected: string; onSel
   const shared = { selected, onSelect, syncId: 'years' }
   return (
     <div className="space-y-8">
-      <YearBars title="Revenue" tone="revenue" data={data('revenue')} summary={summaries.revenue} standalone={false} {...shared} />
-      <YearBars title="Profit or loss" tone="profit" data={data('profit')} summary={summaries.profit} standalone={false} {...shared} />
-      <MarginLine title="Profit margin" data={data('margin')} summary={summaries.margin} {...shared} />
+      <YearBars title="Revenue" tone="revenue" data={revenue} summary={summaries.revenue} standalone={false} {...shared} />
+      <YearBars title="Profit or loss" tone="profit" data={profit} summary={summaries.profit} standalone={false} {...shared} />
+      <MarginLine title="Profit margin" data={margin} summary={summaries.margin} {...shared} />
     </div>
   )
 }

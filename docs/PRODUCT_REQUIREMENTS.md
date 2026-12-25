@@ -33,7 +33,7 @@ No financial or technical knowledge is assumed.
 | M1 | A headline summary in plain language: what the company is, latest revenue and profit, direction over time, and how many data issues exist |
 | M2 | Revenue and profit by financial year, in one comparable unit, with 2020-21 shown as missing, never as zero |
 | M3 | A dated timeline of incorporation, shares, loans, director changes and filings that matter |
-| M4 | Data-quality issues visible on the page, split into "confirmed" and "needs checking" |
+| M4 | Data-quality issues visible on the page, grouped as "Confirmed in the records", "Needs verification" and "Missing information" |
 | M5 | Every figure and insight traceable to filing ID, form and filed date, including the original values and unit |
 | M6 | Revised accounts used by default, with the original still visible |
 | M7 | Duplicates counted once, both records still viewable |
@@ -69,7 +69,7 @@ Not planned: login, database, backend, AI API, dark mode, multiple companies, 3D
 
 | Risk | Why it matters | Response |
 |---|---|---|
-| FY2023-24 literal value flattens the chart to near zero and reads as a collapse | Most likely way to mislead | Mark the bar "unit needs checking", keep the filed value, keep neighbours readable |
+| FY2023-24 literal value flattens the chart to near zero and reads as a collapse | Most likely way to mislead | Mark the bar "needs verification", keep the filed value, keep neighbours readable |
 | Silently "fixing" that value | Breaks the trust rules | M8 |
 | Too many warnings make the company look unreliable | Unfair and noisy | Two severity levels, short wording, detail on demand |
 | Financial jargon | Audience is mixed | Plain labels, lakh/crore with one-line explanation |

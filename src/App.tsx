@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
 import { Checks } from './components/story/Checks'
 import { Closing } from './components/story/Closing'
 import { Filings } from './components/story/Filings'
@@ -16,6 +16,19 @@ const initialYear = () => {
   return story.years.some((y) => y.year === requested) ? requested! : (story.latest?.year ?? story.years.at(-1)?.year ?? '')
 }
 
+/* Nothing below the figures depends on the chosen year, so choosing one does not redraw it. */
+const AfterFigures = memo(function AfterFigures() {
+  return (
+    <>
+      <Timeline />
+      <Checks />
+      <Filings />
+      <Method />
+      <Closing />
+    </>
+  )
+})
+
 export function App() {
   const [year, setYear] = useState(initialYear)
 
@@ -23,9 +36,16 @@ export function App() {
     setYear(next)
     const url = new URL(window.location.href)
     url.searchParams.set('year', next)
-    window.history.replaceState(null, '', url)
+    window.history.replaceState(window.history.state, '', url)
   }, [])
   useArrivals(selectYear)
+
+  // Back and Forward change the address, so the figures have to follow it.
+  useEffect(() => {
+    const follow = () => setYear(initialYear())
+    window.addEventListener('popstate', follow)
+    return () => window.removeEventListener('popstate', follow)
+  }, [])
 
   // Printing should include what is folded away.
   useEffect(() => {
@@ -43,11 +63,7 @@ export function App() {
       <main id="main">
         <Opening />
         <Money selected={year} onSelect={selectYear} />
-        <Timeline />
-        <Checks />
-        <Closing />
-        <Filings />
-        <Method />
+        <AfterFigures />
       </main>
       <Footer />
     </>

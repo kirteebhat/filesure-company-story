@@ -1,15 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
-const page = (name: string) => fileURLToPath(new URL(name, import.meta.url))
-
+// Only index.html is built. design-system.html is a development page: `npm run dev` serves it.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  build: {
-    rolldownOptions: {
-      input: { main: page('index.html'), designSystem: page('design-system.html') },
-    },
-  },
 })

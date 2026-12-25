@@ -29,7 +29,7 @@ Issue codes (DQ-nn) are explained in [DATA_ISSUES.md](DATA_ISSUES.md).
 | 2020-21 | no accounts | | | | | |
 | 2021-22 | S1171 | ₹4,12,90,000 | ₹29,80,000 | 7.2% | none: 2020-21 missing |  |
 | 2022-23 | S1204 | ₹6,38,00,000 | ₹54,00,000 | 8.5% | +54.5% |  |
-| 2023-24 | S1239 | ₹8,91,000 | ₹77,000 | 8.6% | withheld (as filed: -98.6%) | needs checking |
+| 2023-24 | S1239 | ₹8,91,000 | ₹77,000 | 8.6% | withheld (as filed: -98.6%) | needs verification |
 | 2024-25 | S1266 | ₹11,24,60,000 | ₹1,02,30,000 | 9.1% | withheld (as filed: +12521.8%) |  |
 
 Longer comparisons, where a single-year change is unavailable:
@@ -221,7 +221,7 @@ On these records the board is Meera Joshi and Farah Khan. "No later change in th
 | 5. Normalised values | date 2020-01-20; amount ₹1,20,00,000 |
 | 6. Issue identified | Registered after the recorded repayment of the same lender and amount (DQ-07) |
 | 7. Severity / confidence | High / Confirmed order; cause unknown |
-| 8. Proposed treatment | Show as filed with a "needs checking" mark |
+| 8. Proposed treatment | Show as filed with a "needs verification" mark |
 | 9. Impact on calculations and story | Cannot say whether this loan is open or repaid |
 
 ### Row 10: S1129, Accounts
@@ -305,7 +305,7 @@ On these records the board is Meera Joshi and Farah Khan. "No later change in th
 | 5. Normalised values | date 2019-06-30; amount ₹1,20,00,000 |
 | 6. Issue identified | Repayment dated before the registration (DQ-07); ID sits among 2022–23 filings (DQ-10) |
 | 7. Severity / confidence | High / Confirmed order; cause unknown |
-| 8. Proposed treatment | Keep the filed date; mark "needs checking" |
+| 8. Proposed treatment | Keep the filed date; mark "needs verification" |
 | 9. Impact on calculations and story | Do not sort it into a confident loan story |
 
 ### Row 16: S1204, Accounts

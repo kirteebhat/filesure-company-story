@@ -70,7 +70,7 @@ Optional: year and filing links (O1) done; print view (O4) partly built and unte
 
 A review found no secrets, and these differences between documents and build:
 
-- `ACCEPTANCE_CRITERIA.md` still says "nothing is built".
+- `ACCEPTANCE_CRITERIA.md` said "nothing is built" at that commit. Corrected after Phase 11; current state is recorded there.
 - `INTERACTION_SPECIFICATION.md` differs from the page in a few details (the 2023-24 marker in the year picker, printing, the label for unreadable records).
 - `DATA_DICTIONARY.md` proposes field names that differ from the code.
-- The design preview page is part of the production build.
+- The design preview page was part of the production build at that commit. Changed in Phase 11: it is now served only by `npm run dev`.

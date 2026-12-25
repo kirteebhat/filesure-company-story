@@ -2,13 +2,14 @@ import { CircleHelp, IndianRupee, TrendingDown, TrendingUp, type LucideIcon } fr
 import type { ReactNode } from 'react'
 import { companyName } from '../../data/filings'
 import { story } from '../../data/story'
+import { cx } from '../../lib/cx'
 import { formatDate, formatInrShort } from '../../lib/format'
 import { Badge } from '../ui/Badge'
 import { SourceList, SourceRef } from '../ui/SourceRef'
 
-function Answer({ icon: Icon, label, text, children }: { icon: LucideIcon; label: string; text: string; children?: ReactNode }) {
+function Answer({ icon: Icon, label, text, className, children }: { icon: LucideIcon; label: string; text: string; className?: string; children?: ReactNode }) {
   return (
-    <div className="min-w-0 py-4 md:py-0">
+    <div className={cx('min-w-0 py-4 md:py-0', className)}>
       <dt className="flex items-center gap-2 text-sm text-muted">
         <Icon aria-hidden="true" className="size-4" strokeWidth={1.6} />
         {label}
@@ -18,6 +19,15 @@ function Answer({ icon: Icon, label, text, children }: { icon: LucideIcon; label
         {children && <div className="mt-3">{children}</div>}
       </dd>
     </div>
+  )
+}
+
+/* Rendered in two places, one for each layout; the other is hidden, also from screen readers. */
+function ChecksLink() {
+  return (
+    <a href="#checks" className="hit-area text-sm font-medium" onClick={() => requestAnimationFrame(() => document.getElementById('checks-title')?.focus())}>
+      See what needs verification
+    </a>
   )
 }
 
@@ -47,6 +57,15 @@ export function Opening() {
             </div>
           </>
         )}
+
+        {/* On a phone the third answer would be below the first screen, so it sits here instead. */}
+        <div className="mt-4 flex items-start gap-2 md:hidden">
+          <CircleHelp aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted" strokeWidth={1.6} />
+          <div className="min-w-0">
+            <p className="text-ink">{headline.records}</p>
+            <ChecksLink />
+          </div>
+        </div>
       </div>
 
       <div className="container-story py-8 md:py-12">
@@ -55,15 +74,13 @@ export function Opening() {
           <Answer icon={headline.rising ? TrendingUp : TrendingDown} label="Direction" text={headline.direction ?? 'There are not two comparable years to show a direction.'}>
             <SourceList ids={headline.directionSources} showDate={false} />
           </Answer>
-          <Answer icon={IndianRupee} label="Profit record" text={headline.profitRecord}>
+          <Answer icon={IndianRupee} label="Profit record" text={headline.profitRecord} className="max-md:border-b-0">
             <a href="#money" className="hit-area text-sm font-medium">
               See year by year
             </a>
           </Answer>
-          <Answer icon={CircleHelp} label="The records" text={headline.records}>
-            <a href="#checks" className="hit-area text-sm font-medium" onClick={() => requestAnimationFrame(() => document.getElementById('checks-title')?.focus())}>
-              See what needs checking
-            </a>
+          <Answer icon={CircleHelp} label="The records" text={headline.records} className="hidden md:block">
+            <ChecksLink />
           </Answer>
         </dl>
       </div>

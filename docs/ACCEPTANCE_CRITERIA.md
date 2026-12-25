@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: draft 1 (Phase 1). To be revised once the brief is read. None has been tested; nothing is built.
+Criteria: draft 1 (Phase 1), to be revised once the brief is read. The application is built, through Phase 11. It is not deployed. Where each criterion stands is recorded in [State at Phase 11](#state-at-phase-11).
 
 ## Comprehension
 
@@ -19,7 +19,7 @@ Status: draft 1 (Phase 1). To be revised once the brief is read. None has been t
 | D4 | Every account converts to the rupee values in REFERENCE_ANALYSIS.md section 6 |
 | D5 | FY2020-21 is `missing`, never 0, and the chart shows a labelled gap |
 | D6 | FY2021-22 uses S1171 and links to S1166 |
-| D7 | S1239 stays 8,91,000 as filed and carries a "needs checking" flag |
+| D7 | S1239 stays 8,91,000 as filed and carries a "needs verification" flag |
 | D8 | S1190 before S1102 is reported |
 | D9 | No year-on-year percentage for 2021-22 (gap) without explanation, or for 2023-24 and 2024-25 (flagged); 2016-17 to 2017-18 is marked as possibly part-year |
 | D10 | An unknown unit or missing field raises an issue instead of producing a number |
@@ -53,3 +53,28 @@ Status: draft 1 (Phase 1). To be revised once the brief is read. None has been t
 | R2 | The public URL opens in a private window and matches the tested build |
 | R3 | README explains data rules, assumptions, known limits and how to run it |
 | R4 | The page states the data is fictional and the project is not an official FileSure page |
+
+## State at Phase 11
+
+As of 25 December 2026. "Browser checks" are the scripts in `scripts/qa`, run by hand in headless Microsoft Edge.
+
+| ID | State | Evidence and gaps |
+|---|---|---|
+| C1 | Not tested | Nobody has done the timed read |
+| C2 | Met for the opening answer | Browser checks at 1280×720 and 390×844; phones also at 320, 360 and 375px wide |
+| D1 to D10 | Met | Unit tests; money figures are also compared with an independent Python calculation |
+| T1 | Built, partly checked | Browser checks follow the main routes; not every item was audited |
+| T2 | Partly | Margin, rupee conversions beside records and price per share are labelled. Growth percentages and “about ₹9 of every ₹100” are not |
+| T3 | Met | Findings are grouped and worded by classification |
+| U1 | Met except 1440 | No horizontal scroll at 360, 390, 768, 1024, 1280 and 1920px; 1440 was not checked |
+| U2 | Partly checked | Keyboard routes and focus moves are checked; touch target height is checked, width is not |
+| U3 | Met for design tokens | Contrast is unit-tested; axe reports no violations |
+| U4 | Met | Charts have a table; status uses words or icons as well as colour |
+| U5 | Partly | axe reports no violations; Lighthouse not run |
+| U6 | Not measured | Layout shift was 0.003 or less in headless Edge; no Lighthouse run |
+| U7 | Met in Edge | No console errors or warnings in browser checks; reduced-motion rule in place |
+| U8 | Met | Unit-tested formatting |
+| R1 | Met | Results in [PROJECT_PROGRESS.md](../PROJECT_PROGRESS.md) |
+| R2 | Not met | Not deployed |
+| R3 | Not met | No README |
+| R4 | Met | Stated in the opening and footer |

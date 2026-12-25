@@ -1,6 +1,6 @@
 # UX architecture: company story page
 
-Status: proposed in Phase 5, for review. Figures are from [DATASET_AUDIT.md](DATASET_AUDIT.md). Behaviour is in [INTERACTION_SPECIFICATION.md](INTERACTION_SPECIFICATION.md), reader paths in [USER_JOURNEYS.md](USER_JOURNEYS.md).
+Status: proposed in Phase 5, approved and since built. Where the built page differs, see "As built" below. Figures are from [DATASET_AUDIT.md](DATASET_AUDIT.md). Behaviour is in [INTERACTION_SPECIFICATION.md](INTERACTION_SPECIFICATION.md), reader paths in [USER_JOURNEYS.md](USER_JOURNEYS.md).
 
 ## 1. The idea
 
@@ -16,21 +16,24 @@ One page, one column of reading, no tabs, no side navigation.
 | 1 | Opening: name, identity line, the answer in a sentence | 1, 2 | reading | largest type |
 | 2 | Three short answers: Direction, Profit record, The records | 2, 3, 7 | story | the 30-second read |
 | 3 | Revenue and profit | 2, 3, 4 | story | main visual |
-| 4 | What happened | 4, 5 | reading | quiet list |
+| 4 | The story, year by year | 4, 5 | reading | timeline |
 | 5 | Check before relying on this | 6, 7 | story | tinted, calm |
 | 6 | All filings | 7 | story | dense, reference |
-| 7 | How we read these filings (and footer) | 7 | reading | small |
+| 7 | How we read these filings | 7 | reading | small |
+| 8 | Summing up (and footer) | 2, 6 | reading | closing |
+
+On a phone, "The records" moves up to sit under the opening figures, so that it is on the first screen.
 
 Questions: 1 who, 2 financial position, 3 growing or declining, 4 over the years, 5 events, 6 needs attention, 7 reliability.
 
 **Choices made**
 - "Executive summary" and "financial highlights" are one thing (sections 1 and 2), so no figure is repeated in two styles.
-- "Year-by-year narrative" lives beside the chart (money). "What happened" holds events only. Neither repeats the other.
-- "Filing source explorer" is section 6; "methodology and disclosures" is section 7.
+- "Year-by-year narrative" lives beside the chart (money). The timeline holds events. Neither repeats the other.
+- "Filing source explorer" is section 6; "methodology and limitations" is section 7; the closing assessment follows it.
 - No reliability score. A score would be invented. We show which years have records and what is wrong with them.
 - No short/exact number switch: short form in text, exact rupees wherever a filing is opened.
 
-**As built (Phase 8).** The separate event list became one timeline in three chapters, with expandable entries in four kinds (milestone, money, people and ownership, check this), and a "Summing up" section follows it. Where the wireframes below differ, the built page is current.
+**As built (Phase 11).** The separate event list became one timeline in three chapters, with expandable entries in four kinds (milestone, money, people and ownership, about the records). The order above is the built one. The wireframes and sentence tables below began as the proposal; where they differ in detail, the built page is current.
 
 ## 3. Wireframes
 
@@ -49,10 +52,10 @@ Questions: 1 who, 2 financial position, 3 growing or declining, 4 over the years
 │                                                                          │
 │     ─────────────────────────────────────────────────────────────        │
 │     Direction            Profit record          The records              │
-│     Revenue up 76%       Profit in 6 of 8       2 things need checking   │
-│     over two years,      reported years.        and 1 year is missing.   │
-│     from ₹6.38 crore.    Losses in 2016-17      See what →               │
-│     [S1204][S1266]       and 2019-20.                                    │
+│     Revenue up 76%       Profit in 6 of 8       3 things need            │
+│     over two years,      reported years.        verification and 1 year  │
+│     from ₹6.38 crore.    Losses in 2016-17      is missing.              │
+│     [S1204][S1266]       and 2019-20.           See what →               │
 ├──────────────────────────────────────────────────────────────────────────┤
 │     Revenue and profit                                                   │
 │     ┌ Revenue (₹ crore) ─────────────┐  ┌ 2024-25 ────────────────┐      │
@@ -63,7 +66,7 @@ Questions: 1 who, 2 financial position, 3 growing or declining, 4 over the years
 │     (17)(18)(19)(20)(21)(22)(23)(24)(25)│ [S1266 filed 30 Oct 25] │      │
 │     View as table                       └─────────────────────────┘      │
 ├──────────────────────────────────────────────────────────────────────────┤
-│          What happened                                                   │
+│          The story, year by year                                         │
 │          2016-17  ● Company incorporated, 2 directors          [S1001]   │
 │          2018-19  ● Raised ₹45 lakh by issuing shares          [S1077]   │
 │          2019-20  ● Loan records disagree on dates   ? check  ▸          │
@@ -76,16 +79,21 @@ Questions: 1 who, 2 financial position, 3 growing or declining, 4 over the years
 │     Record map   17   18   19   20   21   22   23   24   25             │
 │       Accounts   ■    ■    ■    ■    □    ◆    ■    ?    ■              │
 │       Annual ret ■    ■    □    □    □    □    ■    □    □              │
-│     ▸ 2023-24 figures look far too small              Needs checking     │
-│     ▸ Loan repaid before it was registered            Needs checking     │
-│     ▸ No accounts for 2020-21                         Not in the data    │
-│     ▸ Smaller notes (4)                                                  │
+│     Needs verification                                                   │
+│     ▸ Loan repaid before it was registered                               │
+│     ▸ 2023-24 figures look far too small                                 │
+│     Missing information                                                  │
+│     ▸ No accounts for 2020-21                                            │
+│     Confirmed in the records                                             │
+│     ▸ 2021-22 accounts were revised                                      │
 ├──────────────────────────────────────────────────────────────────────────┤
 │     All filings (19 records)                       Type: [All types ▾]   │
 │     Filed       Form       Year      Ref     Note                        │
 │     11 Jul 2016 Incorp.    —         S1001                           ▸   │
 ├──────────────────────────────────────────────────────────────────────────┤
-│          How we read these filings · disclosures                         │
+│          How we read these filings · limitations                         │
+├──────────────────────────────────────────────────────────────────────────┤
+│          Summing up · footer                                             │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -104,14 +112,14 @@ Questions: 1 who, 2 financial position, 3 growing or declining, 4 over the years
 │ ₹1.02 crore profit on      │
 │ ₹11.25 crore of revenue.   │
 │ [S1266]                    │
+│ 3 things need verification │
+│ and 1 year is missing.     │
 │ ────────────────────────── │
 │ Direction                  │
 │ Revenue up 76% over two    │
 │ years                      │
 │ Profit record              │
 │ Profit in 6 of 8 years     │
-│ The records                │
-│ 2 to check, 1 year missing │
 └────────────────────────────┘
 ```
 
@@ -124,11 +132,12 @@ Revenue and profit
   [17][18][19][20][21]      ← year buttons, two rows, 44px
   [22][23][24][25]
   ┌ selected year panel ┐
-What happened        (single column, year as a subheading)
+The story, year by year   (single column, grouped in chapters)
 Check before relying on this
   record map turns sideways: one row per year, two columns
-All filings          (table becomes a list of rows)
+All filings               (table becomes a list of rows)
 How we read these filings
+Summing up
 ```
 
 ## 4. Words on the page
@@ -141,9 +150,9 @@ All sentences come from fixed templates filled by the data layer. A template is 
 
 | Label | Sentence | Why this wording |
 |---|---|---|
-| Direction | Revenue up 76.3% over two years, from ₹6.38 crore in 2022-23. The year between needs checking. | A one-year change would rest on the doubtful 2023-24 figure |
+| Direction | Revenue up 76.3% over two years, from ₹6.38 crore in 2022-23. The year between needs verification. | A one-year change would rest on the doubtful 2023-24 figure |
 | Profit record | Profit in 6 of 8 reported years. Losses in 2016-17 and 2019-20. | "Reported" excludes the missing year |
-| The records | 2 things need checking and 1 year is missing. | Count of issues, no score |
+| The records | 3 things need verification and 1 year of accounts is missing. | Same count as the findings, no score |
 
 **Year panel sentences**
 

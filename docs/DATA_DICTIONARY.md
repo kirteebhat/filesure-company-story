@@ -44,7 +44,9 @@ Source: `data/raw/filings.json` (never edited).
 | lakhs | 1,00,000 |
 | crores | 1,00,00,000 (100 lakhs) |
 
-## Proposed derived fields (for Phase 3 approval)
+## Derived fields as first proposed
+
+Written before the engine was built. The engine now exists; its actual field names and types are in [models.ts](../src/data/models.ts).
 
 | Field | Type | Rule |
 |---|---|---|

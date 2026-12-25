@@ -34,6 +34,7 @@ function Mark({ cell, label }: { cell: Cell; label: string }) {
 }
 
 export function RecordMap() {
+  if (!years.length) return null
   return (
     <figure>
       <figcaption className="t-subtitle">Which years have records</figcaption>

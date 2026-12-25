@@ -102,9 +102,9 @@ await ready(page, `${url}#filing-S1081`)
 await page.waitForTimeout(200)
 report((await page.locator('#filings button[aria-expanded="true"]').count()) === 2, 'a shared link to S1081 opens both rows')
 
-await page.getByRole('link', { name: 'See what needs checking' }).click()
+await page.getByRole('link', { name: 'See what needs verification' }).click()
 await page.waitForTimeout(200)
-report(await page.evaluate(() => document.activeElement?.id === 'checks-title'), '"See what needs checking" moves focus to the section')
+report(await page.evaluate(() => document.activeElement?.id === 'checks-title'), '"See what needs verification" moves focus to the section')
 
 await ready(page)
 await page.keyboard.press('Tab')

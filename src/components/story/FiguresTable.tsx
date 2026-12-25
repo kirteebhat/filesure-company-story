@@ -2,7 +2,7 @@ import { story } from '../../data/story'
 import type { YearView } from '../../services/narrative/types'
 import { formatInrShort, formatPercent } from '../../lib/format'
 
-const statusWords: Record<YearView['status'], string> = { asFiled: '', check: 'Needs verification', revised: 'Revised', missing: 'Not in the data' }
+const statusWords: Record<YearView['status'], string> = { asFiled: '', check: 'Needs verification', revised: 'Revised', missing: 'Missing information' }
 const money = (value: number | null) => (value === null ? '—' : formatInrShort(value))
 
 export function FiguresTable() {

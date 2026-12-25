@@ -8,9 +8,9 @@ These are design assumptions, not research with real users.
 |---|---|---|
 | 1 | Name and identity line | Who: a private company incorporated 2016, fictional data |
 | 2 | Opening sentence | Profitable in 2024-25: ₹1.02 crore on ₹11.25 crore |
-| 3 | Direction | Growing over two years, with one doubtful year |
-| 4 | Profit record | Two loss years |
-| 5 | The records | Something needs checking |
+| 3 | The records (under the figures on a phone) | Something needs verification and a year is missing |
+| 4 | Direction | Growing over two years, with one doubtful year |
+| 5 | Profit record | Two loss years |
 | 6 | Scrolls to charts | The shape: rise, dip, gap, rise |
 
 **Done when:** without tapping, they can say latest revenue, whether it is profitable, and that one figure is doubtful (C1, C2).
@@ -27,7 +27,7 @@ These are design assumptions, not research with real users.
 
 ## J3. Lawyer looking for changes, desktop or tablet
 
-1. Jumps to What happened.
+1. Jumps to The story, year by year.
 2. Reads director change (2020-21) and opens S1130 and S1131.
 3. Opens the loan item: repayment filed 30 June 2019, registration 20 January 2020, with possible explanations.
 4. Copies the page address for the filing to send a colleague.
@@ -37,10 +37,10 @@ These are design assumptions, not research with real users.
 ## J4. Keyboard and screen reader user
 
 1. Skip link to the content.
-2. Headings list gives the seven sections in order.
+2. Headings list gives the seven sections in order: At a glance, Revenue and profit, The story, year by year, Check before relying on this, All filings, How we read these filings, Summing up.
 3. Opening sentence and three answers are plain text, read in order.
 4. Charts: moves to the year buttons; arrow keys change the year; the panel change is announced once. "View as table" gives every value.
-5. Status is read as words ("Needs checking").
+5. Status is read as words ("Needs verification").
 
 **Done when:** nothing available by pointer is missing by keyboard (U2, U4).
 

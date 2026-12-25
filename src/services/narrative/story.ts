@@ -17,13 +17,16 @@ export function buildStory(summary: FinancialSummary): Story {
   const [first, latest] = [good[0], summary.latest]
   const { comparison, lossYears, profitYears, reportedYears, missingYears, flaggedYears } = summary
   const main = findings.filter((f) => f.main)
-  // The missing years are counted separately below.
-  const toCheck = main.filter((f) => f.classification !== 'missing')
+  // The same count as the "Needs verification" group, so the opening and the findings agree.
+  const toVerify = findings.filter((f) => f.classification === 'verify').length
+  const confirmed = main.filter((f) => f.classification === 'confirmed').length
+  // Missing years are counted separately below.
+  const missingValues = main.filter((f) => f.classification === 'missing' && !f.id.startsWith('missing-year')).length
 
   const span = comparison ? (comparison.years === 1 ? 'in a year' : `over ${inWords(comparison.years)} years`) : ''
   const skippedFlagged = comparison?.skipped.filter((y) => flaggedYears.includes(y)) ?? []
   const direction = comparison
-    ? `Revenue ${comparison.change >= 0 ? 'up' : 'down'} ${percent(comparison.change)} ${span}, from ${money(summary.years.find((y) => y.year === comparison.from)!.revenue!)} in ${comparison.from}.${skippedFlagged.length ? ' The year between needs checking.' : ''}`
+    ? `Revenue ${comparison.change >= 0 ? 'up' : 'down'} ${percent(comparison.change)} ${span}, from ${money(summary.years.find((y) => y.year === comparison.from)!.revenue!)} in ${comparison.from}.${skippedFlagged.length ? ' The year between needs verification.' : ''}`
     : null
 
   const profitRecord = reportedYears.length
@@ -31,10 +34,12 @@ export function buildStory(summary: FinancialSummary): Story {
     : 'No year has both revenue and profit.'
 
   const recordParts = [
-    toCheck.length ? `${plural(toCheck.length, 'thing')} ${toCheck.length === 1 ? 'needs' : 'need'} checking` : '',
+    toVerify ? `${plural(toVerify, 'thing')} ${toVerify === 1 ? 'needs' : 'need'} verification` : '',
+    confirmed ? `${plural(confirmed, 'confirmed problem')} in the records` : '',
+    missingValues ? `${plural(missingValues, 'value')} ${missingValues === 1 ? 'is' : 'are'} missing` : '',
     missingYears.length ? `${plural(missingYears.length, 'year')} of accounts ${missingYears.length === 1 ? 'is' : 'are'} missing` : '',
   ].filter(Boolean)
-  const records = recordParts.length ? `${recordParts.join(' and ')}.` : 'No gaps or conflicts were found.'
+  const records = recordParts.length ? `${list(recordParts)}.` : 'No gaps or conflicts were found.'
 
   const opening: string[] = []
   if (summary.incorporatedOn) opening.push(`${summary.company ?? 'The company'} was registered in ${monthYear(summary.incorporatedOn)}.`)
@@ -44,7 +49,7 @@ export function buildStory(summary: FinancialSummary): Story {
   const bumps = [
     lossYears.filter((y) => y !== first?.year).length ? `a loss in ${list(lossYears.filter((y) => y !== first?.year))}` : '',
     missingYears.length ? `no accounts for ${list(missingYears)}` : '',
-    flaggedYears.length ? `${list(flaggedYears)} figures that need checking` : '',
+    flaggedYears.length ? `${list(flaggedYears)} figures that need verification` : '',
   ].filter(Boolean)
   if (bumps.length) opening.push(`The way there was not straight: ${list(bumps)}.`)
 
@@ -98,7 +103,7 @@ export function buildStory(summary: FinancialSummary): Story {
   const moneyIntro = [
     'Choose a year to see what was filed.',
     missingYears.length ? `${list(missingYears)} ${missingYears.length === 1 ? 'has' : 'have'} no accounts.` : '',
-    flaggedYears.length ? `${list(flaggedYears)} ${flaggedYears.length === 1 ? 'needs' : 'need'} checking.` : '',
+    flaggedYears.length ? `${list(flaggedYears)} ${flaggedYears.length === 1 ? 'needs' : 'need'} verification.` : '',
   ].filter(Boolean).join(' ')
 
   return {

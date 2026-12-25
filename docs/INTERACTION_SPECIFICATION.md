@@ -17,12 +17,12 @@
 | Filing type filter | All | no |
 | Open disclosures | closed | no |
 
-An unknown year or filing in the address is ignored and the default used.
+An unknown year in the address is ignored and the latest year used. An unknown filing gets a message above the filing list.
 
 ## Components
 
 ### 1. "See what" link (The records)
-Ordinary link to the checks section. Focus moves to its heading.
+Ordinary link to the checks section, labelled "See what needs verification". Focus moves to its heading. On phones it sits, with its sentence, under the opening figures; on wider screens it is the third answer.
 
 ### 2. Source reference
 - **Trigger:** click, tap, Enter or Space on the button showing filing ID (and filed date where there is room).
@@ -34,7 +34,7 @@ Ordinary link to the checks section. Focus moves to its heading.
 ### 3. Year selector
 - Nine radio buttons, one group. One row on wide screens, two rows on phones.
 - Arrow keys move and select. Tab enters and leaves the group.
-- 2020-21 is selectable and explains the gap. 2023-24 carries a "?" in its label, read as "needs checking".
+- 2020-21 is selectable and explains the gap. 2023-24 carries a "?" in its label, read as "needs verification".
 - Drives the chart highlight and the year panel.
 
 ### 4. Charts
@@ -62,12 +62,13 @@ Native disclosure under the charts. Columns: year, revenue, profit, margin, stat
 - Events needing explanation (loan, revision) expand for dates, detail and sources. Simple events show sources directly with no expander.
 
 ### 8. Issue (anomaly explanation)
-- Closed: title and status badge.
-- Open, in fixed order: **What we see**, **Why it matters**, **What this page does**, **To confirm**, sources.
+- Findings are grouped under three statuses: Needs verification, Missing information, Confirmed in the records.
+- Closed: title and what it affects.
+- Open, in fixed order: **What was found**, **Why it matters**, **What this page does**, **What would settle it** (when something could), source records.
 - The 2023-24 item states the crores possibility here only, labelled as a possibility.
 
 ### 9. Record map
-- A real table (years by record type) with a symbol and hidden text in each cell: Filed, Revised, Needs checking, Not in the data. A visible key.
+- A real table (years by record type) with a symbol and hidden text in each cell: Filed, Revised, Needs verification, Missing. A visible key.
 - A cell with a record is a link to that filing; empty cells are not interactive.
 - On phones the table turns: years as rows.
 

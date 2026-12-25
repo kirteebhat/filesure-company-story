@@ -101,4 +101,4 @@ Icons: Lucide, stroke 1.6, 14 to 16px, decorative ones hidden from screen reader
 
 ## 9. Voice
 
-Short sentences, plain words, "Filed on" for dates, "Needs checking" for doubt, "Not in the data" for absence.
+Short sentences, plain words, "Filed on" for dates, "Needs verification" for doubt, "Missing information" for absence, "Confirmed in the records" for what the records themselves show.

@@ -43,7 +43,7 @@ describe('the real series', () => {
     expect(change(story, '2017-18').revenue).toContain('from a shorter first year')
     expect(change(story, '2020-21')).toMatchObject({ revenue: null, profit: null, revenueBlocked: 'No usable accounts for 2020-21' })
     expect(change(story, '2021-22')).toMatchObject({ revenue: null, profit: null, revenueBlocked: 'No usable accounts for 2020-21' })
-    for (const name of ['2023-24', '2024-25']) expect(change(story, name)).toMatchObject({ revenue: null, profit: null, revenueBlocked: '2023-24 needs checking' })
+    for (const name of ['2023-24', '2024-25']) expect(change(story, name)).toMatchObject({ revenue: null, profit: null, revenueBlocked: '2023-24 needs verification' })
   })
 
   it('states profit change in rupees, with the direction in words', () => {

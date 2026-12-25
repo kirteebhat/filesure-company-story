@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, memo, Suspense, useDeferredValue } from 'react'
 import { story } from '../../data/story'
 import { formatInrShort } from '../../lib/format'
 import { KeepYears } from '../ui/KeepYears'
@@ -10,7 +10,8 @@ import { Section } from './Section'
 import { YearPanel } from './YearPanel'
 import { YearPicker } from './YearPicker'
 
-const Charts = lazy(() => import('./Charts'))
+// Redrawing three charts is the slow part of choosing a year, so it follows the year panel.
+const Charts = memo(lazy(() => import('./Charts')))
 
 function ChartPlaceholder() {
   return (
@@ -24,8 +25,16 @@ function ChartPlaceholder() {
 }
 
 export function Money({ selected, onSelect }: { selected: string; onSelect: (year: string) => void }) {
+  const charted = useDeferredValue(selected)
   const year = story.years.find((y) => y.year === selected) ?? story.years.at(-1)
-  if (!year) return null
+  if (!year) {
+    return (
+      <Section id="money" title="Revenue and profit">
+        <p>The data has no accounts that can be shown, so there are no figures or charts.</p>
+      </Section>
+    )
+  }
+  const latestLabel = story.years.at(-1)!.year
   const spoken =
     year.revenue === null || year.profit === null
       ? `${year.year}: no accounts in the data`
@@ -55,11 +64,11 @@ export function Money({ selected, onSelect }: { selected: string; onSelect: (yea
         <div className="min-w-0 space-y-6">
           <YearPicker value={selected} onChange={onSelect} />
           <p className="t-caption">
-            {story.charts.unitsNote} On the charts, “?” needs verification, “R” is revised, “n/a” is not in the data and a hollow shape is a loss.
+            {story.charts.unitsNote} On the charts, “?” needs verification, “R” is revised, “n/a” is not in the data and a hollow shape is a loss. FY{latestLabel.slice(5)} means {latestLabel}.
           </p>
           <ChartBoundary>
             <Suspense fallback={<ChartPlaceholder />}>
-              <Charts selected={selected} onSelect={onSelect} />
+              <Charts selected={charted} onSelect={onSelect} />
             </Suspense>
           </ChartBoundary>
         </div>

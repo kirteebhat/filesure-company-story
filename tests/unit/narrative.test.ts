@@ -88,15 +88,15 @@ describe('the real story', () => {
       'A loss-making year',
       'Revenue more than doubled in two years',
       'Revenue rose strongly',
-      '2023-24 figures need checking',
+      '2023-24 figures need verification',
       'Highest revenue on record',
     ])
   })
 
   it('writes the headline answers', () => {
-    expect(flat(story.headline.direction)).toContain('Revenue up 76.3% over two years, from ₹6.38 crore in 2022-23. The year between needs checking.')
+    expect(flat(story.headline.direction)).toContain('Revenue up 76.3% over two years, from ₹6.38 crore in 2022-23. The year between needs verification.')
     expect(story.headline.profitRecord).toBe('Profit in 6 of 8 reported years. Losses in 2016-17 and 2019-20.')
-    expect(story.headline.records).toBe('2 things need checking and 1 year of accounts is missing.')
+    expect(story.headline.records).toBe('3 things need verification and 1 year of accounts is missing.')
   })
 
   it('tells the opening and the closing from the figures', () => {
@@ -105,7 +105,7 @@ describe('the real story', () => {
     expect(story.closing.checkFirst).toHaveLength(3)
   })
 
-  it('marks what needs checking', () => {
+  it('marks what needs verification', () => {
     expect(events(story).filter((e) => e.category === 'concern').map((e) => e.kind)).toEqual(['loan', 'loan', 'gap', 'revision', 'results'])
     expect([...story.filingNotes.values()].filter((n) => n === 'Listed twice')).toHaveLength(2)
   })

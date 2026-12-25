@@ -12,7 +12,7 @@ export function MarginLine({ data, title, summary, selected, onSelect, syncId }:
   const plotted = data.map((point) => ({ ...point, percent: point.value === null ? null : point.value * 100 }))
   const chosen = data.find((point) => point.year === selected)
 
-  // Filled: a profit. Hollow: a loss. Amber with "?": the figures behind it need checking.
+  // Filled: a profit. Hollow: a loss. Amber with "?": the figures behind it need verification.
   const dot = ({ cx, cy, payload }: DotItemDotProps) => {
     const { year, value, flagged } = payload as BarDatum
     if (value === null || cx === undefined || cy === undefined) return <g key={year} />

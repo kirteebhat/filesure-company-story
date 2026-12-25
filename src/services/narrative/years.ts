@@ -23,7 +23,7 @@ export function yearFacts(summary: FinancialSummary) {
 /** A short, factual headline for one year. */
 export function yearTitle(summary: FinancialSummary, year: YearRecord): string {
   const facts = yearFacts(summary)
-  if (year.status === 'flagged') return `${year.year} figures need checking`
+  if (year.status === 'flagged') return `${year.year} figures need verification`
   if (year.profit === null || year.revenue === null) return `${year.year} accounts are incomplete`
   if (year === facts.first) return year.profit < 0 ? 'First accounts: a loss' : 'First accounts'
   if (year === facts.firstProfit) return 'First profit'

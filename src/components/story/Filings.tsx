@@ -17,19 +17,25 @@ export function Filings() {
   const [type, setType] = useState(ALL)
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set())
   const [target, setTarget] = useState<{ index: number; at: number } | null>(null)
+  const [unknown, setUnknown] = useState<string | null>(null)
 
   // A link to #filing-ID or #row-N, from anywhere on the page or the address bar, opens that record.
   useEffect(() => {
     const show = (hash: string) => {
+      const wanted = /^#(?:filing|row)-(.+)$/.exec(hash)?.[1]
+      if (!wanted) return
       const matches = filingRows.filter((row) => `#filing-${row.id}` === hash || `#row-${row.index}` === hash)
-      if (!matches.length) return
+      setUnknown(matches.length ? null : wanted)
+      if (!matches.length) return document.getElementById('filings')?.scrollIntoView()
       setType(ALL)
       setOpen((current) => new Set([...current, ...matches.map((row) => row.index)]))
       setTarget({ index: matches.at(-1)!.index, at: Date.now() })
     }
     const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element).closest?.('a[href^="#filing-"], a[href^="#row-"]')
-      if (link) show(link.getAttribute('href')!)
+      const href = (event.target as Element).closest?.('a[href^="#filing-"], a[href^="#row-"]')?.getAttribute('href')
+      // A new address is handled on hashchange, after the browser has saved where the reader was.
+      // Scrolling before that would break the Back button.
+      if (href && href === window.location.hash) show(href)
     }
     const onHash = () => show(window.location.hash)
     onHash()
@@ -68,6 +74,12 @@ export function Filings() {
         </p>
       </div>
 
+      {unknown && (
+        <p role="alert" className="t-small mt-3 text-ink">
+          There is no filing “{unknown}” in the supplied data. All records are listed below.
+        </p>
+      )}
+
       <div aria-hidden="true" className={cx('t-caption mt-4 hidden gap-3 border-b border-line-input pb-2 md:grid', columns)}>
         <span>Filed</span>
         <span>Form</span>
@@ -78,6 +90,7 @@ export function Filings() {
       <ul className="mt-4 border-t border-line md:mt-0 md:border-t-0">
         {shown.map((row) => {
           const expanded = open.has(row.index)
+          const note = story.filingNotes.get(row.index) ?? ''
           return (
             <li key={row.index} className="border-b border-line">
               <button
@@ -92,7 +105,7 @@ export function Filings() {
                 <span className="order-1 font-medium text-ink md:order-none">{row.form}</span>
                 <span className="t-num order-4 text-right text-muted md:order-none md:text-left md:text-body">{row.financialYear ?? '—'}</span>
                 <span className="order-2 text-right font-mono text-xs md:order-none md:text-left" translate="no">{row.id}</span>
-                <span className="order-5 col-span-2 text-check md:order-none md:col-span-1">{story.filingNotes.get(row.index) ?? ''}</span>
+                <span className={cx('order-5 col-span-2 md:order-none md:col-span-1', /verification/.test(note) ? 'text-check' : 'text-muted')}>{note}</span>
                 <ChevronDown aria-hidden="true" className={cx('order-2 col-start-3 row-start-1 size-4 text-muted md:order-none md:col-start-auto md:row-start-auto', expanded && 'rotate-180')} strokeWidth={1.6} />
               </button>
               <div id={`record-${row.index}`} hidden={!expanded} className="pb-4">

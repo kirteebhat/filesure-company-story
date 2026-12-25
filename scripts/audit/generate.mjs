@@ -45,13 +45,13 @@ const NOTES = [
   ['Number of earlier shares and face value not given, so ownership cannot be derived (DQ-13)', 'Low', 'Confirmed', 'Timeline event. Show ₹300 per share as calculated', 'Do not add ₹45 lakh to the ₹1 lakh capital'],
   ['Repeated ID (DQ-01); date written DD/MM/YYYY (DQ-02)', 'Medium', 'Confirmed', 'Keep the record; group it with the other S1081 row and count the year once', 'Counting both would double FY2018-19'],
   ['Repeated ID (DQ-01)', 'Medium', 'Confirmed', 'Use as the representative record (ISO date); link to the other', 'None once grouped'],
-  ['Registered after the recorded repayment of the same lender and amount (DQ-07)', 'High', 'Confirmed order; cause unknown', 'Show as filed with a "needs checking" mark', 'Cannot say whether this loan is open or repaid'],
+  ['Registered after the recorded repayment of the same lender and amount (DQ-07)', 'High', 'Confirmed order; cause unknown', 'Show as filed with a "needs verification" mark', 'Cannot say whether this loan is open or repaid'],
   ['Filed later in the year than other accounts (DQ-09)', 'Info', 'Confirmed', 'Use as filed; make no lateness claim', 'Loss year. Next year\'s accounts are absent (DQ-04)'],
   ['None', 'Info', 'Confirmed', 'Timeline event', 'Arvind Rao leaves the board'],
   ['None', 'Info', 'Confirmed', 'Timeline event, same date as S1130', 'Farah Khan joins. Do not state that they replaced Rao'],
   ['Later revised by S1171 (DQ-05)', 'Medium', 'High', 'Keep and show as "original"; exclude from totals and growth', 'Superseded figures'],
   ['Marked `Revised`; does not name the filing it revises (DQ-05)', 'Medium', 'High', 'Use as current for FY2021-22; show the differences', 'FY2021-22 figures come from here'],
-  ['Repayment dated before the registration (DQ-07); ID sits among 2022–23 filings (DQ-10)', 'High', 'Confirmed order; cause unknown', 'Keep the filed date; mark "needs checking"', 'Do not sort it into a confident loan story'],
+  ['Repayment dated before the registration (DQ-07); ID sits among 2022–23 filings (DQ-10)', 'High', 'Confirmed order; cause unknown', 'Keep the filed date; mark "needs verification"', 'Do not sort it into a confident loan story'],
   ['Unit changes to `crores` (DQ-03)', 'High if ignored', 'Confirmed', 'Convert ×1,00,00,000', 'Revenue +54.5% on revised FY2021-22'],
   ['Shareholders 5, up from 2; date of change unknown (DQ-13)', 'Low', 'Confirmed', 'Show as a change seen between two annual returns', 'Do not link it to the 2019 allotment'],
   ['Revenue about 1/72 of the year before and 1/126 of the year after (DQ-06)', 'High', 'Medium (possible anomaly)', 'Keep ₹8,91,000 as filed; flag; no percentage growth into or out of it', 'Would read as a 98.6% collapse if unflagged'],
@@ -108,7 +108,7 @@ const series = years.map((fy) => {
   else if (prev && (fy === FLAGGED || prev.fy === FLAGGED)) growth = `withheld (as filed: ${change(prev.revenue, revenue)})`
   else if (prev) growth = change(prev.revenue, revenue) + (prev.fy === '2016-17' ? ' (from a probable part year)' : '')
   prev = { fy, revenue }
-  return `| ${fy} | ${r.id} | ${inr(revenue)} | ${inr(profit)} | ${pct(profit, revenue)} | ${growth} | ${fy === FLAGGED ? 'needs checking' : ''} |`
+  return `| ${fy} | ${r.id} | ${inr(revenue)} | ${inr(profit)} | ${pct(profit, revenue)} | ${growth} | ${fy === FLAGGED ? 'needs verification' : ''} |`
 })
 
 const rupees = (id) => {

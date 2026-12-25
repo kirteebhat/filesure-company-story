@@ -51,5 +51,6 @@ describe('a damaged file', () => {
       }
     }
     expect(failures.length, failures.slice(0, 15).join('\n')).toBe(0)
-  })
+    // Hundreds of whole stories: a few seconds alone, more alongside other files under coverage.
+  }, 30_000)
 })

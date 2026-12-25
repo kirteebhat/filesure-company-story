@@ -62,7 +62,7 @@
   --color-action-press: var(--lavender-700);
   --color-action-soft: var(--lavender-200);
   --color-action-soft-line: var(--lavender-400);
-  --color-check: var(--rust-600); /* "needs checking" text */
+  --color-check: var(--rust-600); /* "needs verification" text */
   --color-check-soft: var(--rust-tint);
   --color-check-line: var(--rust-400);
   --color-error: var(--chart-red);

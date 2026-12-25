@@ -39,7 +39,7 @@
 
 | # | Question | Recommendation |
 |---|---|---|
-| A | How to draw FY2023-24 | Plot as filed, with a visible "needs checking" marker and its value written; no rescaling |
+| A | How to draw FY2023-24 | Plot as filed, with a visible "needs verification" marker and its value written; no rescaling |
 | B | Offer a "what if it is crores" view? | Not in the main chart; one sentence in the issue's detail |
 | C | Show the 2022-23 → 2024-25 comparison that skips the flagged year? | Yes, labelled "over two years" |
 | D | Representative row for S1081 | The ISO-dated row |

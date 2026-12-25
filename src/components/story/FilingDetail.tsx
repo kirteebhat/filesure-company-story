@@ -1,4 +1,4 @@
-import { inRupees, type FilingRow } from '../../data/filings'
+import type { FilingRow } from '../../data/filings'
 import { story } from '../../data/story'
 import type { Classification } from '../../services/narrative/types'
 import { KeepYears } from '../ui/KeepYears'
@@ -79,7 +79,7 @@ export function FilingDetail({ row }: { row: FilingRow }) {
           )}
         </>
       ) : (
-        <p className="t-small mt-3">This record could not be read, so nothing on the page is drawn from it.{inRupees(row) && ` As filed: ${inRupees(row)}.`}</p>
+        <p className="t-small mt-3">This record could not be read, so nothing on the page is drawn from it.</p>
       )}
     </div>
   )

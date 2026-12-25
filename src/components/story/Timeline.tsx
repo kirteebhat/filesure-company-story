@@ -107,6 +107,14 @@ export function Timeline() {
   const list = useRef<HTMLDivElement>(null)
   const setAll = (open: boolean) => list.current?.querySelectorAll('details').forEach((details) => (details.open = open))
 
+  if (!story.chapters.length) {
+    return (
+      <Section id="events" title="The story, year by year" width="reading">
+        <p>The data has no dated events that can be shown.</p>
+      </Section>
+    )
+  }
+
   return (
     <Section id="events" title="The story, year by year" width="reading">
       <div className="space-y-3">

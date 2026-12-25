@@ -34,23 +34,39 @@ data/raw/filings.json   (bundled at build time)
                            → "All filings" and source panels
 ```
 
-Path B exists so the reader sees the original record, not our version of it. It does not require a record to pass validation, so a damaged one is still listed. It takes one thing from Path A: whether repeated rows are identical.
+Path B exists so the reader sees the original record, not our version of it. It does not require a record to pass validation, so a damaged one is still listed. It takes two things from Path A: whether repeated rows are identical, and the rupee values shown beside a record. It reads each filed date with the engine's parser, so that a rejected record can still be listed and sorted.
 
 The two are joined by the **filing ID** (in every timeline entry and finding) and the **row number** (in engine issues, findings and filing details). The ID is not unique in the file; the row is.
 
 ## What each section reads
 
+In page order.
+
 | Section | Reads |
 |---|---|
+| Header | fixed text |
 | Opening | `story.headline`, `story.latest`, company name |
 | Revenue and profit | `story.years`, `story.charts`, `story.headline.moneyIntro`, event counts from `story.chapters` |
-| Timeline | `story.opening`, `story.chapters` |
+| Timeline | `story.opening`, `story.openingSources`, `story.chapters` |
 | Checks | `story.recordMap`, `story.findings` |
+| All filings | `filingRows`, `story.filingNotes`, `story.filingDetails` |
+| How we read these filings | fixed text, the unusual-value threshold |
 | Summing up | `story.closing` |
-| All filings | `filingRows`, `story.filingNotes` |
-| Method, header, footer | fixed text, dataset note |
+| Footer | dataset note |
 
-The only value that changes while the page is open is the selected year: `?year=` → `App` → chart, picker and panel.
+The only financial choice that changes while the page is open is the selected year: `?year=` → `App` → picker and panel, then the charts, which redraw a moment later. Back and Forward read the year from the address again.
+
+## Moving between sections
+
+| Link | Handled by | What happens |
+|---|---|---|
+| `#filing-ID`, `#row-N` | `Filings` | Clears the type filter, opens and focuses the record. An ID that is not in the data gets a message |
+| `#finding-…`, `#event-…` | `useArrivals` | Opens the folded content and focuses its heading |
+| A link with `data-year` | `useArrivals` | Selects that year, then goes to the charts |
+| Any of these, or a section, as the address first opened | the same | Scrolls to the target |
+| Back | browser, `useArrivals` | The browser restores the scroll position; the keyboard returns to the link that was followed. Opened content stays open |
+
+A listener must not scroll before the browser has changed the address: the browser saves the position being left at that moment, and Back would return to the wrong place.
 
 ## Timeline dependencies
 
@@ -75,7 +91,7 @@ The only value that changes while the page is open is the selected year: `?year=
 
 | Value | Made in |
 |---|---|
-| Rupees | `normalization/money.ts` (also restated beside raw records by `data/filings.ts`, using the same function) |
+| Rupees | `normalization/money.ts`. Records shown to the reader use these values. A finding also uses it to say what an unusual figure would be in crores |
 | Growth, comparison, margin | `financial/metrics.ts` |
 | Rupee change in profit | `financial/years.ts` |
 | Price per share, revision differences, days between loan dates | `narrative/` |

@@ -50,14 +50,37 @@ Technical
 | 9 | Financial charts and visual storytelling | Approved |
 | Pre-10 | Architecture risks and git setup | Approved; first commit made |
 | Pre-10 | Assignment compliance review | Reviewed; provisional until the brief can be read (401) |
-| 10 | Data quality, anomaly detection and source traceability | Approved |
-| 11-15 | Titles not yet provided | Not started |
+| 10 | Data quality, anomaly detection and source traceability | Approved; committed |
+| 11 | Full application integration | Approved |
+| 12-15 | Titles not yet provided | Not started |
 
 ## Assignment compliance (25 Dec 2026)
 
 - docs/ASSIGNMENT_COMPLIANCE.md
 - The brief still returns 401, so the comparison uses the public job posting and this project's own requirements
 - Missing for submission: brief review, deployment, README, device and screen reader testing
+
+## Phase 11 output
+
+- Fixed: direct links to findings, timeline entries and sections did not scroll there
+- Fixed: Back after following a filing link did not return to where the reader was
+- Fixed: after Back, the selected year could disagree with the address
+- Fixed: with no usable accounts the money section disappeared and left a dead link
+- The opening now counts the same items as the "Needs verification" group (3, was 2), and one term is used for it throughout
+- Summing up moved after the filing list and method, to follow the requested reading order
+- Rupee values beside records now come from the engine (a second conversion removed)
+- Year selection responds sooner: the year panel repaints before the charts
+- Smaller: missing-filing message, "Missing information" in the figures table, note colours in the filing list, two limitation entries in the method, FY label explained
+- scripts/qa/check-journeys.mjs, tests/unit/app.test.ts; docs/DATA_FLOW.md and docs/TECHNICAL_ARCHITECTURE.md updated
+
+After review (approved)
+- Phones: the missing-data sentence was below the first screen at 320, 360, 375 and 390px wide. It now sits directly under the headline figures there; wider screens are unchanged
+- design-system.html left out of the production build; still served by `npm run dev`
+- Planning and design documents now use "needs verification" and the current section order
+- Journey checks tightened to assert exact filed figures and sources; two that could pass without testing anything were replaced
+- One slow unit test given a longer timeout after it timed out in a coverage run
+- docs/ACCEPTANCE_CRITERIA.md now records the state of each criterion
+- Found while doing so: growth percentages and "about ₹9 of every ₹100" are not labelled as calculated (criterion T2, partly met)
 
 ## Phase 10 output
 
@@ -116,7 +139,7 @@ Technical
 - scripts/qa/check-story.mjs, tests/view.test.ts (replaces specimen.test.ts)
 - src/data/view.ts was hand-written from the audit at this stage; removed in Phase 8, when the page began reading the engine
 - Charts load separately (about 119 kB gzipped; rest of the page about 84 kB)
-- Not yet built from the interaction spec: handling of records that fail validation (needs the data layer); printing does not open filing records (still true)
+- Not built from the interaction spec at this stage: handling of records that fail validation (built later); printing does not open filing records (still true)
 
 ## Phase 5 output
 
@@ -165,6 +188,12 @@ Technical
 - Not deployed; no README.
 
 ## Testing results
+
+Phase 11 pre-commit (25 Dec 2026): typecheck and lint clean; 154 unit tests passed; build succeeded; audit verifier 74/74; data file unchanged. Browser checks not re-run (only documents changed since the run below).
+
+Phase 11 after review (25 Dec 2026): typecheck and lint clean; 154 unit tests passed; coverage of loaded files 88% statements, lines and branches; build succeeded; audit verifier 74/74; npm audit found no vulnerabilities; browser checks passed in Edge: journeys 132, story 77 (both on the production build), preview 37 (on the development server). One coverage run failed on a 5 second timeout before the timeout was raised. Screenshots viewed at 320, 375 and 390px. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse, printing.
+
+Phase 11 (25 Dec 2026): typecheck and lint clean; 153 unit tests passed; coverage of loaded files 88% lines, 88% branches (lower than Phase 10 because page components are now loaded by a unit test); build succeeded; audit verifier 74/74; npm audit found no vulnerabilities; browser checks passed in Edge: story 77, journeys 82, preview 37. The first journey run failed one check on each screen size, from a wrong filed value in the check itself. Screenshots viewed at 390 and 1280px. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse, printing.
 
 Phase 10 (25 Dec 2026): typecheck and lint clean; 146 unit tests passed (one failed on the first run: a faulty ID pattern in the new test); coverage of loaded files 98% lines, 95% branches; build succeeded; audit verifier 74/74; npm audit found no vulnerabilities; story (77 checks) and preview browser checks passed in Edge at 360 to 1920px. Screenshots of findings and an opened record viewed at 390 and 1280px. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse, printing.
 

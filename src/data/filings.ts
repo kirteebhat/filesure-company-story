@@ -5,8 +5,6 @@
 import raw from '../../data/raw/filings.json'
 import { formatDate, formatInrExact } from '../lib/format'
 import { parseFiledDate } from '../services/normalization/dates'
-import { toRupees } from '../services/normalization/money'
-import { UNITS, type Unit } from './models'
 import { financialSummary } from './dataset'
 
 export type FilingRow = {
@@ -58,12 +56,9 @@ export function repeatedNote(rows: readonly FilingRow[], repeatOf: ReadonlyMap<n
   return distinct === 1 ? `${count}, with the same content.` : `${count}, and the records are not all the same. Compare them below.`
 }
 
-const isUnit = (unit: unknown): unit is Unit => UNITS.includes(unit as Unit)
-
-/** Filed values restated in exact rupees, shown beside the originals. */
-export function inRupees({ raw: filing }: FilingRow): string | null {
-  const { revenue, profit, unit } = filing
-  if (typeof revenue !== 'number' || typeof profit !== 'number' || !isUnit(unit)) return null
-  const [a, b] = [toRupees(revenue, unit), toRupees(profit, unit)]
-  return a === null || b === null ? null : `Revenue ${formatInrExact(a)}, profit ${formatInrExact(b)}`
+/** The engine's rupee values for a row, shown beside the originals. */
+export function inRupees({ index }: FilingRow): string | null {
+  const filing = financialSummary.filings.find((f) => f.row === index)
+  if (!filing || filing.revenueInr === null || filing.profitInr === null) return null
+  return `Revenue ${formatInrExact(filing.revenueInr)}, profit ${formatInrExact(filing.profitInr)}`
 }
