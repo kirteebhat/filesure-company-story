@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+# The original dataset is kept byte for byte.
+data/raw/filings.json -text

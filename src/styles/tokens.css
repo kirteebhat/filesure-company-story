@@ -1,0 +1,203 @@
+/*
+ * FileSure design tokens. Full notes: docs/DESIGN_SYSTEM.md
+ *
+ * [observed] copied from FileSure's published stylesheets:
+ *   careers.filesure.in/public/ds/tokens.css and api.filesure.in/tokens.css (read 25 Dec 2026)
+ * [proposed] our compatible extension; not an official FileSure value
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand [observed] */
+  --lavender-200: #f6eff8;
+  --lavender-300: #f2e7f5;
+  --lavender-400: #e4cee9;
+  --lavender-500: #a860b9;
+  --lavender-600: #864d94;
+  --lavender-700: #6b3d77; /* [proposed] pressed state for 600-filled buttons */
+
+  /* Secondary [observed] */
+  --rust-200: #f6eee6;
+  --rust-400: #e4cbb2;
+  --rust-500: #a75707;
+  --rust-600: #864606;
+  --rust-tint: #fff6ed;
+
+  /* Text [observed] */
+  --ink-900: #192839;
+  --ink-700: #545454;
+  --ink-500: #6b6e78;
+
+  /* Surfaces and lines [observed] */
+  --white: #ffffff;
+  --grey-50: #fafafa;
+  --grey-100: #f2f2f2;
+  --grey-200: #e5e7eb;
+  --grey-300: #d1d5db;
+  --ink-band: #0a0d12;
+
+  /* Status [observed] */
+  --green-700: #15803d;
+  --green-50: #ecfdf3;
+  --red-500: #de1818;
+  --red-50: #fef2f2;
+
+  /* Chart series [observed: company-page chart tokens] */
+  --chart-blue: #3563c9;
+  --chart-green: #1f8a5b;
+  --chart-amber: #b26b00;
+  --chart-red: #b42318;
+
+  /* Semantic roles: components use these, never the ramp above */
+  --color-page: var(--white);
+  --color-surface: var(--grey-50);
+  --color-surface-strong: var(--grey-100);
+  --color-line: var(--grey-200);
+  --color-line-input: var(--grey-300);
+  --color-text: var(--ink-900);
+  --color-text-body: var(--ink-700);
+  --color-text-muted: var(--ink-500);
+  --color-brand: var(--lavender-500); /* large marks, decoration */
+  --color-action: var(--lavender-600); /* links, filled buttons: 6.0:1 */
+  --color-action-press: var(--lavender-700);
+  --color-action-soft: var(--lavender-200);
+  --color-action-soft-line: var(--lavender-400);
+  --color-check: var(--rust-600); /* "needs checking" text */
+  --color-check-soft: var(--rust-tint);
+  --color-check-line: var(--rust-400);
+  --color-error: var(--chart-red);
+  --color-error-soft: var(--red-50);
+  --color-success: var(--green-700);
+  --color-success-soft: var(--green-50);
+
+  --color-revenue: var(--chart-blue);
+  --color-profit: var(--chart-green);
+  --color-loss: var(--chart-red);
+  --color-flag: var(--chart-amber);
+
+  /* Footer band [observed] */
+  --color-footer: var(--ink-band);
+  --color-footer-text: #e2e8f0;
+  --color-footer-strong: var(--white);
+
+  /* Type [observed families and steps; display sizes from the homepage styles] */
+  --font-sans: 'Geist Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --text-caption: 0.75rem; /* 12 */
+  --text-small: 0.875rem; /* 14 */
+  --text-body: 1rem; /* 16 */
+  --text-subtitle: 1.25rem; /* 20 */
+  --text-title: 1.5rem; /* 24 */
+  --text-headline: 2rem; /* 32 */
+  --text-display: 2.5rem; /* 40 */
+  --text-figure: 3.5rem; /* 56 */
+  --tracking-title: -0.3px;
+  --tracking-display: -0.02em;
+
+  /* Space: 4px grid [observed]; 64 to 96 are used on api.filesure.in */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Content widths: page [observed 1200px]; others [proposed] */
+  --width-reading: 42.5rem; /* 680 */
+  --width-story: 60rem; /* 960 */
+  --width-page: 75rem; /* 1200 */
+  --gutter: var(--space-4);
+  --section-gap: var(--space-10);
+
+  /* Radii [observed] */
+  --radius-control: 6px;
+  --radius-field: 10px;
+  --radius-card: 14px;
+  --radius-pill: 9999px;
+
+  /* Elevation and focus [observed; ring darkened, see DESIGN_SYSTEM.md] */
+  --shadow-card: 0 2px 20px 0 rgb(0 0 0 / 0.04);
+  --shadow-pop: 0 8px 28px 0 rgb(16 24 40 / 0.1);
+  --focus-outline: 2px solid var(--color-brand);
+
+  /* Motion [observed] */
+  --motion-press: 100ms;
+  --motion-hover: 120ms;
+  --motion-open: 180ms;
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Control heights [observed 32 / 40]; 44 is our touch minimum */
+  --control-height: 2.5rem;
+  --touch-target: 2.75rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: var(--space-6);
+    --section-gap: var(--space-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press: 1ms;
+    --motion-hover: 1ms;
+    --motion-open: 1ms;
+  }
+}
+
+/* Tailwind reads the tokens. Default palette is removed so off-brand colours cannot be used. */
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--color-page);
+  --color-surface: var(--color-surface);
+  --color-surface-strong: var(--color-surface-strong);
+  --color-line: var(--color-line);
+  --color-line-input: var(--color-line-input);
+  --color-ink: var(--color-text);
+  --color-body: var(--color-text-body);
+  --color-muted: var(--color-text-muted);
+  --color-brand: var(--color-brand);
+  --color-action: var(--color-action);
+  --color-action-press: var(--color-action-press);
+  --color-action-soft: var(--color-action-soft);
+  --color-action-soft-line: var(--color-action-soft-line);
+  --color-check: var(--color-check);
+  --color-check-soft: var(--color-check-soft);
+  --color-check-line: var(--color-check-line);
+  --color-error: var(--color-error);
+  --color-error-soft: var(--color-error-soft);
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
+  --color-revenue: var(--color-revenue);
+  --color-profit: var(--color-profit);
+  --color-loss: var(--color-loss);
+  --color-flag: var(--color-flag);
+  --color-footer: var(--color-footer);
+  --color-footer-text: var(--color-footer-text);
+  --color-footer-strong: var(--color-footer-strong);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-control: var(--radius-control);
+  --radius-field: var(--radius-field);
+  --radius-card: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+}
+
+/* Breakpoints [proposed, consolidating observed 640, 767/768, 1024 and the 1200px container] */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem; /* 640 */
+  --breakpoint-md: 48rem; /* 768 */
+  --breakpoint-lg: 64rem; /* 1024 */
+  --breakpoint-xl: 75rem; /* 1200 */
+}

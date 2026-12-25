@@ -1,0 +1,119 @@
+/* The whole page's words, built from the financial summary. Deterministic: no AI, no randomness. */
+import type { FinancialSummary } from '../financial/summary'
+import { buildChapters } from './chapters'
+import { buildChartStory } from './charts'
+import { buildEvents } from './events'
+import { buildIssues } from './issues'
+import type { MapRow, Story } from './types'
+import { capitalise, inWords, list, money, monthYear, percent, plural, result } from './words'
+import { statusOf, trusted, yearViews } from './years'
+
+export function buildStory(summary: FinancialSummary): Story {
+  const years = yearViews(summary)
+  const events = buildEvents(summary)
+  const { issues, notes } = buildIssues(summary)
+  const good = summary.years.filter(trusted)
+  const [first, latest] = [good[0], summary.latest]
+  const { comparison, lossYears, profitYears, reportedYears, missingYears, flaggedYears } = summary
+  const toCheck = issues.filter((i) => i.status === 'check')
+
+  const span = comparison ? (comparison.years === 1 ? 'in a year' : `over ${inWords(comparison.years)} years`) : ''
+  const skippedFlagged = comparison?.skipped.filter((y) => flaggedYears.includes(y)) ?? []
+  const direction = comparison
+    ? `Revenue ${comparison.change >= 0 ? 'up' : 'down'} ${percent(comparison.change)} ${span}, from ${money(summary.years.find((y) => y.year === comparison.from)!.revenue!)} in ${comparison.from}.${skippedFlagged.length ? ' The year between needs checking.' : ''}`
+    : null
+
+  const profitRecord = reportedYears.length
+    ? `Profit in ${profitYears.length} of ${reportedYears.length} reported years.${lossYears.length ? ` Losses in ${list(lossYears)}.` : ' No losses.'}`
+    : 'No year has both revenue and profit.'
+
+  const recordParts = [
+    toCheck.length ? `${plural(toCheck.length, 'thing')} ${toCheck.length === 1 ? 'needs' : 'need'} checking` : '',
+    missingYears.length ? `${plural(missingYears.length, 'year')} of accounts ${missingYears.length === 1 ? 'is' : 'are'} missing` : '',
+  ].filter(Boolean)
+  const records = recordParts.length ? `${recordParts.join(' and ')}.` : 'No gaps or conflicts were found.'
+
+  const opening: string[] = []
+  if (summary.incorporatedOn) opening.push(`${summary.company ?? 'The company'} was registered in ${monthYear(summary.incorporatedOn)}.`)
+  if (first && latest && first !== latest) {
+    opening.push(`In ${first.year}, its first year of accounts, it ${result(first.profit!)} on ${money(first.revenue!)} of revenue. By ${latest.year} revenue was ${money(latest.revenue!)} and it ${result(latest.profit!)}.`)
+  }
+  const bumps = [
+    lossYears.filter((y) => y !== first?.year).length ? `a loss in ${list(lossYears.filter((y) => y !== first?.year))}` : '',
+    missingYears.length ? `no accounts for ${list(missingYears)}` : '',
+    flaggedYears.length ? `${list(flaggedYears)} figures that need checking` : '',
+  ].filter(Boolean)
+  if (bumps.length) opening.push(`The way there was not straight: ${list(bumps)}.`)
+
+  const facts: string[] = []
+  if (first && latest && first !== latest) {
+    facts.push(`Revenue was ${money(latest.revenue!)} in ${latest.year}, against ${money(first.revenue!)} in ${first.year}${first.partial ? ', its first year, which was probably shorter than 12 months' : ''}.`)
+  }
+  facts.push(profitRecord)
+  if (latest?.margin.ratio != null && latest.margin.ratio > 0) facts.push(`In ${latest.year}, about ₹${Math.round(latest.margin.ratio * 100)} of every ₹100 of revenue was profit.`)
+
+  const reading: string[] = []
+  if (first && latest && first !== latest) {
+    const bigger = latest.revenue! > first.revenue!
+    reading.push(`On these filings the company does ${bigger ? 'much more' : 'less'} business than when it started${latest.profit! > 0 ? ' and was profitable in its latest year' : ' and lost money in its latest year'}.`)
+  }
+  reading.push('The filings do not say why revenue or profit changed.')
+
+  const recordMap: MapRow[] = [
+    {
+      label: 'Accounts',
+      cells: summary.years.map((y) => {
+        const status = statusOf(y)
+        return { year: y.year, filing: y.source?.id, state: status === 'missing' ? 'absent' : status === 'asFiled' ? 'filed' : status }
+      }),
+    },
+    {
+      label: 'Annual return',
+      cells: summary.years.map((y) => {
+        const filing = summary.shareholders.find((s) => s.year === y.year)?.filing
+        return { year: y.year, filing, state: filing ? 'filed' : 'absent' }
+      }),
+    },
+  ]
+
+  // Later entries win, so the most important note for a row is set last.
+  const filingNotes = new Map<number, string>()
+  for (const year of summary.years) {
+    for (const old of year.history) filingNotes.set(old.row, `Replaced by ${year.source?.id ?? 'no filing'}`)
+    if (year.source && year.revised) filingNotes.set(year.source.row, 'Revised accounts')
+    if (year.source && year.status === 'flagged') filingNotes.set(year.source.row, 'Needs checking')
+  }
+  for (const issue of summary.issues) {
+    if (issue.code === 'repeated-filing') for (const row of issue.rows) filingNotes.set(row, 'Listed twice')
+    if (issue.code === 'loan-order') for (const row of issue.rows) filingNotes.set(row, 'Date needs checking')
+  }
+
+  const moneyIntro = [
+    'Choose a year to see what was filed.',
+    missingYears.length ? `${list(missingYears)} ${missingYears.length === 1 ? 'has' : 'have'} no accounts.` : '',
+    flaggedYears.length ? `${list(flaggedYears)} ${flaggedYears.length === 1 ? 'needs' : 'need'} checking.` : '',
+  ].filter(Boolean).join(' ')
+
+  return {
+    years,
+    charts: buildChartStory(summary, years),
+    latest: years.find((y) => y.year === latest?.year) ?? null,
+    headline: {
+      incorporated: summary.incorporatedOn,
+      marginPerHundred: latest?.margin.ratio != null ? Math.round(latest.margin.ratio * 100) : null,
+      direction,
+      directionSources: comparison ? [comparison.from, comparison.to].flatMap((name) => summary.years.find((y) => y.year === name)?.source?.id ?? []) : [],
+      rising: (comparison?.change ?? 0) >= 0,
+      profitRecord,
+      records,
+      moneyIntro,
+    },
+    opening,
+    chapters: buildChapters(summary, events),
+    issues,
+    notes,
+    recordMap,
+    filingNotes,
+    closing: { facts, reading, checkFirst: issues.map((i) => capitalise(i.title)) },
+  }
+}

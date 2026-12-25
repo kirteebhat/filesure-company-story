@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules
+dist
+coverage
+*.tsbuildinfo
+
+# Environment files and local settings
+.env
+.env.*
+.claude/settings.local.json
+
+# Temporary files
+*.log
+*.tmp
+__pycache__/
+.DS_Store
+Thumbs.db

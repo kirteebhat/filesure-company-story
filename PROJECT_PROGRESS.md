@@ -1,0 +1,161 @@
+# Project progress: FileSure company story
+
+Product: financial storytelling page for Tarangini Packaging Private Limited.
+
+## Sources
+
+- Dataset: https://careers.filesure.in/public/data/filings.json
+- Brief: https://careers.filesure.in/project
+- Reference site: https://www.filesure.in/
+
+Access (25 Dec 2026): dataset read; brief returned 401 (needs the emailed link); filesure.in returned 403 (bot challenge, not bypassed); careers.filesure.in was open and supplied tokens, logo and sample report pages.
+
+## Project principles
+
+Product
+- A first-time visitor understands history, revenue, profitability, key events and data-quality issues in about a minute.
+- Audience: company owners, business professionals, lawyers, CAs. No financial or technical expertise assumed.
+- Production quality, not a generic dashboard or template.
+
+Data integrity
+- No invented figures, events or filing information.
+- Missing is never zero.
+- Never silently discard records or correct suspicious figures.
+- No growth across missing or incomparable periods without stating the limitation.
+- Every important insight traces to its filing.
+- Separate confirmed inconsistencies from possible anomalies needing human verification.
+
+Brand
+- Inspect the real FileSure site first and extend its identity.
+- Document measured design tokens. Never present an approximation as exact.
+
+Technical
+- React, TypeScript, Vite; Tailwind CSS, Recharts, Lucide React.
+- Separate: data models, validation, normalization, calculations, anomaly detection, narrative, UI, tests.
+- No database, auth, external AI API or backend unless a real need appears.
+- A test or deployment is recorded only if it happened.
+
+## Phase status
+
+| Phase | Title | Status |
+|---|---|---|
+| 1 | Project discovery | Approved. Gaps remain: brief and main site not read |
+| 2 | Dataset audit | Approved; decisions A to D not explicitly confirmed |
+| 3 | Technical architecture audit | Completed retrospectively after Phase 8; approved |
+| 4 | FileSure design system | Approved |
+| 5 | Storytelling UX architecture | Approved |
+| 6 | High-fidelity UI | Approved |
+| 7 | Financial processing engine | Approved |
+| 8 | Company story and timeline | Approved |
+| 9 | Financial charts and visual storytelling | Approved |
+| Pre-10 | Architecture risks and git setup | Delivered; awaiting approval |
+| 10-15 | Titles not yet provided | Not started |
+
+## Pre-Phase 10 output
+
+- Fixed audit risks R1, R2 and R4, and a related crash (loan registration with an unreadable date)
+- src/data/filings.ts, SourceRef, Filings, loan rules, timeline wording, PageBoundary, static fallback in index.html
+- tests/unit/evidence.test.ts and robustness.test.ts
+- Git repository initialised on branch main; files staged, no commit yet, no remote
+
+## Phase 9 output
+
+- Money section: revenue, profit or loss and profit margin charts, notes to read first, change-from-the-year-before table
+- src/services/narrative/charts.ts, src/components/chart/MarginLine.tsx, src/components/story/Changes.tsx
+- Engine: added profitDelta. The year panel now shows the engine's margin (audit risk R3 fixed)
+- Panel and tooltips show exact rupees, the number as filed and the filing
+- tests/unit/charts.test.ts; chart checks added to scripts/qa/check-story.mjs
+- Audit risks R1, R2, R4, R5 were closed before Phase 10
+
+## Phase 3 output (retrospective, done after Phase 8)
+
+- docs/TECHNICAL_ARCHITECTURE.md, docs/DATA_FLOW.md
+- No code changed
+- With the real data file the page has no known blocking fault. With altered data it can go blank or misstate things: risks R1 to R4, fixes proposed and not made
+- R5: the folder is not a git repository
+
+## Phase 8 output
+
+- src/services/narrative/ (types, words, years, events, chapters, issues, story), src/data/story.ts
+- src/components/story/Timeline.tsx (replaces Events.tsx) and Closing.tsx; other sections now read the generated story
+- src/components/ui/KeepYears.tsx, src/styles/app.css (reveal animation)
+- tests/unit/narrative.test.ts; timeline checks added to scripts/qa/check-story.mjs
+- Removed: src/data/view.ts and its test. The page now reads the engine
+- Judgements to review: a year's results sit at 31 March of that year, other events at filing date; the two loan entries show as "Check this"; chapters break after the first profit and at the first missing year
+
+## Phase 7 output
+
+- src/services/{validation,normalization,financial,anomalies}, src/data/models.ts, src/data/dataset.ts
+- tests/unit/ (existing tests moved here), fixtures/expected.py and expected.json
+- docs/CALCULATION_RULES.md
+- src/data/filings.ts now uses the engine's date and money functions
+- Judgement to review: a year is flagged at 10 times or more from both neighbours
+- The page was pointed at the engine in Phase 8
+
+## Phase 6 output
+
+- src/App.tsx, src/components/story, src/components/ui, src/data, index.html
+- scripts/qa/check-story.mjs, tests/view.test.ts (replaces specimen.test.ts)
+- src/data/view.ts is hand-written from the audit (real values, tested against raw). The data layer must replace it
+- Charts load separately (about 119 kB gzipped; rest of the page about 84 kB)
+- Not yet built from the interaction spec: handling of records that fail validation (needs the data layer); printing does not open filing records
+
+## Phase 5 output
+
+- docs/UX_ARCHITECTURE.md, docs/USER_JOURNEYS.md, docs/INTERACTION_SPECIFICATION.md
+- Proposed: opening sentence instead of metric tiles; year panel for money, separate event list; record map instead of a reliability score; no number-format switch on the story page
+- Dependency: the page templates need the data layer (normalisation, calculations, issue detection), which no phase so far has covered
+- No code changed
+
+## Phase 4 output
+
+- docs/DESIGN_SYSTEM.md, src/styles/tokens.css, src/styles/app.css
+- src/components (ui, chart), src/preview, design-system.html
+- Vite, React, TypeScript, Tailwind 4, Recharts, Lucide scaffold; index.html is a placeholder
+- tests/, scripts/qa/check-preview.mjs
+- Decisions: light theme only; #864d94 for actions; charts plot FY2023-24 as filed (recommendation A)
+- To do later: lazy-load the chart (preview bundle is about 660 kB, 195 kB gzipped); replace src/preview/specimen.ts with the data layer
+
+## Phase 2 output
+
+- data/raw/filings.json (original, SHA-256 ba2e47f2…dadff1c)
+- docs/DATASET_AUDIT.md (generated), docs/DATA_DICTIONARY.md, docs/DATA_ISSUES.md
+- scripts/audit/generate.mjs, scripts/audit/verify.py
+- 19 records, 18 unique IDs. Four decisions (A to D) are listed in docs/DATA_ISSUES.md
+
+## Phase 1 output
+
+- docs/PRODUCT_REQUIREMENTS.md (includes quality checks and recommended approach)
+- docs/REFERENCE_ANALYSIS.md (includes observed tokens and dataset profile)
+- docs/ACCEPTANCE_CRITERIA.md
+
+## Design decisions
+
+Proposed, not yet approved: use FileSure's published tokens; use #864d94 where #a860b9 fails contrast.
+
+## Architecture decisions
+
+Proposed, not yet approved: static React + TypeScript + Vite; money stored as integer rupees; dataset bundled locally.
+
+## Known issues and open points
+
+- Brief not read. Deadline unknown (job posting: 72-hour window, about 3 hours of work).
+- filesure.in company page, About page and navigation not seen. Screenshots needed.
+
+## Testing results
+
+Pre-Phase 10 (25 Dec 2026): typecheck and lint clean; 130 unit tests passed; build succeeded; audit verifier 74/74; story and preview browser checks passed in Edge. Temporary damaged builds checked in Edge: damaged data drew without errors, a forced drawing error showed the fallback, a forced loading error left the static message.
+
+Phase 9 (25 Dec 2026): typecheck and lint clean; 120 unit tests passed; build succeeded; story-page browser checks passed in Edge at 360 to 1920px. Screenshots viewed at 390 and 1280px. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse, printing.
+
+Phase 3 (25 Dec 2026): typecheck and lint clean; 107 unit tests passed; coverage of loaded files 99% lines, 89% branches; build succeeded; npm audit found no vulnerabilities; a temporary probe on altered data (since removed) confirmed risks R1 and R4. Browser checks not re-run (no code changed).
+
+Phase 2: `python scripts/audit/verify.py` 74/74 passed. With one figure deliberately corrupted it reported a failure, then passed again after restoring.
+
+Phase 4 (25 Dec 2026): typecheck and lint clean; 29 unit tests passed; build succeeded; browser checks in Edge passed at 360, 390, 768, 1024, 1280 and 1920px (console, overflow, axe, axis labels, touch targets, keyboard, tooltip). Audit verifier 74/74. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse. Phase 1 checks actually run: dataset profile script (19 records, one duplicate ID, unit conversions) and contrast ratios for the brand colours.
+
+Phase 6 (25 Dec 2026): typecheck and lint clean; 34 unit tests passed; build succeeded; story-page and preview browser checks passed in Edge (360 to 1920px: overflow, axe, touch targets, console; year selection by button, keyboard, click and tap; filing filter and deep links; chart-failure fallback). Audit verifier 74/74. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse, printing.
+
+Phase 7 (25 Dec 2026): 102 unit tests passed; service coverage about 99% lines, 93% branches; typecheck and lint clean; three deliberately broken rules were each caught; browser checks passed after the change to filings.ts.
+
+Phase 8 (25 Dec 2026): typecheck and lint clean; 107 unit tests passed (two failed on the first run: one faulty test and one grammar bug, "one directors"; both fixed); build succeeded; story-page and preview browser checks passed in Edge, including 17 timeline entries in order, keyboard open and close, Open all and Close all, and in-page link targets. Screenshots viewed at 390 and 1280px. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse, printing.

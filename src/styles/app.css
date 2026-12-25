@@ -1,0 +1,172 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import './tokens.css';
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: var(--color-action-soft);
+  }
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-text-body);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    color: var(--color-action);
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--color-text);
+  }
+  :focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
+  }
+  button,
+  summary,
+  select,
+  input,
+  label {
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+@layer components {
+  /* Content revealed by a <details> fades in. Only opacity and position move; reduced motion makes it instant. */
+  details[open] > .reveal {
+    animation: reveal var(--motion-open) var(--ease-out-soft);
+  }
+
+  /* Type system. Heading level is chosen for structure; class is chosen for size. */
+  .t-display,
+  .t-headline,
+  .t-title,
+  .t-subtitle {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .t-display {
+    font-size: var(--text-headline);
+    line-height: 1.15;
+    letter-spacing: var(--tracking-display);
+  }
+  .t-headline {
+    font-size: var(--text-title);
+    line-height: 1.25;
+    letter-spacing: var(--tracking-title);
+  }
+  .t-title {
+    font-size: var(--text-subtitle);
+    line-height: 1.3;
+    letter-spacing: var(--tracking-title);
+  }
+  .t-subtitle {
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+  .t-lead {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--color-text-body);
+    max-width: var(--width-reading);
+  }
+  .t-small {
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+  .t-caption {
+    font-size: var(--text-caption);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+  .t-figure {
+    color: var(--color-text);
+    font-size: var(--text-display);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .t-num {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 48rem) {
+    .t-display {
+      font-size: var(--text-display);
+    }
+    .t-headline {
+      font-size: var(--text-headline);
+    }
+    .t-title {
+      font-size: var(--text-title);
+    }
+    .t-lead {
+      font-size: var(--text-subtitle);
+    }
+    .t-figure {
+      font-size: var(--text-figure);
+    }
+  }
+
+  .container-reading,
+  .container-story,
+  .container-page {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .container-reading {
+    max-width: calc(var(--width-reading) + 2 * var(--gutter));
+  }
+  .container-story {
+    max-width: calc(var(--width-story) + 2 * var(--gutter));
+  }
+  .container-page {
+    max-width: var(--width-page);
+  }
+
+  /* Invisible hit area so small controls still meet the touch target on touch screens. */
+  @media (pointer: coarse) {
+    .hit-area {
+      position: relative;
+    }
+    .hit-area::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      height: var(--touch-target);
+      transform: translateY(-50%);
+    }
+  }
+}
