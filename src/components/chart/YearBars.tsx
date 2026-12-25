@@ -27,7 +27,7 @@ const axisLabel = (crore: number) => axisNumber.format(crore).replace('-', '−'
 
 function describe(value: number | null, flagged?: boolean) {
   if (value === null) return 'No accounts in the data'
-  return `${formatInrShort(value)}${flagged ? ', needs checking' : ''}`
+  return `${formatInrShort(value)}${flagged ? ', needs verification' : ''}`
 }
 
 /*

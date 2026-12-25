@@ -86,7 +86,11 @@ function readingNotes(summary: FinancialSummary): ChartStory['readingNotes'] {
         sources: [year, ...around].flatMap((y) => (y.source ? [y.source.id] : [])),
       }]
     }
-    if (year.status === 'missing') return [{ text: `There are no accounts for ${year.year}. Its place is left empty, not zero, and the margin line breaks there.`, sources: [] }]
+    if (year.status === 'missing') {
+      // Nothing to cite for the year itself, so cite the accounts either side of it.
+      const around = [years.slice(0, i).findLast((y) => y.source), years.slice(i + 1).find((y) => y.source)]
+      return [{ text: `There are no accounts for ${year.year}. Its place is left empty, not zero, and the margin line breaks there.`, sources: around.flatMap((y) => (y?.source ? [y.source.id] : [])) }]
+    }
     if (year.revised && year.source && year.history.length) {
       return [{ text: `${year.year} shows the revised accounts. The first version is kept.`, sources: [year.source.id, ...year.history.map((f) => f.id)] }]
     }

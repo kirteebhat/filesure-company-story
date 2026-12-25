@@ -12,7 +12,7 @@ export function SourceRef({ id, showDate = true }: { id: string; showDate?: bool
   const first = rows.at(-1)
   const repeated = repeatedNote(rows)
 
-  if (!first) return <span className="t-caption">Filing {id} not found</span>
+  if (!first) return <span className="t-caption">Filing {id} is not in the supplied data</span>
 
   return (
     <div className={cx('min-w-0', open && 'w-full')}>

@@ -50,13 +50,24 @@ Technical
 | 9 | Financial charts and visual storytelling | Approved |
 | Pre-10 | Architecture risks and git setup | Approved; first commit made |
 | Pre-10 | Assignment compliance review | Reviewed; provisional until the brief can be read (401) |
-| 10-15 | Titles not yet provided | Not started |
+| 10 | Data quality, anomaly detection and source traceability | Approved |
+| 11-15 | Titles not yet provided | Not started |
 
 ## Assignment compliance (25 Dec 2026)
 
 - docs/ASSIGNMENT_COMPLIANCE.md
 - The brief still returns 401, so the comparison uses the public job posting and this project's own requirements
 - Missing for submission: brief review, deployment, README, device and screen reader testing
+
+## Phase 10 output
+
+- Findings in three groups (needs verification, missing, confirmed), each with what was found, why it matters, what the page does, what would settle it and its source records
+- Filing records show filed values, values as read, related records, findings and where they are used; links work in both directions
+- Loan repaid before registration reclassified from confirmed to needs verification
+- src/services/narrative/findings.ts and trace.ts (replace the earlier issue list), src/components/story/FilingDetail.tsx, src/lib/useArrivals.ts
+- tests/unit/quality.test.ts; traceability checks added to scripts/qa/check-story.mjs
+- docs/DATA_QUALITY.md, docs/SOURCE_TRACEABILITY.md
+- No new dataset problems found beyond the audit register
 
 ## Pre-Phase 10 output
 
@@ -154,6 +165,8 @@ Technical
 - Not deployed; no README.
 
 ## Testing results
+
+Phase 10 (25 Dec 2026): typecheck and lint clean; 146 unit tests passed (one failed on the first run: a faulty ID pattern in the new test); coverage of loaded files 98% lines, 95% branches; build succeeded; audit verifier 74/74; npm audit found no vulnerabilities; story (77 checks) and preview browser checks passed in Edge at 360 to 1920px. Screenshots of findings and an opened record viewed at 390 and 1280px. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse, printing.
 
 Documentation review (25 Dec 2026): 130 unit tests passed; coverage of loaded files 99% lines, 96% branches; build succeeded; npm audit found no vulnerabilities.
 

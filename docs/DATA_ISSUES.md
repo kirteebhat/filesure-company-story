@@ -11,7 +11,7 @@
 | DQ-04 | No accounts for 2020-21 | none | Gap | High | Confirmed absent from dataset | Show a labelled gap; no one-year growth across it | Yes |
 | DQ-05 | 2021-22 accounts revised | S1166, S1171 | Confirmed | Medium | High that S1171 revises S1166 (same form and year, marked Revised, filed later) | Use S1171; show both and the differences | Yes |
 | DQ-06 | 2023-24 figures far below neighbouring years | S1239 | Possible | High | Medium that the unit is wrong | Keep as filed, flag, withhold growth into and out of the year | Yes, prominently |
-| DQ-07 | Loan repaid before it was registered | S1190, S1102 | Confirmed (order); cause Possible | High | Order confirmed; cause unknown | Keep dates; say outcome cannot be determined | Yes |
+| DQ-07 | Loan repaid before it was registered | S1190, S1102 | Needs verification (date order is as filed; cause open) | High | Order confirmed; cause unknown | Keep dates; say outcome cannot be determined | Yes |
 | DQ-08 | Annual returns for only 2016-17, 2017-18, 2022-23 | S1015, S1043, S1205 | Gap | Low | Absent from this dataset, which may be a selection | Show shareholders only for those years | Brief mention |
 | DQ-09 | 2019-20 accounts filed 287 days after year end; most others 210–214 | S1129 (S1171, the revision, 259) | Note | Info | Confirmed timing | No claim of lateness | No |
 | DQ-10 | ID order disagrees with date order | S1190; also S1129 vs S1130–S1131 | Note | Low | ID numbering rules unknown | Supporting hint for DQ-07 only | No |

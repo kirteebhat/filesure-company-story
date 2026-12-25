@@ -1,10 +1,10 @@
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { filingRows, inRupees } from '../../data/filings'
+import { filingRows } from '../../data/filings'
 import { story } from '../../data/story'
 import { cx } from '../../lib/cx'
 import { Select } from '../ui/Fields'
-import { RawFields } from '../ui/RawFields'
+import { FilingDetail } from './FilingDetail'
 import { Section } from './Section'
 
 const ALL = 'All types'
@@ -18,17 +18,17 @@ export function Filings() {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set())
   const [target, setTarget] = useState<{ index: number; at: number } | null>(null)
 
-  // A link to #filing-ID, from anywhere on the page or from the address bar, opens that record.
+  // A link to #filing-ID or #row-N, from anywhere on the page or the address bar, opens that record.
   useEffect(() => {
     const show = (hash: string) => {
-      const matches = filingRows.filter((row) => `#filing-${row.id}` === hash)
+      const matches = filingRows.filter((row) => `#filing-${row.id}` === hash || `#row-${row.index}` === hash)
       if (!matches.length) return
       setType(ALL)
       setOpen((current) => new Set([...current, ...matches.map((row) => row.index)]))
       setTarget({ index: matches.at(-1)!.index, at: Date.now() })
     }
     const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element).closest?.('a[href^="#filing-"]')
+      const link = (event.target as Element).closest?.('a[href^="#filing-"], a[href^="#row-"]')
       if (link) show(link.getAttribute('href')!)
     }
     const onHash = () => show(window.location.hash)
@@ -58,7 +58,7 @@ export function Filings() {
     })
 
   return (
-    <Section id="filings" title="All filings" intro="Every record in the source file, newest first, including the repeated and replaced ones.">
+    <Section id="filings" title="All filings" intro="Every record in the supplied file, newest first, including repeated and replaced ones. These are the records as supplied, not the original filed documents.">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="w-full max-w-64 print:hidden">
           <Select label="Filing type" name="type" value={type} onChange={(event) => setType(event.target.value)} options={types} />
@@ -96,11 +96,7 @@ export function Filings() {
                 <ChevronDown aria-hidden="true" className={cx('order-2 col-start-3 row-start-1 size-4 text-muted md:order-none md:col-start-auto md:row-start-auto', expanded && 'rotate-180')} strokeWidth={1.6} />
               </button>
               <div id={`record-${row.index}`} hidden={!expanded} className="pb-4">
-                <div className="rounded-field bg-surface p-3">
-                  <p className="t-small font-semibold text-ink">As filed</p>
-                  <RawFields record={row.raw} />
-                  {inRupees(row) && <p className="t-caption mt-2">In rupees (calculated): {inRupees(row)}</p>}
-                </div>
+                {expanded && <FilingDetail row={row} />}
               </div>
             </li>
           )

@@ -55,7 +55,7 @@ export function Money({ selected, onSelect }: { selected: string; onSelect: (yea
         <div className="min-w-0 space-y-6">
           <YearPicker value={selected} onChange={onSelect} />
           <p className="t-caption">
-            {story.charts.unitsNote} On the charts, “?” needs checking, “R” is revised, “n/a” is not in the data and a hollow shape is a loss.
+            {story.charts.unitsNote} On the charts, “?” needs verification, “R” is revised, “n/a” is not in the data and a hollow shape is a loss.
           </p>
           <ChartBoundary>
             <Suspense fallback={<ChartPlaceholder />}>

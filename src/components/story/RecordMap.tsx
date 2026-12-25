@@ -6,8 +6,8 @@ import { cx } from '../../lib/cx'
 const states: Record<MapState, { icon: LucideIcon; word: string; style: string }> = {
   filed: { icon: Square, word: 'Filed', style: 'bg-action-soft text-action [&_svg]:fill-current' },
   revised: { icon: FilePenLine, word: 'Revised', style: 'bg-action-soft text-action' },
-  check: { icon: CircleHelp, word: 'Needs checking', style: 'bg-check-soft text-check' },
-  absent: { icon: Minus, word: 'Not in the data', style: 'text-muted' },
+  check: { icon: CircleHelp, word: 'Needs verification', style: 'bg-check-soft text-check' },
+  absent: { icon: Minus, word: 'Missing', style: 'text-muted' },
 }
 
 const { recordMap, years } = story

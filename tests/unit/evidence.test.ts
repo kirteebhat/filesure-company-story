@@ -50,21 +50,22 @@ describe('R4: loans with missing details', () => {
     filing('Loan repaid', '2019-06-30', { lender: 'Bank', amount_inr: 500, ...repaid }),
     filing('Loan registered', '2020-01-20', { lender: 'Bank', amount_inr: 500, ...registered }),
   ]
+  const loanFindings = (s: ReturnType<typeof build>) => s.findings.filter((f) => f.id.startsWith('loan-order')).map((f) => f.title)
   const entries = (s: ReturnType<typeof build>) => s.chapters.flatMap((c) => c.events)
 
   it('words a missing amount and claims no match', () => {
     const story = build(...loans({ amount_inr: undefined }, { amount_inr: undefined }))
-    expect(story.issues).toEqual([])
+    expect(loanFindings(story)).toEqual([])
     expect(entries(story).map((e) => e.title)).toEqual(['A loan is recorded as repaid', 'A loan is registered'])
     expect(entries(story)[0]!.what).toBe('A repayment to Bank. The amount is not stated.')
   })
 
   it('does not judge the order when a date cannot be read', () => {
-    expect(build(...loans({}, { filed: 'abc' })).issues).toEqual([])
-    expect(build(...loans({ filed: 'abc' }, {})).issues).toEqual([])
+    expect(loanFindings(build(...loans({}, { filed: 'abc' })))).toEqual([])
+    expect(loanFindings(build(...loans({ filed: 'abc' }, {})))).toEqual([])
   })
 
   it('still reports the order when everything is known', () => {
-    expect(build(...loans({}, {})).issues.map((i) => i.title)).toEqual(['Loan repaid before it was registered'])
+    expect(loanFindings(build(...loans({}, {})))).toEqual(['Loan repaid before it was registered'])
   })
 })

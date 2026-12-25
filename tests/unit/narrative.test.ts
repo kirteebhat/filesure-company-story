@@ -11,7 +11,7 @@ const events = (s: Story) => s.chapters.flatMap((c) => c.events)
 const flat = (value: unknown) => JSON.stringify(value).replaceAll('\u00a0', ' ').replaceAll('\\u00a0', ' ')
 /** Only the text a reader could see: every string, not the empty fields. */
 const strings = (value: unknown): string[] => (typeof value === 'string' ? [value] : typeof value === 'object' && value ? Object.values(value).flatMap(strings) : [])
-const words = (s: Story) => strings([s.opening, s.chapters, s.issues, s.notes, s.closing, s.headline, s.years.map((y) => y.sentence)]).join('\n').replaceAll('\u00a0', ' ')
+const words = (s: Story) => strings([s.opening, s.chapters, s.findings, s.closing, s.headline, s.years.map((y) => y.sentence)]).join('\n').replaceAll('\u00a0', ' ')
 
 describe('ordering', () => {
   it('runs oldest first', () => {

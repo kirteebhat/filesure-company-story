@@ -22,7 +22,7 @@ export function checkLoans(filings: readonly Filing[]): Issue[] {
       if (!repaid.filedOn || matches.some((r) => !r.filedOn || r.filedOn <= repaid.filedOn!)) return []
       const first = [...matches].sort(byDate)[0]!
       // The order is a fact of the data; what caused it is not known.
-      return [{ code: 'loan-order', kind: 'confirmed', severity: 'high', confidence: 'confirmed', message: `${repaid.id} records a repayment dated before the loan was registered in ${first.id}. The cause is unknown: a date may be wrong, or these may be two loans.`, rows: [repaid.row, ...matches.map((r) => r.row)], filings: [repaid.id, ...matches.map((r) => r.id)] }]
+      return [{ code: 'loan-order', kind: 'possible', severity: 'high', confidence: 'confirmed', message: `${repaid.id} records a repayment dated before the loan was registered in ${first.id}. The cause is unknown: a date may be wrong, or these may be two loans.`, rows: [repaid.row, ...matches.map((r) => r.row)], filings: [repaid.id, ...matches.map((r) => r.id)] }]
     })
 }
 

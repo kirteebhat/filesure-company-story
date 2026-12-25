@@ -28,7 +28,7 @@ src/services/validation/   is each record usable?
 src/services/normalization/ dates to ISO, money to integer rupees
 src/services/financial/    duplicates, version choice, years, growth, summary
 src/services/anomalies/    scale outliers, loan order, board consistency
-src/services/narrative/    plain-English sentences, timeline, chapters, issues
+src/services/narrative/    plain-English sentences, timeline, chapters, findings, record links
 src/components/story/      page sections
 src/components/ui/         small shared pieces
 src/components/chart/      bar and line charts and their theme

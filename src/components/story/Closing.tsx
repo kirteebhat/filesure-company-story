@@ -1,5 +1,6 @@
 import { story } from '../../data/story'
 import { KeepYears } from '../ui/KeepYears'
+import { SourceList } from '../ui/SourceRef'
 import { Section } from './Section'
 
 const Points = ({ items }: { items: string[] }) => (
@@ -17,7 +18,16 @@ export function Closing() {
   return (
     <Section id="summing-up" title="Summing up" width="reading">
       <h3 className="t-subtitle">What the filings show</h3>
-      <Points items={facts} />
+      <ul className="mt-2 list-disc space-y-3 pl-5 marker:text-muted">
+        {facts.map((fact) => (
+          <li key={fact.text}>
+            <p className="mb-2">
+              <KeepYears text={fact.text} />
+            </p>
+            <SourceList ids={fact.sources} showDate={false} />
+          </li>
+        ))}
+      </ul>
 
       <h3 className="t-subtitle mt-8">Our reading</h3>
       {reading.map((line) => (

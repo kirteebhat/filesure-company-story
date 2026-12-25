@@ -28,7 +28,7 @@ The posting's daily work mentions checking work "on desktop and phone" and clear
 | M1 | Plain-language headline summary | Done. The data does not say what the company does, so the page does not either |
 | M2 | Revenue and profit by year, one unit, gap shown as missing | Done |
 | M3 | Dated timeline of events | Done |
-| M4 | Data problems visible, confirmed separated from possible | Partly. The calculation layer separates them, but the page marks problems "Needs checking" or "Not in the data" and never "Confirmed" |
+| M4 | Data problems visible, confirmed separated from possible | Met. Findings are grouped as Confirmed in the records, Needs verification and Missing information ([DATA_QUALITY.md](DATA_QUALITY.md)) |
 | M5 | Figures traceable to filing, with original value and unit | Done |
 | M6 | Revised accounts used, original visible | Done |
 | M7 | Duplicate counted once, both viewable | Done |

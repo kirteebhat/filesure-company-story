@@ -39,7 +39,8 @@ export function buildChapters(summary: FinancialSummary, events: readonly StoryE
 
     const first = inside[0]!.year
     const last = inside.at(-1)!.year
-    return [{ id: `chapter-${first}`, title, period: first === last ? first : `${first} to ${last}`, intro, events: inside }]
+    const sources = [...new Set([from, to].flatMap((y) => (y?.source ? [y.source.id] : [])))]
+    return [{ id: `chapter-${first}`, title, period: first === last ? first : `${first} to ${last}`, intro, sources, events: inside }]
   })
 }
 

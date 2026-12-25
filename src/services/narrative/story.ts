@@ -3,7 +3,8 @@ import type { FinancialSummary } from '../financial/summary'
 import { buildChapters } from './chapters'
 import { buildChartStory } from './charts'
 import { buildEvents } from './events'
-import { buildIssues } from './issues'
+import { buildFindings } from './findings'
+import { buildFilingDetails } from './trace'
 import type { MapRow, Story } from './types'
 import { capitalise, inWords, list, money, monthYear, percent, plural, result } from './words'
 import { statusOf, trusted, yearViews } from './years'
@@ -11,11 +12,13 @@ import { statusOf, trusted, yearViews } from './years'
 export function buildStory(summary: FinancialSummary): Story {
   const years = yearViews(summary)
   const events = buildEvents(summary)
-  const { issues, notes } = buildIssues(summary)
+  const findings = buildFindings(summary)
   const good = summary.years.filter(trusted)
   const [first, latest] = [good[0], summary.latest]
   const { comparison, lossYears, profitYears, reportedYears, missingYears, flaggedYears } = summary
-  const toCheck = issues.filter((i) => i.status === 'check')
+  const main = findings.filter((f) => f.main)
+  // The missing years are counted separately below.
+  const toCheck = main.filter((f) => f.classification !== 'missing')
 
   const span = comparison ? (comparison.years === 1 ? 'in a year' : `over ${inWords(comparison.years)} years`) : ''
   const skippedFlagged = comparison?.skipped.filter((y) => flaggedYears.includes(y)) ?? []
@@ -45,12 +48,16 @@ export function buildStory(summary: FinancialSummary): Story {
   ].filter(Boolean)
   if (bumps.length) opening.push(`The way there was not straight: ${list(bumps)}.`)
 
-  const facts: string[] = []
+  const cite = (...names: Array<string | undefined>) => names.flatMap((name) => summary.years.find((y) => y.year === name)?.source?.id ?? [])
+  const facts: Array<{ text: string; sources: string[] }> = []
   if (first && latest && first !== latest) {
-    facts.push(`Revenue was ${money(latest.revenue!)} in ${latest.year}, against ${money(first.revenue!)} in ${first.year}${first.partial ? ', its first year, which was probably shorter than 12 months' : ''}.`)
+    facts.push({
+      text: `Revenue was ${money(latest.revenue!)} in ${latest.year}, against ${money(first.revenue!)} in ${first.year}${first.partial ? ', its first year, which was probably shorter than 12 months' : ''}.`,
+      sources: cite(first.year, latest.year),
+    })
   }
-  facts.push(profitRecord)
-  if (latest?.margin.ratio != null && latest.margin.ratio > 0) facts.push(`In ${latest.year}, about ₹${Math.round(latest.margin.ratio * 100)} of every ₹100 of revenue was profit.`)
+  facts.push({ text: profitRecord, sources: cite(...reportedYears) })
+  if (latest?.margin.ratio != null && latest.margin.ratio > 0) facts.push({ text: `In ${latest.year}, about ₹${Math.round(latest.margin.ratio * 100)} of every ₹100 of revenue was profit.`, sources: cite(latest.year) })
 
   const reading: string[] = []
   if (first && latest && first !== latest) {
@@ -81,11 +88,11 @@ export function buildStory(summary: FinancialSummary): Story {
   for (const year of summary.years) {
     for (const old of year.history) filingNotes.set(old.row, `Replaced by ${year.source?.id ?? 'no filing'}`)
     if (year.source && year.revised) filingNotes.set(year.source.row, 'Revised accounts')
-    if (year.source && year.status === 'flagged') filingNotes.set(year.source.row, 'Needs checking')
+    if (year.source && year.status === 'flagged') filingNotes.set(year.source.row, 'Needs verification')
   }
   for (const issue of summary.issues) {
     if (issue.code === 'repeated-filing') for (const row of issue.rows) filingNotes.set(row, 'Listed twice')
-    if (issue.code === 'loan-order') for (const row of issue.rows) filingNotes.set(row, 'Date needs checking')
+    if (issue.code === 'loan-order') for (const row of issue.rows) filingNotes.set(row, 'Date needs verification')
   }
 
   const moneyIntro = [
@@ -109,11 +116,12 @@ export function buildStory(summary: FinancialSummary): Story {
       moneyIntro,
     },
     opening,
+    openingSources: cite(first?.year, latest?.year),
     chapters: buildChapters(summary, events),
-    issues,
-    notes,
+    findings,
+    filingDetails: buildFilingDetails(summary, findings, events),
     recordMap,
     filingNotes,
-    closing: { facts, reading, checkFirst: issues.map((i) => capitalise(i.title)) },
+    closing: { facts, reading, checkFirst: main.map((f) => capitalise(f.title)) },
   }
 }

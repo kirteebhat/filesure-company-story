@@ -151,6 +151,51 @@ await page.locator('#money table a[href="#filing-S1129"]').first().click()
 await page.waitForTimeout(200)
 report(await page.evaluate(() => document.activeElement?.textContent?.includes('S1129') ?? false), 'a filing link in the change table opens that record')
 
+// Data checks and traceability: finding → record → finding, and figure → record → figure.
+await ready(page)
+const checks = page.locator('#checks li[id^="finding-"]')
+report((await checks.count()) === 10, `ten findings are listed (${await checks.count()})`)
+report((await page.locator('#checks h3 + p').count()) === 3, 'findings are grouped under three classifications')
+const openState = (selector) => page.locator(selector).evaluate((el) => el.querySelector('details').open)
+const scale = '[id^="finding-scale-outlier"]'
+await page.locator(`${scale} summary`).click()
+await page.locator(`${scale} button`, { hasText: 'S1239' }).click()
+await page.locator(scale).getByRole('link', { name: 'Show in all filings' }).first().click()
+await page.waitForTimeout(200)
+report(await page.evaluate(() => document.activeElement?.textContent?.includes('S1239') && document.activeElement.getAttribute('aria-expanded') === 'true'), 'finding → source record opens it')
+const recordText = await page.locator('#filings [id^="record-"]').filter({ hasText: 'Findings about this record' }).first().innerText()
+report(recordText.includes('As filed') && recordText.includes('Read by this page') && recordText.includes('Used on this page'), 'an opened record shows filed values, read values and where it is used')
+await page.locator('#filings [id^="record-"] a[href^="#finding-scale-outlier"]').first().click()
+await page.waitForTimeout(200)
+report((await openState(scale)) && (await page.evaluate(() => document.activeElement?.closest('li')?.id.startsWith('finding-scale-outlier'))), 'record → finding opens and focuses it')
+await page.locator(scale).getByRole('link', { name: /See 2023.24 in the charts/ }).click()
+await page.waitForTimeout(200)
+report((await panel.textContent()) === '2023-24', 'finding → chart selects the year')
+
+await ready(page, `${url}#filing-S1171`)
+await page.waitForTimeout(200)
+await page.locator('#filings [id^="record-"] a[href^="#row-"]').first().click()
+await page.waitForTimeout(200)
+report(await page.evaluate(() => document.activeElement?.textContent?.includes('S1166') ?? false), 'revised accounts link to the original record')
+await page.locator('#filings [id^="record-"] a[href^="#event-"]').first().click()
+await page.waitForTimeout(200)
+report((await page.locator('#events details[open]').count()) === 1, 'record → timeline entry opens it')
+report(!(await page.locator('#checks').innerText()).includes('₹0'), 'no missing value is shown as ₹0 in the findings')
+
+if (shots) {
+  for (const width of [1280, 390]) {
+    const view = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+    await ready(view)
+    await view.locator('#checks').screenshot({ path: `${shots}/checks-${width}.png` })
+    await view.locator(`${scale} summary`).click()
+    await view.locator(scale).screenshot({ path: `${shots}/finding-${width}.png` })
+    await view.goto(`${url}#filing-S1171`)
+    await view.waitForTimeout(300)
+    await view.locator('#filings [id^="record-"]').filter({ hasText: 'Findings about this record' }).first().screenshot({ path: `${shots}/record-${width}.png` })
+    await view.close()
+  }
+}
+
 // Failure state: block the chart code and expect the table instead.
 const broken = await browser.newPage()
 await broken.route('**/Charts-*.js', (route) => route.abort())

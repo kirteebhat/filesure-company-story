@@ -25,7 +25,7 @@ const categories: Record<Category, { word: string; marker: string }> = {
   milestone: { word: 'Milestone', marker: 'border-ink bg-ink text-page' },
   financial: { word: 'Money', marker: 'border-revenue bg-page text-revenue' },
   corporate: { word: 'People and ownership', marker: 'border-line-input bg-surface-strong text-body' },
-  concern: { word: 'Check this', marker: 'border-flag bg-check-soft text-check border-dashed' },
+  concern: { word: 'About the records', marker: 'border-flag bg-check-soft text-check border-dashed' },
 }
 
 function Marker({ category, icon: Icon }: { category: Category; icon: LucideIcon }) {
@@ -38,11 +38,11 @@ function Marker({ category, icon: Icon }: { category: Category; icon: LucideIcon
 
 function Entry({ event, anchor }: { event: StoryEvent; anchor?: string }) {
   return (
-    <li id={anchor} className="relative flex scroll-mt-4 gap-3 pb-2 before:absolute before:top-8 before:bottom-0 before:left-4 before:w-px before:bg-line last:before:hidden sm:gap-4">
+    <li id={anchor} data-event={event.key} className="relative flex scroll-mt-4 gap-3 pb-2 before:absolute before:top-8 before:bottom-0 before:left-4 before:w-px before:bg-line last:before:hidden sm:gap-4">
       <span className="mt-2">
         <Marker category={event.category} icon={icons[event.kind]} />
       </span>
-      <details className="group min-w-0 flex-1">
+      <details id={`event-${event.key}`} className="group min-w-0 flex-1 scroll-mt-4">
         <summary className="flex list-none items-start gap-3 rounded-field px-2 py-2 transition-colors duration-(--motion-hover) hover:bg-surface [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
             <span className="t-caption block">
@@ -83,6 +83,9 @@ function ChapterBlock({ chapter, anchors }: { chapter: Chapter; anchors: Readonl
       <p className="t-small mt-1 text-muted">
         <span className="t-num">{chapter.period}.</span> <KeepYears text={chapter.intro} />
       </p>
+      <div className="mt-2">
+        <SourceList ids={chapter.sources} showDate={false} />
+      </div>
       <ol className="mt-4">
         {chapter.events.map((event) => (
           <Entry key={event.key} event={event} anchor={anchors.get(event.key)} />
@@ -112,6 +115,7 @@ export function Timeline() {
             <KeepYears text={paragraph} />
           </p>
         ))}
+        <SourceList ids={story.openingSources} showDate={false} />
       </div>
       <p className="t-small mt-4 text-muted">
         Each entry’s first lines are what the filings say. “Why it matters” is our explanation. A year’s results appear at the end of that year; everything else on the date it was filed.

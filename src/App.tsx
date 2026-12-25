@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Checks } from './components/story/Checks'
 import { Closing } from './components/story/Closing'
 import { Filings } from './components/story/Filings'
@@ -9,6 +9,7 @@ import { Money } from './components/story/Money'
 import { Opening } from './components/story/Opening'
 import { Timeline } from './components/story/Timeline'
 import { story } from './data/story'
+import { useArrivals } from './lib/useArrivals'
 
 const initialYear = () => {
   const requested = new URLSearchParams(window.location.search).get('year')
@@ -18,12 +19,13 @@ const initialYear = () => {
 export function App() {
   const [year, setYear] = useState(initialYear)
 
-  const selectYear = (next: string) => {
+  const selectYear = useCallback((next: string) => {
     setYear(next)
     const url = new URL(window.location.href)
     url.searchParams.set('year', next)
     window.history.replaceState(null, '', url)
-  }
+  }, [])
+  useArrivals(selectYear)
 
   // Printing should include what is folded away.
   useEffect(() => {

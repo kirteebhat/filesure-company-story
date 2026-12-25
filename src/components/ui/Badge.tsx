@@ -1,4 +1,4 @@
-import { CircleCheck, CircleDashed, CircleHelp, FilePenLine, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { CircleCheck, CircleDashed, CircleHelp, FileCheck, FilePenLine, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 
@@ -21,10 +21,10 @@ export function Badge({ tone = 'neutral', icon: Icon, children }: { tone?: keyof
 
 /* Data status has fixed words, icons and colours, so it reads the same everywhere and never by colour alone. */
 const statuses = {
-  confirmed: { tone: 'error', icon: TriangleAlert, label: 'Confirmed inconsistency' },
-  check: { tone: 'check', icon: CircleHelp, label: 'Needs checking' },
+  confirmed: { tone: 'neutral', icon: FileCheck, label: 'Confirmed in the records' },
+  check: { tone: 'check', icon: CircleHelp, label: 'Needs verification' },
   revised: { tone: 'brand', icon: FilePenLine, label: 'Revised' },
-  missing: { tone: 'neutral', icon: CircleDashed, label: 'Not in the data' },
+  missing: { tone: 'neutral', icon: CircleDashed, label: 'Missing information' },
   asFiled: { tone: 'success', icon: CircleCheck, label: 'No issue found' },
 } as const
 

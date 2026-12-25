@@ -23,7 +23,8 @@ data/raw/filings.json   (bundled at build time)
 │     ├ buildChartStory    chart summaries, notes, year-on-year rows
 │     ├ buildEvents        timeline entries
 │     ├ buildChapters      grouping
-│     ├ buildIssues        "Check before relying on this"
+│     ├ buildFindings      "Check before relying on this"
+│     ├ buildFilingDetails what each record was used for
 │     └ headline, opening, record map, filing notes, closing
 │   = Story                       src/data/story.ts
 │
@@ -35,7 +36,7 @@ data/raw/filings.json   (bundled at build time)
 
 Path B exists so the reader sees the original record, not our version of it. It does not require a record to pass validation, so a damaged one is still listed. It takes one thing from Path A: whether repeated rows are identical.
 
-The two are joined by the **filing ID** (in every timeline entry and issue) and the **row number** (in engine issues and filing notes). The ID is not unique in the file; the row is.
+The two are joined by the **filing ID** (in every timeline entry and finding) and the **row number** (in engine issues, findings and filing details). The ID is not unique in the file; the row is.
 
 ## What each section reads
 
@@ -44,7 +45,7 @@ The two are joined by the **filing ID** (in every timeline entry and issue) and 
 | Opening | `story.headline`, `story.latest`, company name |
 | Revenue and profit | `story.years`, `story.charts`, `story.headline.moneyIntro`, event counts from `story.chapters` |
 | Timeline | `story.opening`, `story.chapters` |
-| Checks | `story.recordMap`, `story.issues`, `story.notes` |
+| Checks | `story.recordMap`, `story.findings` |
 | Summing up | `story.closing` |
 | All filings | `filingRows`, `story.filingNotes` |
 | Method, header, footer | fixed text, dataset note |
@@ -55,7 +56,7 @@ The only value that changes while the page is open is the selected year: `?year=
 
 - Entries come from `FinancialSummary`: filings (registration, shares, loans, directors), shareholder counts, years (results, revisions, gaps) and loan-order issues.
 - A year's results are placed at 31 March of that year; other events at their filing date.
-- Filings with an unreadable date are left out of the timeline and listed under smaller notes.
+- Filings with an unreadable date are left out of the timeline and reported as a finding.
 - Chapters depend on the first profitable year and the first missing year.
 - Links from the year panel rely on anchors named `events-{year}`.
 
@@ -67,7 +68,7 @@ The only value that changes while the page is open is the selected year: `?year=
 4. `selectStatement` picks it as the only accounts for the year.
 5. `findScaleOutliers` finds it at least 10 times below both neighbours, so the year is `flagged`.
 6. `yearOnYear` withholds growth into and out of the year.
-7. `buildStory` turns this into a "Check this" timeline entry, an issue, a filing note and a map cell.
+7. `buildStory` turns this into a flagged timeline entry, a finding, a filing note and a map cell.
 8. The page shows the figure as filed, marked, with `S1239` one click away.
 
 ## Where derived values are made

@@ -21,7 +21,7 @@ export function YearPicker({ value, onChange }: { value: string; onChange: (year
             {year.status === 'check' && (
               <span className="text-xs font-semibold text-check">
                 <span aria-hidden="true">check</span>
-                <span className="sr-only">needs checking</span>
+                <span className="sr-only">needs verification</span>
               </span>
             )}
             {year.status === 'missing' && (

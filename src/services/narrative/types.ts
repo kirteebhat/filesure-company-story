@@ -39,10 +39,41 @@ export type StoryEvent = {
   sources: string[]
 }
 
-export type Chapter = { id: string; title: string; period: string; intro: string; events: StoryEvent[] }
+export type Chapter = { id: string; title: string; period: string; intro: string; sources: string[]; events: StoryEvent[] }
 
-export type Issue = { id: string; title: string; status: Exclude<YearStatus, 'asFiled'>; see: string; matters: string; handling: string; confirm: string; sources: string[] }
-export type Note = { title: string; text: string; sources: string[] }
+/** confirmed: the records themselves show it. verify: looks unusual, cannot be settled here. missing: not in the data. */
+export type Classification = 'confirmed' | 'verify' | 'missing'
+
+export type Finding = {
+  id: string
+  classification: Classification
+  /** Main findings change how the story should be read; the rest are context. */
+  main: boolean
+  title: string
+  /** The filing or financial year concerned. */
+  affects: string
+  found: string
+  matters: string
+  handling: string
+  /** What would settle it, when something could. */
+  confirm: string | null
+  /** Filing IDs that support the finding. */
+  sources: string[]
+  /** Rows of the source file the finding is about, for records without an ID and for the filings list. */
+  rows: number[]
+  /** A year to show in the charts, when the finding is about one. */
+  year: string | null
+}
+
+export type FilingDetail = {
+  /** Values this page worked out from the record. Empty when it worked out none. */
+  converted: Array<{ label: string; value: string }>
+  /** Revision and repeat relationships, in words. */
+  relations: Array<{ text: string; row: number | null }>
+  findings: Array<{ id: string; title: string; classification: Classification }>
+  /** Where the page uses this record. */
+  usedIn: Array<{ label: string; href: string; year?: string }>
+}
 
 export type MapState = 'filed' | 'revised' | 'check' | 'absent'
 export type MapRow = { label: string; cells: Array<{ year: string; state: MapState; filing?: string }> }
@@ -80,11 +111,12 @@ export type Story = {
     moneyIntro: string
   }
   opening: string[]
+  openingSources: string[]
   chapters: Chapter[]
-  issues: Issue[]
-  notes: Note[]
+  findings: Finding[]
+  filingDetails: Map<number, FilingDetail>
   recordMap: MapRow[]
   /** Short note per source row, for the filings list. */
   filingNotes: Map<number, string>
-  closing: { facts: string[]; reading: string[]; checkFirst: string[] }
+  closing: { facts: Array<{ text: string; sources: string[] }>; reading: string[]; checkFirst: string[] }
 }

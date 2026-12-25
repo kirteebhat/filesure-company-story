@@ -43,7 +43,7 @@ describe('a damaged file', () => {
       try {
         const story = buildStory(buildFinancialSummary({ ...raw, filings }))
         // Values quoted back from the file are allowed to be odd; our own sentences are not.
-        const ours = strings([story.opening, story.chapters, story.issues, story.closing, story.headline, story.charts, story.years.map((y) => y.sentence)])
+        const ours = strings([story.opening, story.chapters, story.findings, story.filingDetails, story.closing, story.headline, story.charts, story.years.map((y) => y.sentence)])
         const bad = ours.find((text) => broken.test(text))
         if (bad) failures.push(`${name}: "${bad}"`)
       } catch (error) {
