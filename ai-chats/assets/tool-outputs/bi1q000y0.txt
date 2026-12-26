@@ -1,0 +1,194 @@
+README.md:3:A public page that turns a company's raw filings into a story a first-time visitor can follow in about a minute: its history, revenue, profit or loss, important events, and the data problems that cannot yet be trusted.
+README.md:10:- **Revenue and profit by year.** Three charts (revenue, profit or loss, and margin) share one year selection. Every year shows the figure as filed, the unit, the calculated rupee value and the filing it came from. A year with no accounts is shown as missing, never as zero.
+README.md:13:- **Data checks.** Findings are grouped as *confirmed in the records*, *needs verification* and *missing information*. Each finding links to the records behind it.
+README.md:54:| `node scripts/qa/check-story.mjs` | Page content, timeline, findings, charts, layout at six widths, accessibility |
+README.md:55:| `node scripts/qa/check-figures.mjs` | Every figure, chart height and tooltip against values worked out separately from the raw file |
+README.md:56:| `node scripts/qa/check-journeys.mjs` | Whole visitor journeys: links, Back and Forward, new tabs, filters, missing sources |
+README.md:57:| `node scripts/qa/check-responsive.mjs` | Widths from 320 to 1920px, landscape, 200% text, long values, tap targets |
+README.md:58:| `node scripts/qa/check-accessibility.mjs` | axe, contrast, names, keyboard, chart structure |
+README.md:68:- A missing value is never treated as zero. A value that needs checking is shown as filed and labelled; no alternative reading replaces it.
+README.md:69:- Every important statement on the page traces to a filing ID. The data source is <https://careers.filesure.in/public/data/filings.json>.
+README.md:88:## Deployment
+README.md:90:The site is a static build of `dist/`. It has not been deployed yet. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+README.md:94:- The take-home brief was not available to the author, so the page is checked against the public job posting and the project's own requirements. See [docs/ASSIGNMENT_COMPLIANCE.md](docs/ASSIGNMENT_COMPLIANCE.md).
+README.md:95:- Tested in Microsoft Edge, with Firefox and WebKit checks run by hand. Not tested on a real phone, with a screen reader, or in Safari.
+README.md:96:- Mobile Lighthouse performance varies with the machine: 80 to 85 in one set of runs and 94 to 96 in another, against a target of 90. See [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
+README.md:114:- [docs/SECURITY_AND_PRIVACY_AUDIT.md](docs/SECURITY_AND_PRIVACY_AUDIT.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+PROJECT_PROGRESS.md:7:- Dataset: https://careers.filesure.in/public/data/filings.json
+PROJECT_PROGRESS.md:22:- Missing is never zero.
+PROJECT_PROGRESS.md:24:- No growth across missing or incomparable periods without stating the limitation.
+PROJECT_PROGRESS.md:36:- A test or deployment is recorded only if it happened.
+PROJECT_PROGRESS.md:51:| Pre-10 | Architecture risks and git setup | Approved; first commit made |
+PROJECT_PROGRESS.md:53:| 10 | Data quality, anomaly detection and source traceability | Approved; committed |
+PROJECT_PROGRESS.md:54:| 11 | Full application integration | Approved; committed |
+PROJECT_PROGRESS.md:55:| 12 | Responsive design and accessibility | Approved; committed locally. Real phone check: Not yet done. Windows Narrator check: Not yet done |
+PROJECT_PROGRESS.md:56:| 13 | Quality assurance, usability and regression testing | Approved; committed locally |
+PROJECT_PROGRESS.md:57:| 14 | Final polish, performance and deployment preparation | Approved; committed locally with final corrections. Not pushed, not deployed |
+PROJECT_PROGRESS.md:58:| 15 | Titles not yet provided | Not started; Phase 15 on hold |
+PROJECT_PROGRESS.md:63:- The brief still returns 401, so the comparison uses the public job posting and this project's own requirements
+PROJECT_PROGRESS.md:64:- Missing for submission: brief review, deployment, device and screen reader testing
+PROJECT_PROGRESS.md:68:Preparation for deployment. Nothing is deployed, pushed or made public.
+PROJECT_PROGRESS.md:71:- Largest paint on a simulated phone is 2.3s in all five final runs, under the 2.5s target
+PROJECT_PROGRESS.md:72:- Tried and reverted: `content-visibility` on the sections below the figures. Performance rose to 93–95, but accessibility fell to 97 (Lighthouse `target-size`); not kept
+PROJECT_PROGRESS.md:73:- Added: Open Graph and Twitter summary tags; `public/robots.txt` (valid, allows crawling; the page stays `noindex`)
+PROJECT_PROGRESS.md:75:- New documents: `README.md`, `docs/DEPLOYMENT.md`, `docs/SECURITY_AND_PRIVACY_AUDIT.md`, `docs/PERFORMANCE_REPORT.md`, `docs/FINAL_QA_CHECKLIST.md`
+PROJECT_PROGRESS.md:77:- Hosting: Vercel, approved. `vercel.json` added (build settings and three headers), checked against the published schema but not run on Vercel. Node pinned to 24 in `package.json`, because the host now defaults to a newer version than the one tested
+PROJECT_PROGRESS.md:85:- A loss could be split from its minus sign at the end of a line, so it read as a profit: the 2019-20 loss in the figures table, at every phone width
+PROJECT_PROGRESS.md:87:- A link to an unknown filing left a wrong or stale message when the list was filtered
+PROJECT_PROGRESS.md:89:- With 150 to 200% browser text on a phone, the page scrolled sideways by up to 140px and some text collided
+PROJECT_PROGRESS.md:91:- The missing year had no chart tooltip
+PROJECT_PROGRESS.md:101:First checks in Firefox, WebKit and Lighthouse. Details and limits: docs/RESPONSIVE_AND_ACCESSIBILITY.md
+PROJECT_PROGRESS.md:107:- Screen readers: charts announced as one image each, status spoken when a year is chosen, fuller names for years, filing rows, links and buttons, real headings inside records, named tables
+PROJECT_PROGRESS.md:110:- Not done: screen reader, real devices, Firefox, Safari, Lighthouse
+PROJECT_PROGRESS.md:122:- Smaller: missing-filing message, "Missing information" in the figures table, note colours in the filing list, two limitation entries in the method, FY label explained
+PROJECT_PROGRESS.md:126:- Phones: the missing-data sentence was below the first screen at 320, 360, 375 and 390px wide. It now sits directly under the headline figures there; wider screens are unchanged
+PROJECT_PROGRESS.md:136:- Findings in three groups (needs verification, missing, confirmed), each with what was found, why it matters, what the page does, what would settle it and its source records
+PROJECT_PROGRESS.md:149:- Git repository on branch main; first commit made (local only, no remote)
+PROJECT_PROGRESS.md:174:- Judgements to review: a year's results sit at 31 March of that year, other events at filing date; the two loan entries show as "Check this"; chapters break after the first profit and at the first missing year
+PROJECT_PROGRESS.md:224:- FileSure's published tokens; #864d94 for actions where #a860b9 fails contrast. Light theme only.
+PROJECT_PROGRESS.md:235:- Brief not read. Deadline unknown (job posting: 72-hour window, about 3 hours of work).
+PROJECT_PROGRESS.md:237:- Not deployed.
+PROJECT_PROGRESS.md:238:- Lighthouse mobile performance on the final build was 80 to 85 with the computer running slowly and 94 to 96 later (target 90). The lower range is accepted. Largest paint is 2.2 to 2.3s in all ten runs. See docs/PERFORMANCE_REPORT.md.
+PROJECT_PROGRESS.md:241:- Phase 12 manual checks: real phone, Not yet done; Windows Narrator, Not yet done. Manual accessibility verification is incomplete and no WCAG conformance is claimed (docs/RESPONSIVE_AND_ACCESSIBILITY.md, sections 8 and 9).
+PROJECT_PROGRESS.md:245:Phase 14 final corrections (26 Dec 2026, same page build as below): typecheck and lint clean; build succeeded; 158 unit tests passed; coverage 85% statements, 86% branches, 85% lines; audit verifier 74/74; npm audit found no vulnerabilities; data file SHA-256 unchanged. Edge: journeys 151, responsive 105,
+PROJECT_PROGRESS.md:247:Phase 14 (26 Dec 2026, final build): typecheck and lint clean; build succeeded; 158 unit tests passed; coverage of loaded files 85% statements, 86% branches, 85% lines; audit verifier 74/74; npm audit found no vulnerabilities; data file SHA-256 unchanged (ba2e47f2…dadff1c). Browser checks in Edge: respo
+PROJECT_PROGRESS.md:249:Phase 13 (26 Dec 2026): typecheck and lint clean; 158 unit tests passed; coverage of loaded files 86% statements, lines and branches (88% before; code that only runs in a browser was added); build succeeded; audit verifier 74/74; npm audit found no vulnerabilities; data file SHA-256 unchanged. Browser che
+PROJECT_PROGRESS.md:251:Phase 12 pre-commit (25 Dec 2026): typecheck and lint clean; 156 unit tests passed; build succeeded; audit verifier 74/74; data file unchanged. Browser checks not re-run (only documents changed since the run below). Real phone check: Not yet done. Windows Narrator check: Not yet done.
+PROJECT_PROGRESS.md:253:Phase 12 (25 Dec 2026): typecheck and lint clean; 156 unit tests passed; coverage of loaded files 88% statements, lines and branches; build succeeded; audit verifier 74/74; npm audit found no vulnerabilities. Browser checks passed in Edge: responsive 85, accessibility 45, journeys 132, story 77 (productio
+PROJECT_PROGRESS.md:255:Phase 11 pre-commit (25 Dec 2026): typecheck and lint clean; 154 unit tests passed; build succeeded; audit verifier 74/74; data file unchanged. Browser checks not re-run (only documents changed since the run below).
+PROJECT_PROGRESS.md:257:Phase 11 after review (25 Dec 2026): typecheck and lint clean; 154 unit tests passed; coverage of loaded files 88% statements, lines and branches; build succeeded; audit verifier 74/74; npm audit found no vulnerabilities; browser checks passed in Edge: journeys 132, story 77 (both on the production build)
+PROJECT_PROGRESS.md:259:Phase 11 (25 Dec 2026): typecheck and lint clean; 153 unit tests passed; coverage of loaded files 88% lines, 88% branches (lower than Phase 10 because page components are now loaded by a unit test); build succeeded; audit verifier 74/74; npm audit found no vulnerabilities; browser checks passed in Edge: s
+PROJECT_PROGRESS.md:261:Phase 10 (25 Dec 2026): typecheck and lint clean; 146 unit tests passed (one failed on the first run: a faulty ID pattern in the new test); coverage of loaded files 98% lines, 95% branches; build succeeded; audit verifier 74/74; npm audit found no vulnerabilities; story (77 checks) and preview browser che
+PROJECT_PROGRESS.md:267:Phase 9 (25 Dec 2026): typecheck and lint clean; 120 unit tests passed; build succeeded; story-page browser checks passed in Edge at 360 to 1920px. Screenshots viewed at 390 and 1280px. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse, printing.
+PROJECT_PROGRESS.md:273:Phase 4 (25 Dec 2026): typecheck and lint clean; 29 unit tests passed; build succeeded; browser checks in Edge passed at 360, 390, 768, 1024, 1280 and 1920px (console, overflow, axe, axis labels, touch targets, keyboard, tooltip). Audit verifier 74/74. Not tested: Firefox, Safari, real devices, screen rea
+PROJECT_PROGRESS.md:275:Phase 6 (25 Dec 2026): typecheck and lint clean; 34 unit tests passed; build succeeded; story-page and preview browser checks passed in Edge (360 to 1920px: overflow, axe, touch targets, console; year selection by button, keyboard, click and tap; filing filter and deep links; chart-failure fallback). Audi
+PROJECT_PROGRESS.md:279:Phase 8 (25 Dec 2026): typecheck and lint clean; 107 unit tests passed (two failed on the first run: one faulty test and one grammar bug, "one directors"; both fixed); build succeeded; story-page and preview browser checks passed in Edge, including 17 timeline entries in order, keyboard open and close, Op
+docs/ASSIGNMENT_COMPLIANCE.md:3:Checked 25 December 2026 against the first commit.
+docs/ASSIGNMENT_COMPLIANCE.md:5:Update, 26 December 2026: since that check a README has been written, Lighthouse has been run, and the page has been checked in Firefox and WebKit. Still outstanding: the brief, deployment, a real phone and a screen reader. The tables below are the original check.
+docs/ASSIGNMENT_COMPLIANCE.md:11:So this is **not** a check against the brief. Required features, submission format, judging criteria and deadline may include things not listed here. It compares the project with what can be read: the public [job posting](https://careers.filesure.in/jobs/ai-builder-internship) and this project's 
+docs/ASSIGNMENT_COMPLIANCE.md:13:## 1. Stated in the public job posting
+docs/ASSIGNMENT_COMPLIANCE.md:18:| 72 hours from when the project is given; about 3 hours of work | **Start time unknown here. Check the email** |
+docs/ASSIGNMENT_COMPLIANCE.md:19:| Apply by 10 January 2027 | Outstanding until submitted |
+docs/ASSIGNMENT_COMPLIANCE.md:24:The posting's daily work mentions checking work "on desktop and phone" and clear written English. Both are relevant to how the project may be judged, though not stated as project requirements.
+docs/ASSIGNMENT_COMPLIANCE.md:31:| M2 | Revenue and profit by year, one unit, gap shown as missing | Done |
+docs/ASSIGNMENT_COMPLIANCE.md:33:| M4 | Data problems visible, confirmed separated from possible | Met. Findings are grouped as Confirmed in the records, Needs verification and Missing information ([DATA_QUALITY.md](DATA_QUALITY.md)) |
+docs/ASSIGNMENT_COMPLIANCE.md:41:| M12 | Phone, desktop, keyboard, screen reader | Partly. Screen reader not tested |
+docs/ASSIGNMENT_COMPLIANCE.md:52:| C1, understood in 60 seconds | **Not tested with a person** |
+docs/ASSIGNMENT_COMPLIANCE.md:55:| U5, U6, Lighthouse scores | **Lighthouse not run**; axe reports no violations |
+docs/ASSIGNMENT_COMPLIANCE.md:57:| R2, public address | **Missing: not deployed** |
+docs/ASSIGNMENT_COMPLIANCE.md:58:| R3, README | **Missing** |
+docs/ASSIGNMENT_COMPLIANCE.md:61:## 4. Outstanding before submission
+docs/ASSIGNMENT_COMPLIANCE.md:65:3. Deploy to a public address and check it in a private window.
+docs/ASSIGNMENT_COMPLIANCE.md:66:4. Write a README: what it is, how to run it, data rules, assumptions, limits, how AI tools were used.
+docs/ASSIGNMENT_COMPLIANCE.md:68:6. Test on a real phone, in Firefox or Safari, with a screen reader, and run Lighthouse.
+docs/ASSIGNMENT_COMPLIANCE.md:75:- `ACCEPTANCE_CRITERIA.md` said "nothing is built" at that commit. Corrected after Phase 11; current state is recorded there.
+docs/ASSIGNMENT_COMPLIANCE.md:78:- The design preview page was part of the production build at that commit. Changed in Phase 11: it is now served only by `npm run dev`.
+docs/FINAL_QA_CHECKLIST.md:1:# Final QA checklist (deployed site)
+docs/FINAL_QA_CHECKLIST.md:3:Use this after every deployment. Run it in a **fresh private (incognito) window** with no sign-in, on the public address, not on `localhost`.
+docs/FINAL_QA_CHECKLIST.md:5:Status key: `[ ]` not yet run against a deployment. Nothing here has been run against a deployment yet. Local preview results are in `PROJECT_PROGRESS.md`; they do not replace this checklist.
+docs/FINAL_QA_CHECKLIST.md:7:Record: the URL, the commit hash, the date, the browser and version, and the result of each line.
+docs/FINAL_QA_CHECKLIST.md:11:- [ ] The public address opens without authentication in a private window.
+docs/FINAL_QA_CHECKLIST.md:12:- [ ] The address also opens from a second device or network (a phone on mobile data).
+docs/FINAL_QA_CHECKLIST.md:15:- [ ] An unknown path shows the host's error page, not a blank page. (Example: `/no-such-page`.)
+docs/FINAL_QA_CHECKLIST.md:17:- [ ] `/design-system.html` returns the host's 404 page (the preview is not deployed).
+docs/FINAL_QA_CHECKLIST.md:23:- [ ] Recommended headers are present (see [DEPLOYMENT.md](DEPLOYMENT.md)): `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` or `frame-ancestors`.
+docs/FINAL_QA_CHECKLIST.md:31:- [ ] Year 2020-21 shows as missing: "No accounts for 2020-21", with an empty dashed slot on each chart, never a zero bar.
+docs/FINAL_QA_CHECKLIST.md:42:- [ ] "Check before relying on this" lists findings in three groups: confirmed in the records, needs verification, missing information.
+docs/FINAL_QA_CHECKLIST.md:46:- [ ] No value reads NaN, undefined, null, Infinity or "₹0" where a figure is missing.
+docs/FINAL_QA_CHECKLIST.md:60:- [ ] A link to an unknown filing (`#filing-S9999`) says there is no such filing and lists all records.
+docs/FINAL_QA_CHECKLIST.md:70:- [ ] The first screen on a phone shows the headline and the count of things to verify.
+docs/FINAL_QA_CHECKLIST.md:71:- [ ] The year picker wraps to two rows on phones; the year panel sits below the charts on phones.
+docs/FINAL_QA_CHECKLIST.md:78:- [ ] Network: no request to a host other than the deployment and `careers.filesure.in` (the dataset link is only a link, so it is not loaded).
+docs/FINAL_QA_CHECKLIST.md:79:- [ ] The charts' code loads as the chart area comes into view on a phone (network panel).
+docs/FINAL_QA_CHECKLIST.md:90:Accessibility claims are limited by what has been tested: no screen reader or real device has been used. Do not record a screen reader result unless it was run.
+docs/FINAL_QA_CHECKLIST.md:103:- Deployed commit:
+docs/DEPLOYMENT.md:1:# Deployment
+docs/DEPLOYMENT.md:3:Status: **not deployed.** Nothing has been published, and no hosting account has been created or linked. The chosen host is **Vercel**. The configuration is in [`vercel.json`](../vercel.json). It was checked against Vercel's published schema, but it has not been run on Vercel. Deployment waits for the author
+docs/DEPLOYMENT.md:5:## What is deployed
+docs/DEPLOYMENT.md:15:| Node version | 24, pinned by `engines` in `package.json`. This overrides Vercel's project setting, whose default for new projects is newer than the version tested here |
+docs/DEPLOYMENT.md:18:| 404 page | The host's default. No rewrite sends unknown addresses to the page |
+docs/DEPLOYMENT.md:27:2. Commit the finished work, then run the local checks: `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `python scripts/audit/verify.py`, `npm audit`.
+docs/DEPLOYMENT.md:29:4. Deploy by one of the two routes below.
+docs/DEPLOYMENT.md:30:5. Open the public address in a private window with no sign-in and run [FINAL_QA_CHECKLIST.md](FINAL_QA_CHECKLIST.md) against it.
+docs/DEPLOYMENT.md:31:6. Record the address, the commit deployed and the results in `PROJECT_PROGRESS.md`.
+docs/DEPLOYMENT.md:35:1. Push the repository to GitHub, public or private.
+docs/DEPLOYMENT.md:36:2. In Vercel choose **Add New, Project**, then import the repository. Leave the root directory as it is.
+docs/DEPLOYMENT.md:37:3. Check that the settings shown match the table above; they come from `vercel.json`. Add no environment variables.
+docs/DEPLOYMENT.md:38:4. Deploy. Later pushes to `main` deploy again, and other branches get preview addresses.
+docs/DEPLOYMENT.md:42:1. `npx vercel login`, then `npx vercel` for a preview deployment. This creates a `.vercel` folder, which Git ignores.
+docs/DEPLOYMENT.md:43:2. Check the preview, then run `npx vercel --prod`.
+docs/DEPLOYMENT.md:45:Use the production address for the submission. Preview addresses can ask visitors to sign in to Vercel. Confirm in a private window that the address you share does not (Project, Settings, Deployment Protection).
+docs/DEPLOYMENT.md:49:`vercel.json` sets these on every response. Verify them after deployment, for example with `curl -I <address>`:
+docs/DEPLOYMENT.md:55:There is no Content-Security-Policy. The page uses inline style attributes, so a policy has to be tested against a real deployment first.
+docs/DEPLOYMENT.md:63:Each deployment is a full static build. To roll back, promote the previous deployment on the host, or redeploy the previous commit. No data migration is involved.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:3:Audit date: 26 December 2026. It covers the source code, the documents, the build output, the dataset and the full commit history.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:9:1. **Every commit, every file version.** Searched for secret formats, personal identifiers, email addresses and local machine paths.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:10:2. **Current tree and untracked files.** `git status --ignored` was checked. Ignored folders (`node_modules/`, `dist/`, `coverage/`, `tsconfig.tsbuildinfo`) are not published.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:19:| Secrets (tokens, keys, passwords, private keys) | **None found**, in any commit |
+docs/SECURITY_AND_PRIVACY_AUDIT.md:20:| Personal email addresses | **None found**, in file content or commit metadata |
+docs/SECURITY_AND_PRIVACY_AUDIT.md:21:| Personal identifiers (phone, PAN, Aadhaar-style numbers) | **None found** |
+docs/SECURITY_AND_PRIVACY_AUDIT.md:36:- **Risk:** low. It is excluded from the production build (checked: `dist/` contains no `design-system` file and no matching text). It is documented as development-only in the README.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:43:- **Risk:** info. The data is labelled fictional. The names are not sensitive identifiers, and the pattern scan found no phone numbers, PAN-style numbers or email addresses.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:50:- **Where:** every commit, every file version, and the working tree.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:57:- **Where:** every commit and the working tree.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:64:- **Result:** all are ignored by `.gitignore`. `dist/` has no source maps, secrets or personal data. `coverage/` holds local coverage reports with source excerpts; it is not published.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:77:| Source maps | Not published |
+docs/SECURITY_AND_PRIVACY_AUDIT.md:78:| Headers | Set in `vercel.json`; not verifiable until deployed. See [DEPLOYMENT.md](DEPLOYMENT.md) |
+docs/SECURITY_AND_PRIVACY_AUDIT.md:84:- Response headers and the host's behaviour can only be checked after deployment. [FINAL_QA_CHECKLIST.md](FINAL_QA_CHECKLIST.md) covers them.
+docs/SECURITY_AND_PRIVACY_AUDIT.md:85:- No Content-Security-Policy is set yet. [DEPLOYMENT.md](DEPLOYMENT.md#headers) explains why.
+docs/PERFORMANCE_REPORT.md:3:Phase 14, 26 December 2026. Measured with Lighthouse 13.9.1 in headless Microsoft Edge, on the production build (`npm run build`, served by `vite preview`). Mobile runs use Lighthouse's simulated phone: a 412×823 screen, a slow mobile network and a CPU slowed four times. **These are lab figures, not
+docs/PERFORMANCE_REPORT.md:28:| Machine speed index recorded by Lighthouse (mobile runs) | 1203 to 1532 | 1878 to 2145 |
+docs/PERFORMANCE_REPORT.md:34:**The mobile performance target of 90 was not met in the first set.** The median rose by one point, and the scores now range 80 to 85 (before: 77 to 86). Script evaluation roughly halved, and about 50 KiB of unused code was removed from the load. The largest paint is now 2.3 seconds in every run, un
+docs/PERFORMANCE_REPORT.md:40:The chart library and the three charts were already in a separate file, but that file was requested as soon as the page's Money section drew, which is during the first paint. On a phone the charts are far below the first screen.
+docs/PERFORMANCE_REPORT.md:47:- On a phone (412×823) the chart code is not requested at load. It is requested after scrolling into the chart area, and the charts appear about 0.8 seconds later on the local (unthrottled) preview.
+docs/PERFORMANCE_REPORT.md:55:- Added `public/robots.txt` with `User-agent: *` and `Allow: /`. Before, the host served the page in place of the file, which Lighthouse reported as invalid. The file allows crawling; the `noindex` meta tag still asks search engines not to list the page (see the decision below).
+docs/PERFORMANCE_REPORT.md:59:**CSS `content-visibility: auto` on the sections below the figures** (timeline, checks, filings, method, summing up). Lighthouse performance rose to 93–95 in five mobile runs, and desktop stayed at 100. Accessibility fell to 97 in all five runs: the `target-size` audit flagged two pairs of 44px ta
+docs/PERFORMANCE_REPORT.md:82:Lighthouse reports about 50ms of forced reflow, attributed to React's commit step (`completeRootWhenReady` in the React DOM code), not to a single component. I did not isolate which layout read triggers it. It is not fixed.
+docs/PERFORMANCE_REPORT.md:86:Interaction was checked by the existing journey tests (year selection, filters, links) and, in Phase 11, by measurement: choosing a year repaints the year panel in about 35ms and the charts in about 150ms on a normal desktop, and about 110ms and 850ms with the processor slowed four times. No change 
+docs/PERFORMANCE_REPORT.md:90:The score of 66 (up from 58) is limited by the `noindex` meta tag: Lighthouse marks the page as blocked from indexing. This is deliberate.
+docs/PERFORMANCE_REPORT.md:93:- A search index would list the page for anyone searching the company name, and the brief (not yet read) may not expect that.
+docs/PERFORMANCE_REPORT.md:99:- Lighthouse 13.9.1 (run with `npx`; not a project dependency), headless Microsoft Edge, `--headless=new`.
+docs/PERFORMANCE_REPORT.md:101:- Mobile uses Lighthouse's default simulated throttling. Desktop uses the desktop preset.
+docs/PERFORMANCE_REPORT.md:102:- The Lighthouse result files are kept outside the repository.
+docs/ACCEPTANCE_CRITERIA.md:3:Criteria: draft 1 (Phase 1), to be revised once the brief is read. The application is built, through Phase 12. It is not deployed. Where each criterion stands is recorded in [State at Phase 12](#state-at-phase-12).
+docs/ACCEPTANCE_CRITERIA.md:20:| D5 | FY2020-21 is `missing`, never 0, and the chart shows a labelled gap |
+docs/ACCEPTANCE_CRITERIA.md:25:| D10 | An unknown unit or missing field raises an issue instead of producing a number |
+docs/ACCEPTANCE_CRITERIA.md:43:| U5 | axe reports no violations; Lighthouse accessibility at least 95, performance at least 90 on mobile |
+docs/ACCEPTANCE_CRITERIA.md:44:| U6 | LCP under 2.5s and CLS under 0.1 in Lighthouse mobile |
+docs/ACCEPTANCE_CRITERIA.md:53:| R2 | The public URL opens in a private window and matches the tested build |
+docs/ACCEPTANCE_CRITERIA.md:54:| R3 | README explains data rules, assumptions, known limits and how to run it |
+docs/ACCEPTANCE_CRITERIA.md:63:| C1 | Not tested | Nobody has done the timed read |
+docs/ACCEPTANCE_CRITERIA.md:64:| C2 | Met for the opening answer | Browser checks at 1280×720 and 390×844; phones also at 320, 360 and 375px wide |
+docs/ACCEPTANCE_CRITERIA.md:73:| U5 | Partly | axe reports no violations for WCAG 2.2 A and AA; Lighthouse accessibility 100. Lighthouse mobile performance on the final build: 80 to 85 in one set of five runs, with the computer running slowly, and 94 to 96 in a later set (target 90). The target is **not met in every set**; the l
+docs/ACCEPTANCE_CRITERIA.md:74:| U6 | Met in Lighthouse lab runs | Mobile LCP 2.2 to 2.3s in all ten final-build runs, under 2.5s; CLS 0.001. Simulated phone, not a real one |
+docs/ACCEPTANCE_CRITERIA.md:78:| R2 | Not met | Not deployed. Vercel configuration is ready |
+docs/ACCEPTANCE_CRITERIA.md:79:| R3 | Met | `README.md`, written in Phase 14 |
+docs/TECHNICAL_ARCHITECTURE.md:48:- Local state: filing filter, open rows and the unknown-filing message (`Filings`), source panel open (`SourceRef`), narrow-chart labels (`YearBars`).
+docs/TECHNICAL_ARCHITECTURE.md:73:## 7. Errors and missing data
+docs/TECHNICAL_ARCHITECTURE.md:90:| Browser: page | layout at six widths, axe, touch targets, keyboard, timeline, charts, findings, chart failure | build, `npm run preview`, then `node scripts/qa/check-story.mjs` |
+docs/TECHNICAL_ARCHITECTURE.md:91:| Browser: figures | every figure shown for every year, the tables, the tooltips and the height of every bar, against figures worked out separately from the raw file | build, `npm run preview`, then `node scripts/qa/check-figures.mjs` |
+docs/TECHNICAL_ARCHITECTURE.md:92:| Browser: journeys | nine visitor journeys on a desktop and a phone size, Back and Forward, direct links, links opened in a new tab or window, missing sources, the first screen at 320, 360, 375 and 390px, the preview page absent from the build | build, `npm run preview`, then `node scripts/qa/c
+docs/TECHNICAL_ARCHITECTURE.md:93:| Browser: responsive | every agreed width, zoom sizes, text spacing, 200% text, long values, minus signs kept with their amounts, tap areas, pinned panel | build, `npm run preview`, then `node scripts/qa/check-responsive.mjs` |
+docs/TECHNICAL_ARCHITECTURE.md:94:| Browser: accessibility | axe, contrast, structure, unnamed groups, names and states, keyboard, motion, forced colours | build, `npm run preview`, then `node scripts/qa/check-accessibility.mjs` |
+docs/TECHNICAL_ARCHITECTURE.md:95:| Browser: design system | the preview page | `npm run dev`, then `node scripts/qa/check-preview.mjs` |
+docs/TECHNICAL_ARCHITECTURE.md:98:Unit coverage now includes the page components, which are drawn to HTML but not operated; their interactions are exercised only by the browser checks, which are run by hand and assert facts of the real dataset. Firefox, WebKit and Lighthouse were run once by hand in Phase 13 and are not part of 
+docs/TECHNICAL_ARCHITECTURE.md:103:- Below 48rem, the count of items to verify and missing years sits directly under the headline figures, so it is on the first screen. From 48rem it is the third of the opening answers. Only one copy is shown at any width.
+docs/TECHNICAL_ARCHITECTURE.md:104:- The record map is transposed on phones so nothing scrolls sideways; the filings list reflows into two lines.
+docs/TECHNICAL_ARCHITECTURE.md:112:## 10. Build, deployment, configuration
+docs/TECHNICAL_ARCHITECTURE.md:118:- **Not deployed.** `vercel.json` holds the build settings and three response headers for Vercel ([DEPLOYMENT.md](DEPLOYMENT.md)); `package.json` pins Node 24. Asset paths start at `/`, so hosting under a sub-folder needs Vite's `base` set and the two image paths changed.
+docs/TECHNICAL_ARCHITECTURE.md:119:- Developed on Node 24.19; no version is pinned in `package.json`.
+docs/TECHNICAL_ARCHITECTURE.md:131:Before Phase 11 everything repainted at once. Layout shift while loading was 0.003 or less at desktop and phone widths. Lighthouse (Phase 13): performance 97 to 100 on desktop, 77 to 86 on a simulated phone, below the target of 90. Phase 14: charts load as their area nears the screen, which rou
+docs/TECHNICAL_ARCHITECTURE.md:142:| R4 | Missing loan amounts printed as "NaN"; notes could share a React key | The amount is described as not stated; unknowns no longer match; keys are unique |
+docs/TECHNICAL_ARCHITECTURE.md:143:| R5 | Not a git repository | Initialised and committed locally |
+docs/TECHNICAL_ARCHITECTURE.md:152:- A deployment.
+docs/PRODUCT_REQUIREMENTS.md:7:A public web page that turns the company's raw filings into a story a first-time visitor understands in about a minute: history, revenue, profit, important events and what cannot be trusted yet.
+docs/PRODUCT_REQUIREMENTS.md:23:| A public web page built on the supplied static dataset | Project requirement |
+docs/PRODUCT_REQUIREMENTS.md:24:| Built with any AI tools, within a 72-hour window, sized at about 3 hours | FileSure's public job posting |
+docs/PRODUCT_REQUIREMENTS.md:27:| Submission format, required features, judging criteria | **Unknown: in the brief** |
+docs/PRODUCT_REQUIREMENTS.md:34:| M2 | Revenue and profit by financial year, in one comparable unit, with 2020-21 shown as missing, never as zero |
+docs/PRODUCT_REQUIREMENTS.md:36:| M4 | Data-quality issues visible on the page, grouped as "Confirmed in the records", "Needs verification" and "Missing information" |
+docs/PRODUCT_REQUIREMENTS.md:44:| M12 | Works on phone and desktop, by keyboard and screen reader (WCAG 2.2 AA) |
+docs/PRODUCT_REQUIREMENTS.md:66:- Do not state that a loan is outstanding or closed, or that a filing was late or missed.
+docs/PRODUCT_REQUIREMENTS.md:79:| More scope than a task sized at 3 hours inside 72 hours | Missing the deadline; over-building is hard to explain live | Confirm deadline; keep optional items last |
+docs/PRODUCT_REQUIREMENTS.md:100:4. Test, audit, deploy to a static host.
+docs/PRODUCT_REQUIREMENTS.md:107:4. Where should the page be deployed (Vercel, Netlify, GitHub Pages)?

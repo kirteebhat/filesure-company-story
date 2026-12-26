@@ -1,0 +1,997 @@
+import { describe, expect, it } from 'vitest'
+import { formatDate, formatInrExact, formatInrShort } from '../../src/lib/format'
+
+const plain = (text: string) => text.replace(/\u00a0/g, ' ')
+
+describe('money and dates', () => {
+  it('uses lakh and crore', () => {
+    expect(plain(formatInrShort(112_460_000))).toBe('₹11.25 crore')
+    expect(plain(formatInrShort(1_840_000))).toBe('₹18.4 lakh')
+    expect(plain(formatInrShort(-2_260_000))).toBe('−₹22.6 lakh')
+    expect(plain(formatInrShort(77_000))).toBe('₹77,000')
+    expect(plain(formatInrShort(0))).toBe('₹0')
+  })
+  it('groups digits the Indian way', () => {
+    expect(formatInrExact(112_460_000)).toBe('₹11,24,60,000')
+    expect(formatInrExact(-310_000)).toBe('−₹3,10,000')
+  })
+  it('writes dates without ambiguity', () => {
+    expect(formatDate('2019-10-29')).toBe('29 Oct 2019')
+  })
+})
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+const css = readFileSync(new URL('../../src/styles/tokens.css', import.meta.url), 'utf8')
+// First declaration wins: later blocks are media overrides and the Tailwind mapping.
+const vars = new Map<string, string>()
+for (const [, name, value] of css.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)) {
+  if (!vars.has(name!)) vars.set(name!, value!.trim())
+}
+const resolve = (name: string): string => {
+  const value = vars.get(name)
+  if (!value) throw new Error(`missing token ${name}`)
+  const reference = /^var\((--[\w-]+)\)$/.exec(value)
+  return reference ? resolve(reference[1]!) : value
+}
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+const contrast = (a: string, b: string) => {
+  const [high, low] = [luminance(resolve(a)), luminance(resolve(b))].sort((x, y) => y - x)
+  return (high! + 0.05) / (low! + 0.05)
+}
+
+const text: Array<[string, string]> = [
+  ['--color-text', '--color-page'],
+  ['--color-text-body', '--color-surface'],
+  ['--color-text-muted', '--color-page'],
+  ['--color-text-muted', '--color-surface'],
+  ['--color-text-body', '--color-surface-strong'],
+  ['--color-action', '--color-page'],
+  ['--color-action', '--color-action-soft'],
+  ['--color-page', '--color-action'],
+  ['--color-page', '--color-action-press'],
+  ['--color-check', '--color-check-soft'],
+  ['--color-error', '--color-error-soft'],
+  ['--color-success', '--color-success-soft'],
+  ['--color-footer-text', '--color-footer'],
+]
+const marks = ['--color-revenue', '--color-profit', '--color-loss', '--color-flag', '--color-brand']
+
+describe('token contrast (WCAG 2.2 AA)', () => {
+  it.each(text)('%s on %s is at least 4.5:1', (fg, bg) => {
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5)
+  })
+  it.each(marks)('%s on white is at least 3:1 (chart marks and focus)', (mark) => {
+    expect(contrast(mark, '--color-page')).toBeGreaterThanOrEqual(3)
+  })
+})
+import { describe, expect, it } from 'vitest'
+import { parseDataset, validateDataset, isFinancialYear } from '../../src/services/validation/validate'
+import { parseFiledDate, financialYearOf, yearRange } from '../../src/services/normalization/dates'
+import { toRupees } from '../../src/services/normalization/money'
+import { normalize } from '../../src/services/normalization/normalize'
+import { accounts, dataset, filing } from './builders'
+
+describe('money', () => {
+  it.each([
+    [1840000, 'rupees', 1_840_000],
+    [96.4, 'lakhs', 9_640_000],
+    [0.77, 'lakhs', 77_000],
+    [-22.6, 'lakhs', -2_260_000],
+    [6.38, 'crores', 63_800_000],
+    [0, 'crores', 0],
+    [-0, 'lakhs', 0],
+  ] as const)('%s %s is %i rupees', (value, unit, rupees) => {
+    expect(toRupees(value, unit)).toBe(rupees)
+  })
+
+  it('returns null rather than rounding or overflowing', () => {
+    expect(toRupees(1.5, 'rupees')).toBeNull()
+    expect(toRupees(1.000001, 'lakhs')).toBeNull()
+    expect(toRupees(1e12, 'crores')).toBeNull()
+    expect(toRupees(Number.NaN, 'rupees')).toBeNull()
+    expect(toRupees(1e-9, 'crores')).toBeNull()
+  })
+})
+
+describe('dates', () => {
+  it('reads both supported formats', () => {
+    expect(parseFiledDate('2019-10-29')).toEqual({ iso: '2019-10-29', format: 'iso' })
+    expect(parseFiledDate('29/10/2019')).toEqual({ iso: '2019-10-29', format: 'day-month-year' })
+    expect(parseFiledDate('03/04/2020')?.iso).toBe('2020-04-03')
+  })
+  it.each(['31/02/2020', '2020-13-01', '10-29-2019', '29.10.2019', 'soon', ''])('refuses %j', (text) => {
+    expect(parseFiledDate(text)).toBeNull()
+  })
+  it('uses April to March years', () => {
+    expect(financialYearOf('2020-03-31')).toBe('2019-20')
+    expect(financialYearOf('2020-04-01')).toBe('2020-21')
+    expect(yearRange(['2021-22', '2018-19'])).toEqual(['2018-19', '2019-20', '2020-21', '2021-22'])
+    expect(yearRange([])).toEqual([])
+    expect(isFinancialYear('1999-00')).toBe(true)
+    expect(isFinancialYear('2018-20')).toBe(false)
+  })
+})
+
+describe('validation', () => {
+  it('reports unreadable files without throwing', () => {
+    for (const input of ['{ not json', '[]', '{"filings": 3}']) {
+      expect(parseDataset(input).issues[0]?.code).toBe('invalid-dataset')
+    }
+    expect(validateDataset(null).records).toEqual([])
+  })
+
+  it('sets aside a record with no id, form or date, and keeps the rest', () => {
+    const result = validateDataset(dataset({ form: 'Accounts' }, 7, accounts('2020-21', 1, 1)))
+    expect(result.records).toHaveLength(1)
+    expect(result.rejected.map((r) => r.row)).toEqual([0, 1])
+    expect(result.issues.filter((i) => i.code === 'invalid-record')).toHaveLength(2)
+  })
+
+  it('leaves bad or missing values empty, never zero, and says why', () => {
+    const result = validateDataset(dataset(accounts('2020-21', '100', null, { unit: 'millions' })))
+    const [record] = result.records
+    expect([record!.revenue, record!.profit, record!.unit]).toEqual([undefined, undefined, undefined])
+    expect(result.issues.map((i) => i.code).sort()).toEqual(['invalid-field', 'invalid-field', 'missing-field'])
+  })
+
+  it('reports unknown forms and bad years', () => {
+    const result = validateDataset(dataset(filing('Merger', '2020-01-01'), accounts('2020-21', 1, 1, { financial_year: '2020' })))
+    expect(result.issues.map((i) => i.code)).toEqual(['unknown-form', 'invalid-field'])
+  })
+
+  it('does not change the input', () => {
+    const input = dataset(accounts('2020-21', 1, 1), filing('Incorporation', '2020-05-01', { directors: ['A'], capital_inr: 1 }))
+    const before = structuredClone(input)
+    normalize(validateDataset(input).records)
+    expect(input).toEqual(before)
+  })
+})
+
+describe('normalization', () => {
+  it('reports a value that is not a whole number of rupees instead of rounding it', () => {
+    const { filings, issues } = normalize(validateDataset(dataset(accounts('2020-21', 10.5, 1))).records)
+    expect([filings[0]!.revenueInr, filings[0]!.profitInr]).toEqual([null, 1])
+    expect(issues.map((i) => i.code)).toEqual(['invalid-field'])
+  })
+
+  it('marks revisions, date formats and unreadable dates', () => {
+    const { filings, issues } = normalize(validateDataset(dataset(accounts('2020-21', 1, 1, { note: 'Revised', filed: '29/10/2021' }), accounts('2021-22', 1, 1, { filed: 'later' }))).records)
+    expect(filings.map((f) => [f.revised, f.filedOn])).toEqual([[true, '2021-10-29'], [false, null]])
+    expect(issues.map((i) => i.code)).toEqual(['date-format', 'unparsed-date'])
+  })
+})
+import { describe, expect, it } from 'vitest'
+import { findScaleOutliers } from '../../src/services/anomalies/scale'
+import { latestComparison, profitChange, profitMargin, yearOnYear, type Comparable } from '../../src/services/financial/metrics'
+import { buildFinancialSummary } from '../../src/services/financial/summary'
+import { accounts, dataset, filing } from './builders'
+
+const year = (name: string, revenue: number | null, extra: Partial<Comparable> = {}): Comparable => ({ year: name, status: revenue === null ? 'missing' : 'reported', revenue, profit: 0, partial: false, ...extra })
+const codes = (input: unknown) => buildFinancialSummary(input).issues.map((i) => i.code)
+
+describe('margin and profit', () => {
+  it('handles zero, negative and missing values', () => {
+    expect(profitMargin(200, 50)).toEqual({ ratio: 0.25, reason: null })
+    expect(profitMargin(200, -50).ratio).toBe(-0.25)
+    expect(profitMargin(200, 0).ratio).toBe(0)
+    expect(profitMargin(0, 5).reason).toBe('zero-revenue')
+    expect(profitMargin(-10, 5).reason).toBe('negative-revenue')
+    expect(profitMargin(null, 5).reason).toBe('missing')
+    expect(profitMargin(10, null).reason).toBe('missing')
+  })
+  it('describes profit changes in words', () => {
+    expect([profitChange(-5, 3), profitChange(3, -5), profitChange(3, 5), profitChange(-3, -5), profitChange(4, 4), profitChange(0, 1), profitChange(null, 1), profitChange(1, null)]).toEqual([
+      'turned-to-profit', 'turned-to-loss', 'higher', 'lower', 'unchanged', 'turned-to-profit', null, null,
+    ])
+  })
+})
+
+describe('year on year', () => {
+  const current = year('2021-22', 150)
+  it.each([
+    [undefined, current, 'first-year'],
+    [year('2020-21', null), current, 'previous-missing'],
+    [year('2020-21', 100), year('2021-22', null), 'missing-value'],
+    [year('2020-21', null, { status: 'unresolved' }), current, 'previous-unresolved'],
+    [year('2020-21', 0), current, 'zero-or-negative-base'],
+    [year('2020-21', 100, { status: 'flagged' }), current, 'flagged'],
+    [year('2020-21', 100), year('2021-22', 150, { status: 'flagged' }), 'flagged'],
+  ])('is unavailable with a reason (%#)', (previous, now, reason) => {
+    expect(yearOnYear(previous, now)).toMatchObject({ available: false, reason })
+  })
+  it('calculates rises, falls and a drop to zero', () => {
+    expect(yearOnYear(year('2020-21', 100), current)).toMatchObject({ change: 0.5, from: '2020-21' })
+    expect(yearOnYear(year('2020-21', 200), current)).toMatchObject({ change: -0.25 })
+    expect(yearOnYear(year('2020-21', 200), year('2021-22', 0))).toMatchObject({ change: -1 })
+  })
+  it('notes a part-year base', () => {
+    expect(yearOnYear(year('2020-21', 100, { partial: true }), current)).toMatchObject({ caveats: ['from-partial-year'] })
+  })
+})
+
+describe('latest comparison', () => {
+  it('reaches back past untrusted years and names them', () => {
+    const series = [year('2019-20', 100), year('2020-21', null), year('2021-22', 400)]
+    expect(latestComparison(series)).toMatchObject({ from: '2019-20', to: '2021-22', years: 2, change: 3, perYear: 1, skipped: ['2020-21'] })
+  })
+  it('is null with fewer than two usable years', () => {
+    expect(latestComparison([])).toBeNull()
+    expect(latestComparison([year('2019-20', 100)])).toBeNull()
+    expect(latestComparison([year('2019-20', 0), year('2020-21', 100)])).toBeNull()
+  })
+})
+
+describe('scale outliers', () => {
+  const points = (...revenues: Array<number | null>) => revenues.map((revenue, i) => ({ year: `y${i}`, revenue }))
+  it('flags the odd one out, not its neighbours', () => {
+    expect(findScaleOutliers(points(100, 2, 150))).toEqual([{ year: 'y1', direction: 'far-below', neighbours: ['y0', 'y2'] }])
+    expect(findScaleOutliers(points(100, 2000, 150))[0]).toMatchObject({ year: 'y1', direction: 'far-above' })
+  })
+  it('checks the last year against the nearest trusted one', () => {
+    expect(findScaleOutliers(points(100, 120, 1))).toEqual([{ year: 'y2', direction: 'far-below', neighbours: ['y1'] }])
+  })
+  it('ignores steady growth, gaps, zeros and tiny series', () => {
+    expect(findScaleOutliers(points(1, 5, 25, 125))).toEqual([])
+    expect(findScaleOutliers(points(100, null, 0, 120))).toEqual([])
+    expect(findScaleOutliers(points(1, 1000))).toEqual([])
+  })
+})
+
+describe('duplicates and versions', () => {
+  it('counts an identical repeat once, even across date formats and units', () => {
+    const a = accounts('2020-21', 2, 1, { id: 'D1', unit: 'lakhs', filed: '30/10/2021' })
+    const b = { ...a, unit: 'rupees', revenue: 200000, profit: 100000, filed: '2021-10-30' }
+    const summary = buildFinancialSummary(dataset(a, b))
+    expect(summary.counts).toMatchObject({ records: 2, distinct: 1 })
+    expect(summary.repeatOf.get(0)).toBe(1)
+    expect(summary.filings).toHaveLength(2)
+    expect(summary.years[0]).toMatchObject({ revenue: 200000, history: [] })
+  })
+
+  it('keeps both records when one ID says two different things', () => {
+    const summary = buildFinancialSummary(dataset(accounts('2020-21', 100, 1, { id: 'D2' }), accounts('2020-21', 200, 1, { id: 'D2', filed: '2021-12-01' })))
+    expect(summary.counts.distinct).toBe(2)
+    expect(summary.issues.map((i) => i.code)).toEqual(expect.arrayContaining(['conflicting-id', 'unmarked-multiple-accounts']))
+  })
+
+  it('reports the same content under two IDs without removing either', () => {
+    expect(codes(dataset(accounts('2020-21', 100, 1), accounts('2020-21', 100, 1)))).toContain('possible-duplicate')
+  })
+
+  it('prefers a revised filing even if an unmarked one is later', () => {
+    const summary = buildFinancialSummary(dataset(accounts('2020-21', 100, 1, { note: 'Revised', filed: '2021-10-01' }), accounts('2020-21', 900, 1, { filed: '2021-12-01' })))
+    expect(summary.years[0]).toMatchObject({ revenue: 100, revised: true, confidence: 'high' })
+    expect(summary.years[0]!.history.map((f) => f.revenueInr)).toEqual([900])
+  })
+
+  it('takes the latest of several revisions', () => {
+    const revised = (revenue: number, filed: string) => accounts('2020-21', revenue, 1, { note: 'Revised', filed })
+    expect(buildFinancialSummary(dataset(revised(2, '2022-01-01'), revised(3, '2022-03-01'), accounts('2020-21', 1, 1))).years[0]!.revenue).toBe(3)
+  })
+
+  it('shows no figure when versions cannot be ordered', () => {
+    const summary = buildFinancialSummary(dataset(accounts('2020-21', 100, 1), accounts('2020-21', 200, 1), accounts('2021-22', 300, 1)))
+    expect(summary.years[0]).toMatchObject({ status: 'unresolved', revenue: null, confidence: 'low' })
+    expect(summary.years[0]!.history).toHaveLength(2)
+    expect(summary.years[1]!.growth).toMatchObject({ available: false, reason: 'previous-unresolved' })
+    expect(summary.missingYears).toEqual([])
+  })
+})
+
+describe('missing, zero and negative values', () => {
+  it('leaves a gap year empty', () => {
+    const summary = buildFinancialSummary(dataset(accounts('2018-19', 100, 1), accounts('2020-21', 200, 1)))
+    expect(summary.missingYears).toEqual(['2019-20'])
+    expect(summary.years[1]).toMatchObject({ revenue: null, profit: null, loss: false, margin: { ratio: null } })
+    expect(summary.years[2]!.growth).toMatchObject({ available: false, reason: 'previous-missing' })
+  })
+
+  it('does not treat a missing profit as zero', () => {
+    const summary = buildFinancialSummary(dataset(accounts('2020-21', 100, null)))
+    expect(summary.years[0]).toMatchObject({ revenue: 100, profit: null, loss: false })
+    expect([summary.reportedYears, summary.profitYears, summary.latest]).toEqual([[], [], null])
+  })
+
+  it('keeps zeros and negatives as filed and notes them', () => {
+    const summary = buildFinancialSummary(dataset(accounts('2020-21', 0, -5), accounts('2021-22', -10, 0)))
+    expect(summary.years.map((y) => [y.revenue, y.profit, y.loss])).toEqual([[0, -5, true], [-10, 0, false]])
+    expect(summary.issues.map((i) => i.code)).toEqual(expect.arrayContaining(['zero-revenue', 'negative-revenue']))
+  })
+
+  it('works on an empty list', () => {
+    expect(buildFinancialSummary(dataset())).toMatchObject({ years: [], latest: null, comparison: null, issues: [] })
+  })
+})
+
+describe('event checks', () => {
+  const loan = (form: string, filed: string) => filing(form, filed, { lender: 'Bank', amount_inr: 5 })
+  it('flags a repayment dated before registration, only then', () => {
+    expect(codes(dataset(loan('Loan repaid', '2019-01-01'), loan('Loan registered', '2020-01-01')))).toContain('loan-order')
+    expect(codes(dataset(loan('Loan registered', '2019-01-01'), loan('Loan repaid', '2020-01-01')))).not.toContain('loan-order')
+    expect(codes(dataset(loan('Loan repaid', '2019-01-01')))).toEqual(['unmatched-repayment'])
+  })
+
+  it('replays the board and reports impossible changes', () => {
+    const summary = buildFinancialSummary(
+      dataset(
+        filing('Incorporation', '2016-05-01', { directors: ['A', 'B'], capital_inr: 1 }),
+        filing('Director joined', '2018-01-01', { name: 'C' }),
+        filing('Director left', '2018-01-01', { name: 'B' }),
+        filing('Director left', '2019-01-01', { name: 'Z' }),
+      ),
+    )
+    expect(summary.directors).toEqual(['A', 'C'])
+    expect(summary.issues.filter((i) => i.code === 'director-mismatch')).toHaveLength(1)
+  })
+})
+/* The real file, against figures worked out separately (fixtures/expected.py) and by hand. */
+import { describe, expect, it } from 'vitest'
+import raw from '../../data/raw/filings.json'
+import { buildFinancialSummary } from '../../src/services/financial/summary'
+import expected from './fixtures/expected.json'
+
+const summary = buildFinancialSummary(raw)
+const year = (name: string) => summary.years.find((y) => y.year === name)!
+
+describe('against the independent calculation', () => {
+  it.each(expected.years)('$year', (want) => {
+    const got = year(want.year)
+    expect([got.source?.id ?? null, got.revenue, got.profit]).toEqual([want.filing, want.revenue, want.profit])
+    if (want.margin === null) expect(got.margin.ratio).toBeNull()
+    else expect(got.margin.ratio).toBeCloseTo(want.margin, 10)
+    if (want.growth === null) expect(got.growth.available).toBe(false)
+    else expect(got.growth.available && got.growth.change).toBeCloseTo(want.growth, 10)
+  })
+
+  it('agrees on the lists and the comparison', () => {
+    expect([summary.flaggedYears, summary.missingYears, summary.lossYears, summary.profitYears]).toEqual([expected.flagged, expected.missing, expected.losses, expected.profits])
+    expect(summary.comparison).toMatchObject({ from: expected.comparison.from, to: expected.comparison.to, years: 2, skipped: ['2023-24'] })
+    expect(summary.comparison!.change).toBeCloseTo(expected.comparison.change, 10)
+    expect(summary.comparison!.perYear).toBeCloseTo(expected.comparison.perYear, 10)
+  })
+})
+
+describe('facts of this file', () => {
+  it('counts records and keeps all of them', () => {
+    expect(summary.counts).toEqual({ records: 19, uniqueIds: 18, rejected: 0, distinct: 18 })
+    expect(summary.filings).toHaveLength(19)
+  })
+
+  it('raises exactly these issues', () => {
+    expect(summary.issues.map((i) => `${i.code} ${[...new Set(i.filings)].join('+')}`).sort()).toEqual(
+      [
+        'date-format S1081',
+        'loan-order S1190+S1102',
+        'missing-annual-return ',
+        'missing-year ',
+        'mixed-units S1014+S1042+S1081+S1129+S1166+S1171+S1204+S1239+S1266',
+        'partial-first-year S1014',
+        'repeated-filing S1081',
+        'revised-accounts S1166+S1171',
+        'scale-outlier S1239',
+      ].sort(),
+    )
+  })
+
+  it('keeps the doubtful year as filed and states no growth around it', () => {
+    expect(year('2023-24')).toMatchObject({ status: 'flagged', revenue: 891_000, profit: 77_000, confidence: 'low' })
+    for (const name of ['2023-24', '2024-25']) expect(year(name).growth).toMatchObject({ available: false, reason: 'flagged' })
+    expect(year('2024-25').profitChange).toBeNull()
+  })
+
+  it('selects the revised accounts and keeps the original', () => {
+    expect(year('2021-22')).toMatchObject({ revised: true, revenue: 41_290_000 })
+    expect(year('2021-22').history.map((f) => [f.id, f.revenueInr, f.profitInr])).toEqual([['S1166', 40_290_000, 3_150_000]])
+  })
+
+  it('reads the company facts', () => {
+    expect(summary.latest?.year).toBe('2024-25')
+    expect(summary.incorporatedOn).toBe('2016-07-11')
+    expect(summary.directors).toEqual(['Meera Joshi', 'Farah Khan'])
+    expect(summary.shareholders.map((s) => [s.year, s.count])).toEqual([['2016-17', 2], ['2017-18', 2], ['2022-23', 5]])
+  })
+
+  it('gives the same answer every time, whatever order the records arrive in', () => {
+    const reversed = buildFinancialSummary({ ...raw, filings: [...raw.filings].reverse() })
+    const figures = (s: typeof summary) => s.years.map((y) => [y.year, y.status, y.revenue, y.profit, y.source?.id])
+    expect(figures(reversed)).toEqual(figures(summary))
+    expect(reversed.directors).toEqual(summary.directors)
+    expect(buildFinancialSummary(raw)).toEqual(summary)
+  })
+})
+import { describe, expect, it } from 'vitest'
+import raw from '../../data/raw/filings.json'
+import { buildFinancialSummary } from '../../src/services/financial/summary'
+import { buildStory } from '../../src/services/narrative/story'
+import type { Story } from '../../src/services/narrative/types'
+import { accounts, dataset, filing } from './builders'
+
+const build = (input: unknown) => buildStory(buildFinancialSummary(input))
+const story = build(raw)
+const events = (s: Story) => s.chapters.flatMap((c) => c.events)
+const flat = (value: unknown) => JSON.stringify(value).replaceAll('\u00a0', ' ').replaceAll('\\u00a0', ' ')
+/** Only the text a reader could see: every string, not the empty fields. */
+const strings = (value: unknown): string[] => (typeof value === 'string' ? [value] : typeof value === 'object' && value ? Object.values(value).flatMap(strings) : [])
+const words = (s: Story) => strings([s.opening, s.chapters, s.issues, s.notes, s.closing, s.headline, s.years.map((y) => y.sentence)]).join('\n').replaceAll('\u00a0', ' ')
+
+describe('ordering', () => {
+  it('runs oldest first', () => {
+    const dates = events(story).map((e) => e.date)
+    expect(dates).toEqual([...dates].sort())
+    expect(dates[0]).toBe('2016-07-11')
+  })
+
+  it('places a year’s results, then its revision and annual return, at the year’s end', () => {
+    expect(events(story).filter((e) => e.date === '2022-03-31').map((e) => e.kind)).toEqual(['results', 'revision'])
+    expect(events(story).filter((e) => e.date === '2023-03-31').map((e) => e.kind)).toEqual(['results', 'shareholders'])
+  })
+
+  it('keeps the loan filings in filed order, repayment first', () => {
+    expect(events(story).filter((e) => e.kind === 'loan').map((e) => [e.date, e.category])).toEqual([
+      ['2019-06-30', 'concern'],
+      ['2020-01-20', 'concern'],
+    ])
+  })
+
+  it('does not depend on the order of the file', () => {
+    const reversed = build({ ...raw, filings: [...raw.filings].reverse() })
+    const shape = (s: Story) => s.chapters.map((c) => [c.title, c.events.map((e) => [e.date, e.kind, e.title])])
+    expect(shape(reversed)).toEqual(shape(story))
+  })
+
+  it('gives every event its own key, inside exactly one chapter', () => {
+    const keys = events(story).map((e) => e.key)
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+})
+
+describe('grounding', () => {
+  it('cites at least one real filing for every event', () => {
+    const ids = new Set(raw.filings.map((f) => f.id))
+    for (const event of events(story)) {
+      expect(event.sources.length, event.title).toBeGreaterThan(0)
+      expect(event.sources.filter((id) => !ids.has(id))).toEqual([])
+    }
+  })
+
+  it('leaves no filing out of the timeline', () => {
+    const cited = new Set(events(story).flatMap((e) => e.sources))
+    expect([...new Set(raw.filings.map((f) => f.id))].filter((id) => !cited.has(id))).toEqual([])
+  })
+
+  it('never claims a cause', () => {
+    expect(words(story)).not.toMatch(/\b(because|due to|led to|caused|thanks to|as a result|driven by|boosted)\b/i)
+  })
+
+  it('avoids jargon', () => {
+    expect(words(story)).not.toMatch(/\b(YoY|CAGR|EBITDA|turnover|allotment|margin)\b/i)
+  })
+
+  it('has no broken values in any sentence', () => {
+    expect(words(story)).not.toMatch(/undefined|NaN|Infinity|\[object|\bnull\b/)
+  })
+})
+
+describe('the real story', () => {
+  it('groups into three chapters', () => {
+    expect(story.chapters.map((c) => [c.title, c.period])).toEqual([
+      ['Starting out', '2016-17 to 2017-18'],
+      ['Growth, then a loss', '2018-19 to 2019-20'],
+      ['A missing year, then higher figures', '2020-21 to 2024-25'],
+    ])
+  })
+
+  it('names the turning points', () => {
+    expect(events(story).filter((e) => e.kind === 'results').map((e) => e.title)).toEqual([
+      'First accounts: a loss',
+      'First profit',
+      'Revenue more than doubled',
+      'A loss-making year',
+      'Revenue more than doubled in two years',
+      'Revenue rose strongly',
+      '2023-24 figures need checking',
+      'Highest revenue on record',
+    ])
+  })
+
+  it('writes the headline answers', () => {
+    expect(flat(story.headline.direction)).toContain('Revenue up 76.3% over two years, from ₹6.38 crore in 2022-23. The year between needs checking.')
+    expect(story.headline.profitRecord).toBe('Profit in 6 of 8 reported years. Losses in 2016-17 and 2019-20.')
+    expect(story.headline.records).toBe('2 things need checking and 1 year of accounts is missing.')
+  })
+
+  it('tells the opening and the closing from the figures', () => {
+    expect(flat(story.opening)).toContain('it made a loss of ₹3.1 lakh on ₹18.4 lakh of revenue')
+    expect(story.closing.reading.at(-1)).toBe('The filings do not say why revenue or profit changed.')
+    expect(story.closing.checkFirst).toHaveLength(3)
+  })
+
+  it('marks what needs checking', () => {
+    expect(events(story).filter((e) => e.category === 'concern').map((e) => e.kind)).toEqual(['loan', 'loan', 'gap', 'revision', 'results'])
+    expect([...story.filingNotes.values()].filter((n) => n === 'Listed twice')).toHaveLength(2)
+  })
+})
+
+describe('other shapes of data', () => {
+  it('copes with an empty file', () => {
+    const empty = build(dataset())
+    expect([empty.chapters, empty.opening, empty.latest]).toEqual([[], [], null])
+    expect(empty.headline).toMatchObject({ direction: null, records: 'No gaps or conflicts were found.' })
+  })
+
+  it('copes with one year and no incorporation filing', () => {
+    const one = build(dataset(accounts('2020-21', 100, -5)))
+    expect(events(one).map((e) => e.title)).toEqual(['First accounts: a loss'])
+    expect(one.closing.reading).toEqual(['The filings do not say why revenue or profit changed.'])
+  })
+
+  it('says a fall is a fall', () => {
+    const falling = build(dataset(accounts('2020-21', 1000, 10), accounts('2021-22', 500, -10)))
+    expect(falling.headline.direction).toContain('Revenue down 50.0% in a year')
+    expect(falling.headline.rising).toBe(false)
+    expect(falling.closing.reading[0]).toContain('does less business')
+    expect(events(falling).at(-1)!.title).toBe('A loss-making year')
+  })
+
+  it('describes board changes that happen alone', () => {
+    const board = build(
+      dataset(
+        filing('Incorporation', '2016-05-01', { directors: ['A'], capital_inr: 1 }),
+        filing('Director joined', '2018-01-01', { name: 'B' }),
+        filing('Director left', '2019-01-01', { name: 'A' }),
+      ),
+    )
+    expect(events(board).map((e) => [e.title, e.what])).toEqual([
+      ['The company is registered', 'It began with one director, A, and capital of ₹1.'],
+      ['A director joins', 'B joined.'],
+      ['A director leaves', 'A left.'],
+    ])
+  })
+})
+/* Small invented filings for testing rules the real file does not exercise. Never shown on the page. */
+let next = 0
+const id = () => `T${++next}`
+
+export const accounts = (year: string, revenue: unknown, profit: unknown, extra: Record<string, unknown> = {}) => ({
+  id: id(), form: 'Accounts', filed: `${Number(year.slice(0, 4)) + 1}-10-30`, financial_year: year, unit: 'rupees', revenue, profit, ...extra,
+})
+export const filing = (form: string, filed: string, extra: Record<string, unknown> = {}) => ({ id: id(), form, filed, financial_year: null, ...extra })
+export const dataset = (...filings: unknown[]) => ({ company: 'Test Co', note: 'test data', filings })
+// Browser checks for the design-system preview, using the installed Microsoft Edge.
+// Start the server first: npm run build && npm run preview
+// Run: node scripts/qa/check-preview.mjs [screenshotDir]
+import { AxeBuilder } from '@axe-core/playwright'
+import { chromium } from 'playwright-core'
+
+const url = 'http://localhost:4173/design-system.html'
+const shots = process.argv[2]
+const browser = await chromium.launch({ channel: 'msedge' })
+let problems = 0
+const report = (ok, message) => {
+  if (!ok) problems++
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`)
+}
+
+for (const [width, height, touch] of [[360, 740, true], [390, 844, true], [768, 1024, true], [1024, 768, false], [1280, 800, false], [1920, 1080, false]]) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: width < 700, reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  const logs = []
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+  page.on('pageerror', (e) => logs.push(e.message))
+  await page.goto(url, { waitUntil: 'networkidle' })
+  await page.locator('.recharts-surface').first().waitFor()
+
+  report(logs.length === 0, `${width}px: console clean ${logs.join(' | ')}`)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  report(overflow <= 0, `${width}px: no horizontal scroll (${overflow}px)`)
+
+  const axis = (await page.locator('.recharts-yAxis-tick-labels').allTextContents()).join(' ')
+  report(axis.includes('−'), `${width}px: profit axis keeps its minus sign`)
+  const clipped = await page.locator('.recharts-yAxis-tick-labels text').evaluateAll(
+    (labels) => labels.filter((l) => l.getBoundingClientRect().left < l.ownerSVGElement.getBoundingClientRect().left - 0.5).length,
+  )
+  report(clipped === 0, `${width}px: no clipped axis labels`)
+
+  // Open every disclosure so axe sees the hidden content too.
+  const closed = page.locator('button[aria-expanded="false"]')
+  while (await closed.count()) await closed.first().click()
+  for (const summary of await page.locator('summary').all()) await summary.click()
+  const axe = await new AxeBuilder({ page }).analyze()
+  report(axe.violations.length === 0, `${width}px: axe (${axe.violations.map((v) => `${v.id} ×${v.nodes.length}: ${v.nodes[0].target}`).join('; ') || 'no violations'})`)
+
+  if (touch) {
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll('button, summary, select, input:not([type=radio]), fieldset label')]
+        .filter((el) => el.offsetParent)
+        .map((el) => {
+          const after = getComputedStyle(el, '::after')
+          const height = Math.max(el.getBoundingClientRect().height, el.classList.contains('hit-area') ? parseFloat(after.height) || 0 : 0)
+          return { text: (el.textContent || el.getAttribute('name') || el.tagName).trim().slice(0, 30), height }
+        })
+        .filter((x) => x.height < 43.5),
+    )
+    report(small.length === 0, `${width}px: touch targets at least 44px high ${JSON.stringify(small.slice(0, 4))}`)
+  }
+  if (shots) await page.screenshot({ path: `${shots}/preview-${width}.png`, fullPage: true })
+  await context.close()
+}
+
+// Keyboard: the source reference must open with Enter and the number format must change with arrow keys.
+const page = await browser.newPage()
+await page.goto(url, { waitUntil: 'networkidle' })
+const ref = page.getByRole('button', { name: /S1266/ })
+await ref.focus()
+await page.keyboard.press('Enter')
+report((await ref.getAttribute('aria-expanded')) === 'true', 'keyboard: Enter opens a source reference')
+await page.getByRole('radio', { name: 'Short' }).focus()
+await page.keyboard.press('ArrowRight')
+report(await page.getByRole('radio', { name: 'Exact' }).isChecked(), 'keyboard: arrow keys change the number format')
+report(await page.getByText('₹11,24,60,000').first().isVisible(), 'exact figure shown after switching')
+await page.locator('.recharts-surface').first().hover({ position: { x: 200, y: 100 } })
+report(await page.getByText(/^Year 20/).first().isVisible(), 'chart tooltip appears on hover')
+
+await browser.close()
+console.log(problems ? `${problems} problem(s)` : 'all checks passed')
+process.exit(problems ? 1 : 0)
+// Browser checks for the company story page, using the installed Microsoft Edge.
+// Start the server first: npm run build && npm run preview
+// Run: node scripts/qa/check-story.mjs [screenshotDir]
+import { AxeBuilder } from '@axe-core/playwright'
+import { chromium } from 'playwright-core'
+
+const url = 'http://localhost:4173/'
+const shots = process.argv[2]
+const browser = await chromium.launch({ channel: 'msedge' })
+let problems = 0
+const report = (ok, message) => {
+  if (!ok) problems++
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`)
+}
+const watch = (page) => {
+  const logs = []
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+  page.on('pageerror', (e) => logs.push(e.message))
+  return logs
+}
+const ready = async (page, target = url) => {
+  await page.goto(target, { waitUntil: 'networkidle' })
+  await page.locator('#money .recharts-surface').nth(1).waitFor()
+}
+
+for (const [width, height, touch] of [[360, 740, true], [390, 844, true], [768, 1024, true], [1024, 768, false], [1280, 720, false], [1920, 1080, false]]) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: width < 700, reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  const logs = watch(page)
+  await ready(page)
+  if (shots) {
+    await page.screenshot({ path: `${shots}/story-fold-${width}.png` })
+    await page.screenshot({ path: `${shots}/story-${width}.png`, fullPage: true })
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  report(overflow <= 0, `${width}px: no horizontal scroll (${overflow}px)`)
+  const answerTop = await page.getByText(/^In 2024-25 it made/).evaluate((el) => el.getBoundingClientRect().bottom)
+  report(answerTop < height, `${width}px: the opening answer is on the first screen (${Math.round(answerTop)} of ${height})`)
+
+  // Open everything, then check accessibility and target sizes on the fullest version of the page.
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+  const closed = page.locator('button[aria-expanded="false"]:visible')
+  while (await closed.count()) await closed.first().click()
+  const axe = await new AxeBuilder({ page }).analyze()
+  report(axe.violations.length === 0, `${width}px: axe (${axe.violations.map((v) => `${v.id} ×${v.nodes.length}: ${v.nodes[0].target}`).join('; ') || 'no violations'})`)
+  const overflowOpen = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  report(overflowOpen <= 0, `${width}px: no horizontal scroll with everything open (${overflowOpen}px)`)
+
+  if (touch) {
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll('button, summary, select, fieldset label, a')]
+        .filter((el) => el.offsetParent && !el.closest('noscript') && !el.className.toString().includes('sr-only'))
+        // Links inside a sentence or a table cell of text are exempt from the target-size rule.
+        .filter((el) => !(el.tagName === 'A' && el.closest('td.font-mono')))
+        .map((el) => {
+          const after = el.classList.contains('hit-area') ? parseFloat(getComputedStyle(el, '::after').height) || 0 : 0
+          return { text: (el.textContent || el.tagName).trim().slice(0, 30), height: Math.max(el.getBoundingClientRect().height, after) }
+        })
+        .filter((x) => x.height < 43.5),
+    )
+    report(small.length === 0, `${width}px: touch targets at least 44px high ${JSON.stringify(small.slice(0, 5))}`)
+  }
+  report(logs.length === 0, `${width}px: console clean ${logs.join(' | ')}`)
+  await context.close()
+}
+
+// Interactions, by pointer and keyboard.
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+const logs = watch(page)
+await ready(page)
+const panel = page.locator('#money h3')
+report((await panel.textContent()) === '2024-25', 'latest year selected by default')
+
+await page.getByRole('radio', { name: /FY24/ }).check()
+report((await panel.textContent()) === '2023-24', 'year button selects a year')
+report(page.url().includes('year=2023-24'), 'selected year is kept in the address')
+await page.keyboard.press('ArrowLeft')
+report((await panel.textContent()) === '2022-23', 'arrow keys move between years')
+
+// Near the top of the column, well above the bar itself.
+await page.locator('#money rect[data-year="2019-20"]').first().click({ position: { x: 8, y: 12 } })
+report((await panel.textContent()) === '2019-20', 'clicking anywhere in a chart column selects the year')
+
+await page.getByRole('radio', { name: /FY21/ }).check()
+report(await page.locator('#money').getByText('No figures').isVisible(), 'missing year shows no figures, not zeros')
+
+await ready(page, `${url}?year=banana`)
+report((await panel.textContent()) === '2024-25', 'an unknown year in the address is ignored')
+
+await page.getByLabel('Filing type').selectOption('Accounts')
+report(await page.getByText('Showing 10 of 19 records').isVisible(), 'filter shows the 10 account records')
+
+await page.locator('#money').getByRole('button', { name: /S1266/ }).click()
+await page.locator('#money').getByRole('link', { name: 'Show in all filings' }).first().click()
+await page.waitForTimeout(200)
+const focused = await page.evaluate(() => ({ text: document.activeElement?.textContent ?? '', expanded: document.activeElement?.getAttribute('aria-expanded') }))
+report(focused.text.includes('S1266') && focused.expanded === 'true', 'a source link clears the filter, opens and focuses the record')
+
+await ready(page, `${url}#filing-S1081`)
+await page.waitForTimeout(200)
+report((await page.locator('#filings button[aria-expanded="true"]').count()) === 2, 'a shared link to S1081 opens both rows')
+
+await page.getByRole('link', { name: 'See what needs checking' }).click()
+await page.waitForTimeout(200)
+report(await page.evaluate(() => document.activeElement?.id === 'checks-title'), '"See what needs checking" moves focus to the section')
+
+await ready(page)
+await page.keyboard.press('Tab')
+report(await page.evaluate(() => document.activeElement?.textContent === 'Skip to content'), 'first Tab reaches the skip link')
+report(logs.length === 0, `interactions: console clean ${logs.join(' | ')}`)
+
+// Timeline: order, keyboard expand, open and close all, and year links.
+await ready(page)
+const titles = await page.locator('#events ol > li summary .font-semibold').allTextContents()
+report(titles[0] === 'The company is registered' && titles.at(-1) === 'Highest revenue on record' && titles.length === 17, `timeline runs from registration to the latest year (${titles.length} entries)`)
+const firstEntry = page.locator('#events summary').first()
+await firstEntry.focus()
+await page.keyboard.press('Enter')
+report(await page.locator('#events details').first().evaluate((d) => d.open), 'keyboard: Enter opens a timeline entry')
+await page.keyboard.press('Space')
+report(await page.locator('#events details').first().evaluate((d) => !d.open), 'keyboard: Space closes it again')
+await page.getByRole('button', { name: 'Open all' }).click()
+report((await page.locator('#events details[open]').count()) === 17, '"Open all" opens every entry')
+await page.getByRole('button', { name: 'Close all' }).click()
+report((await page.locator('#events details[open]').count()) === 0, '"Close all" closes every entry')
+const missingLinks = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter((id) => !id.startsWith('filing-') && !document.getElementById(id)))
+report(missingLinks.length === 0, `every in-page link has a target ${missingLinks.join()}`)
+
+// A first tap on a phone, with no hover before it, must select the year.
+const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+await ready(phone)
+await phone.locator('#money rect[data-year="2018-19"]').first().tap()
+report((await phone.locator('#money h3').textContent()) === '2018-19', 'phone: tapping a chart column selects the year')
+
+// Failure state: block the chart code and expect the table instead.
+const broken = await browser.newPage()
+await broken.route('**/Charts-*.js', (route) => route.abort())
+await broken.goto(url, { waitUntil: 'networkidle' })
+report(await broken.getByText('The chart could not load. Here are the figures.').isVisible(), 'chart failure falls back to the table')
+
+await browser.close()
+console.log(problems ? `${problems} problem(s)` : 'all checks passed')
+process.exit(problems ? 1 : 0)
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import './tokens.css';
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: var(--color-action-soft);
+  }
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-text-body);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    color: var(--color-action);
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--color-text);
+  }
+  :focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
+  }
+  button,
+  summary,
+  select,
+  input,
+  label {
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+@layer components {
+  /* Content revealed by a <details> fades in. Only opacity and position move; reduced motion makes it instant. */
+  details[open] > .reveal {
+    animation: reveal var(--motion-open) var(--ease-out-soft);
+  }
+
+  /* Type system. Heading level is chosen for structure; class is chosen for size. */
+  .t-display,
+  .t-headline,
+  .t-title,
+  .t-subtitle {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .t-display {
+    font-size: var(--text-headline);
+    line-height: 1.15;
+    letter-spacing: var(--tracking-display);
+  }
+  .t-headline {
+    font-size: var(--text-title);
+    line-height: 1.25;
+    letter-spacing: var(--tracking-title);
+  }
+  .t-title {
+    font-size: var(--text-subtitle);
+    line-height: 1.3;
+    letter-spacing: var(--tracking-title);
+  }
+  .t-subtitle {
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+  .t-lead {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--color-text-body);
+    max-width: var(--width-reading);
+  }
+  .t-small {
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+  .t-caption {
+    font-size: var(--text-caption);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+  .t-figure {
+    color: var(--color-text);
+    font-size: var(--text-display);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .t-num {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 48rem) {
+    .t-display {
+      font-size: var(--text-display);
+    }
+    .t-headline {
+      font-size: var(--text-headline);
+    }
+    .t-title {
+      font-size: var(--text-title);
+    }
+    .t-lead {
+      font-size: var(--text-subtitle);
+    }
+    .t-figure {
+      font-size: var(--text-figure);
+    }
+  }
+
+  .container-reading,
+  .container-story,
+  .container-page {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .container-reading {
+    max-width: calc(var(--width-reading) + 2 * var(--gutter));
+  }
+  .container-story {
+    max-width: calc(var(--width-story) + 2 * var(--gutter));
+  }
+  .container-page {
+    max-width: var(--width-page);
+  }
+
+  /* Invisible hit area so small controls still meet the touch target on touch screens. */
+  @media (pointer: coarse) {
+    .hit-area {
+      position: relative;
+    }
+    .hit-area::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      height: var(--touch-target);
+      transform: translateY(-50%);
+    }
+  }
+}
+import { ArrowRight, Download } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { YearBars } from '../components/chart/YearBars'
+import { Badge, StatusBadge } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { Figure } from '../components/ui/Figure'
+import { SegmentedControl, Select, TextField } from '../components/ui/Fields'
+import { SourceRef } from '../components/ui/SourceRef'
+import { formatInrExact, formatInrShort } from '../lib/format'
+import { story } from '../data/story'
+
+const swatches = [
+  ['Text', '--color-text'],
+  ['Body', '--color-text-body'],
+  ['Muted', '--color-text-muted'],
+  ['Brand', '--color-brand'],
+  ['Action', '--color-action'],
+  ['Action soft', '--color-action-soft'],
+  ['Check', '--color-check'],
+  ['Check soft', '--color-check-soft'],
+  ['Surface', '--color-surface'],
+  ['Line', '--color-line'],
+  ['Revenue', '--color-revenue'],
+  ['Profit', '--color-profit'],
+  ['Loss', '--color-loss'],
+  ['Flag', '--color-flag'],
+] as const
+
+const spacing = [1, 2, 3, 4, 6, 8, 12, 16, 24]
+const units = ['Short', 'Exact'] as const
+
+function Section({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+  return (
+    <section className="border-t border-line py-(--section-gap)">
+      <div className="container-story">
+        <h2 className="t-headline">{title}</h2>
+        {intro && <p className="t-small mt-2 max-w-(--width-reading) text-muted">{intro}</p>}
+        <div className="mt-6">{children}</div>
+      </div>

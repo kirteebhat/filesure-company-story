@@ -1,0 +1,613 @@
+export type YearStatus = 'asFiled' | 'check' | 'revised' | 'missing'
+
+export type YearView = {
+  year: string
+  filing: string | null
+  revenue: number | null
+  profit: number | null
+  status: YearStatus
+  sentence: string
+  /** The figures first filed, when the year was later revised. */
+  original: { filing: string; revenue: number | null; profit: number | null } | null
+}
+
+export type Category = 'milestone' | 'financial' | 'corporate' | 'concern'
+export type EventKind = 'start' | 'results' | 'shares' | 'loan' | 'directors' | 'shareholders' | 'revision' | 'gap'
+
+export type StoryEvent = {
+  key: string
+  /** Position in time: the filing date, or the end of the year the figures cover. */
+  date: string
+  year: string
+  category: Category
+  kind: EventKind
+  title: string
+  /** When, in words. Only filing dates are known. */
+  when: string
+  /** What the filing says. */
+  what: string
+  /** Our explanation, never a claim of cause. */
+  why: string
+  /** Figures from the same year, for orientation only. */
+  context: string | null
+  status?: Exclude<YearStatus, 'asFiled'>
+  sources: string[]
+}
+
+export type Chapter = { id: string; title: string; period: string; intro: string; events: StoryEvent[] }
+
+export type Issue = { id: string; title: string; status: Exclude<YearStatus, 'asFiled'>; see: string; matters: string; handling: string; confirm: string; sources: string[] }
+export type Note = { title: string; text: string; sources: string[] }
+
+export type MapState = 'filed' | 'revised' | 'check' | 'absent'
+export type MapRow = { label: string; cells: Array<{ year: string; state: MapState; filing?: string }> }
+
+export type Story = {
+  years: YearView[]
+  latest: YearView | null
+  headline: {
+    incorporated: string | null
+    marginPerHundred: number | null
+    direction: string | null
+    directionSources: string[]
+    rising: boolean
+    profitRecord: string
+    records: string
+    moneyIntro: string
+  }
+  opening: string[]
+  chapters: Chapter[]
+  issues: Issue[]
+  notes: Note[]
+  recordMap: MapRow[]
+  /** Short note per source row, for the filings list. */
+  filingNotes: Map<number, string>
+  closing: { facts: string[]; reading: string[]; checkFirst: string[] }
+}
+/* Turning numbers into plain English. */
+import { formatDate, formatInrShort } from '../../lib/format'
+
+export const money = formatInrShort
+export const date = formatDate
+export const percent = (change: number) => `${(Math.abs(change) * 100).toFixed(1)}%`
+export const monthYear = (iso: string) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
+
+export function list(items: readonly string[]): string {
+  if (items.length < 3) return items.join(' and ')
+  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+}
+
+export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
+
+const small = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+export const inWords = (count: number) => small[count] ?? String(count)
+
+/** "made a profit of ₹4.1 lakh" / "made a loss of ₹3.1 lakh" / "broke even" */
+export const result = (profit: number) => (profit > 0 ? `made a profit of ${money(profit)}` : profit < 0 ? `made a loss of ${money(-profit)}` : 'broke even')
+export const figures = (revenue: number, profit: number) => `revenue was ${money(revenue)} and the company ${result(profit)}`
+export const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+import type { FinancialSummary } from '../financial/summary'
+import type { YearRecord } from '../financial/years'
+import type { YearStatus, YearView } from './types'
+import { inWords, percent, result } from './words'
+
+export const statusOf = (year: YearRecord): YearStatus => (year.status === 'flagged' ? 'check' : year.status !== 'reported' ? 'missing' : year.revised ? 'revised' : 'asFiled')
+
+export const trusted = (year: YearRecord) => year.status === 'reported' && year.revenue !== null && year.profit !== null
+
+export function yearFacts(summary: FinancialSummary) {
+  const { years } = summary
+  const good = years.filter(trusted)
+  return {
+    first: good[0] ?? null,
+    firstProfit: good.find((y) => y.profit! > 0) ?? null,
+    highestRevenue: good.length > 1 ? Math.max(...good.map((y) => y.revenue!)) : null,
+    highestProfit: good.length > 1 ? Math.max(...good.map((y) => y.profit!)) : null,
+    /** Nearest earlier year that can be compared with. */
+    before: (year: YearRecord) => good.filter((y) => y.year < year.year).at(-1) ?? null,
+  }
+}
+
+/** A short, factual headline for one year. */
+export function yearTitle(summary: FinancialSummary, year: YearRecord): string {
+  const facts = yearFacts(summary)
+  if (year.status === 'flagged') return `${year.year} figures need checking`
+  if (year.profit === null || year.revenue === null) return `${year.year} accounts are incomplete`
+  if (year === facts.first) return year.profit < 0 ? 'First accounts: a loss' : 'First accounts'
+  if (year === facts.firstProfit) return 'First profit'
+  if (year === summary.latest && year.revenue === facts.highestRevenue) return 'Highest revenue on record'
+  if (year.loss) return 'A loss-making year'
+  const before = facts.before(year)
+  if (!before?.revenue) return `${year.year} results`
+  const change = year.revenue / before.revenue - 1
+  const span = Number(year.year.slice(0, 4)) - Number(before.year.slice(0, 4))
+  if (change >= 1) return span === 1 ? 'Revenue more than doubled' : `Revenue more than doubled in ${inWords(span)} years`
+  if (change >= 0.2) return 'Revenue rose strongly'
+  if (change <= -0.2) return 'Revenue fell sharply'
+  return change >= 0 ? 'Revenue rose' : 'Revenue fell'
+}
+
+export function yearSentence(summary: FinancialSummary, year: YearRecord): string {
+  const facts = yearFacts(summary)
+  if (year.status === 'missing') return 'There are no accounts for this year in the data. That does not prove none were filed.'
+  if (year.status === 'unresolved') return 'The data holds different accounts for this year and does not show which is current.'
+  if (year.status === 'flagged') return 'These figures are far out of line with the years around them. Treat them with caution.'
+  if (year.revenue === null || year.profit === null) return 'A figure for this year is missing or unreadable.'
+
+  const before = facts.before(year)
+  const sentences: string[] = []
+  if (year === facts.first) {
+    if (year.partial) sentences.push('First year, probably shorter than 12 months.')
+    sentences.push(`The company ${result(year.profit)}.`)
+    return sentences.join(' ')
+  }
+  if (year === facts.firstProfit) sentences.push('First profit.')
+  else if (before?.loss && year.profit > 0) sentences.push('Back to profit.')
+  else if (year.loss) sentences.push('The company made a loss.')
+
+  if (year === summary.latest && year.revenue === facts.highestRevenue) {
+    sentences.push(year.profit === facts.highestProfit ? 'Highest revenue and profit on record.' : 'Highest revenue on record.')
+  }
+
+  if (year.growth.available) {
+    const { change, caveats } = year.growth
+    const base = caveats.includes('from-partial-year') ? 'the shorter first year' : 'the year before'
+    sentences.push(change >= 1 ? `Revenue more than doubled, up ${percent(change)} on ${base}.` : `Revenue ${change >= 0 ? 'rose' : 'fell'} ${percent(change)} on ${base}.`)
+  } else if (before?.revenue) {
+    const change = year.revenue / before.revenue - 1
+    const span = Number(year.year.slice(0, 4)) - Number(before.year.slice(0, 4))
+    sentences.push(`Revenue is ${change >= 0 ? 'up' : 'down'} ${percent(change)} over ${span === 1 ? 'one year' : `${inWords(span)} years`}, since ${before.year}.`)
+  }
+  return sentences.join(' ')
+}
+
+export function yearViews(summary: FinancialSummary): YearView[] {
+  return summary.years.map((year) => {
+    const original = year.revised ? year.history[0] : undefined
+    return {
+      year: year.year,
+      filing: year.source?.id ?? null,
+      revenue: year.revenue,
+      profit: year.profit,
+      status: statusOf(year),
+      sentence: yearSentence(summary, year),
+      original: original ? { filing: original.id, revenue: original.revenueInr, profit: original.profitInr } : null,
+    }
+  })
+}
+/* One timeline entry for each thing the filings record, placed in time. */
+import type { Filing } from '../../data/models'
+import type { FinancialSummary } from '../financial/summary'
+import type { YearRecord } from '../financial/years'
+import { financialYearOf } from '../normalization/dates'
+import type { StoryEvent } from './types'
+import { capitalise, date, figures, inWords, list, money, plural } from './words'
+import { statusOf, trusted, yearFacts, yearSentence, yearTitle } from './years'
+
+const yearEnd = (year: string) => `${Number(year.slice(0, 4)) + 1}-03-31`
+const filedPhrase = (filing: Filing) => (filing.filedOn ? `filed ${date(filing.filedOn)}` : 'filing date unreadable')
+const filed = (filing: Filing) => capitalise(filedPhrase(filing))
+
+function sameYearContext(years: readonly YearRecord[], year: string): string | null {
+  const record = years.find((y) => y.year === year)
+  if (!record) return null
+  if (record.status === 'missing') return `There are no accounts for ${year} to set this against.`
+  if (!trusted(record)) return null
+  return `For ${year} as a whole, ${figures(record.revenue!, record.profit!)}. The filings do not link the two.`
+}
+
+export function buildEvents(summary: FinancialSummary): StoryEvent[] {
+  const { years } = summary
+  const facts = yearFacts(summary)
+  const events: StoryEvent[] = []
+  const distinct = summary.filings.filter((f) => !summary.repeatOf.has(f.row))
+  const dated = distinct.filter((f): f is Filing & { filedOn: string } => !!f.filedOn)
+  const loanConcerns = summary.issues.filter((i) => i.code === 'loan-order')
+
+  /** An event that happens on the day its filing was made. */
+  const onFiling = (filing: Filing & { filedOn: string }, rest: Pick<StoryEvent, 'category' | 'kind' | 'title' | 'what' | 'why'> & Partial<StoryEvent>) => {
+    const year = financialYearOf(filing.filedOn)
+    events.push({ key: `${rest.kind}-${filing.row}`, date: filing.filedOn, year, when: filed(filing), context: sameYearContext(years, year), sources: [filing.id], ...rest })
+  }
+
+  for (const filing of dated) {
+    const amount = filing.amountInr === undefined ? 'an unstated amount' : money(filing.amountInr)
+    if (filing.form === 'Incorporation') {
+      const directors = filing.directors ?? []
+      onFiling(filing, {
+        category: 'milestone',
+        kind: 'start',
+        title: 'The company is registered',
+        what: `${directors.length ? `It began with ${inWords(directors.length)} ${directors.length === 1 ? 'director' : 'directors'}, ${list(directors)}` : 'No directors are named'}${filing.capitalInr === undefined ? '.' : `, and capital of ${money(filing.capitalInr)}.`}`,
+        why: 'This is the start of the company’s public record.',
+        context: null,
+      })
+    } else if (filing.form === 'Share allotment') {
+      const each = filing.shares && filing.raisedInr ? ` That is about ${money(Math.round(filing.raisedInr / filing.shares))} a share (calculated).` : ''
+      onFiling(filing, {
+        category: 'financial',
+        kind: 'shares',
+        title: filing.raisedInr === undefined ? 'New shares are issued' : `${money(filing.raisedInr)} raised by issuing shares`,
+        what: `${filing.shares === undefined ? 'Shares' : `${filing.shares.toLocaleString('en-IN')} shares`} were issued.${each}`,
+        why: 'Issuing shares brings in money without taking a loan. The data does not say who bought them or how the money was used.',
+      })
+    } else if (filing.form === 'Loan registered' || filing.form === 'Loan repaid') {
+      const concern = loanConcerns.find((issue) => issue.rows.includes(filing.row))
+      const repaid = filing.form === 'Loan repaid'
+      onFiling(filing, {
+        category: concern ? 'concern' : 'financial',
+        kind: 'loan',
+        status: concern ? 'check' : undefined,
+        title: repaid ? `A ${amount} loan is recorded as repaid` : `A ${amount} loan is registered`,
+        what: `${repaid ? 'A repayment to' : 'A loan from'} ${filing.lender ?? 'an unnamed lender'} of ${amount}.`,
+        why: concern
+          ? 'The repayment is dated before the registration. A date may be wrong, or these may be two different loans, so the data cannot show whether this money is still owed.'
+          : repaid
+            ? 'A repayment means this amount is recorded as paid back.'
+            : 'A registered loan shows the company borrowed from this lender. The terms are not in the data.',
+        sources: concern ? [...new Set([filing.id, ...concern.filings])] : [filing.id],
+      })
+    }
+  }
+
+  // Departures and appointments filed on the same day are one change to the board.
+  const moves = dated.filter((f) => (f.form === 'Director left' || f.form === 'Director joined') && f.name)
+  for (const day of [...new Set(moves.map((f) => f.filedOn))]) {
+    const sameDay = moves.filter((f) => f.filedOn === day)
+    const left = sameDay.filter((f) => f.form === 'Director left').map((f) => f.name!)
+    const joined = sameDay.filter((f) => f.form === 'Director joined').map((f) => f.name!)
+    const count = (names: string[]) => (names.length === 1 ? 'A director' : plural(names.length, 'director'))
+    onFiling(sameDay[0]!, {
+      category: 'corporate',
+      kind: 'directors',
+      title: left.length && joined.length ? 'The board changes' : left.length ? `${count(left)} leaves` : `${count(joined)} joins`,
+      what: capitalise([left.length ? `${list(left)} left` : '', joined.length ? `${list(joined)} joined` : ''].filter(Boolean).join(' and ')) + '.',
+      why: 'Directors run the company and answer for what it files.',
+      sources: sameDay.map((f) => f.id),
+    })
+  }
+
+  // One entry for the first shareholder count, and one for each change.
+  let holders: StoryEvent | null = null
+  let count: number | null = null
+  for (const record of summary.shareholders) {
+    if (record.count === count && holders) {
+      holders.sources.push(record.filing)
+      holders.what = `${plural(record.count, 'shareholder')}, unchanged up to the ${record.year} annual return.`
+      continue
+    }
+    const filing = distinct.find((f) => f.id === record.filing && f.form === 'Annual return')!
+    holders = {
+      key: `shareholders-${filing.row}`,
+      date: yearEnd(record.year),
+      year: record.year,
+      category: 'corporate',
+      kind: 'shareholders',
+      title: count === null ? `${plural(record.count, 'shareholder')} on record` : `Shareholders go from ${count} to ${record.count}`,
+      when: `Annual return for ${record.year}, ${filedPhrase(filing)}`,
+      what: `${plural(record.count, 'shareholder')} in the ${record.year} annual return.`,
+      why: count === null ? 'Shareholders are the owners. The data does not show how much each one holds.' : 'Ownership is spread over a different number of people. The date of the change and each holding are not in the data.',
+      context: null,
+      sources: [record.filing],
+    }
+    count = record.count
+    events.push(holders)
+  }
+
+  for (const year of years) {
+    if (year.status === 'missing') {
+      const around = [years.filter((y) => y.year < year.year && y.source).at(-1), years.find((y) => y.year > year.year && y.source)]
+      events.push({
+        key: `gap-${year.year}`,
+        date: yearEnd(year.year),
+        year: year.year,
+        category: 'concern',
+        kind: 'gap',
+        status: 'missing',
+        title: `No accounts for ${year.year}`,
+        when: `Year ending March ${yearEnd(year.year).slice(0, 4)}`,
+        what: 'The data has accounts before and after this year, but none for it.',
+        why: 'Revenue and profit for the year are unknown. They are not zero.',
+        context: null,
+        sources: around.flatMap((y) => (y?.source ? [y.source.id] : [])),
+      })
+      continue
+    }
+    const source = year.source
+    if (!source) continue
+    const status = statusOf(year)
+    const flagged = year.status === 'flagged'
+    events.push({
+      key: `results-${year.year}`,
+      date: yearEnd(year.year),
+      year: year.year,
+      category: flagged ? 'concern' : year === facts.first || year === facts.firstProfit || (year === summary.latest && year.revenue === facts.highestRevenue) ? 'milestone' : 'financial',
+      kind: 'results',
+      status: status === 'asFiled' ? undefined : status,
+      title: yearTitle(summary, year),
+      when: `Year ending March ${yearEnd(year.year).slice(0, 4)}, ${filedPhrase(source)}`,
+      what: year.revenue !== null && year.profit !== null ? `${capitalise(figures(year.revenue, year.profit))}.` : 'A figure is missing from this filing.',
+      why: flagged
+        ? 'If the figure is right, revenue fell steeply and then recovered. If the unit is wrong, it did not. Check before relying on it.'
+        : year.loss
+          ? 'A loss means costs were higher than revenue. The filings do not say why.'
+          : 'Revenue shows how much business was done. Profit is what was left after costs.',
+      context: yearSentence(summary, year),
+      sources: [source.id],
+    })
+    if (year.revised && year.history.length) {
+      const original = year.history[0]!
+      const moved = (label: string, from: number | null, to: number | null) =>
+        from === null || to === null || from === to ? null : `${label} ${to > from ? 'went up' : 'went down'} by ${money(Math.abs(to - from))}`
+      const changes = [moved('revenue', original.revenueInr, year.revenue), moved('profit', original.profitInr, year.profit)].filter((c): c is string => !!c)
+      events.push({
+        key: `revision-${year.year}`,
+        date: yearEnd(year.year),
+        year: year.year,
+        category: 'concern',
+        kind: 'revision',
+        status: 'revised',
+        title: `${year.year} accounts were revised`,
+        when: `${filed(source)}, after the first version`,
+        what: changes.length ? `${capitalise(changes.join(' and '))}.` : 'The revenue and profit did not change.',
+        why: 'The newer figures replace the earlier ones. The data gives no reason for the change.',
+        context: null,
+        sources: [source.id, ...year.history.map((f) => f.id)],
+      })
+    }
+  }
+
+  // Oldest first. Within a year's end: results, then its revision, then the annual return.
+  const rank: Partial<Record<StoryEvent['kind'], number>> = { gap: 1, results: 1, revision: 2, shareholders: 3 }
+  return events.sort((a, b) => a.date.localeCompare(b.date) || (rank[a.kind] ?? 0) - (rank[b.kind] ?? 0) || a.key.localeCompare(b.key))
+}
+/* Groups the timeline by what the figures show, not by fixed dates. */
+import type { FinancialSummary } from '../financial/summary'
+import type { Chapter, StoryEvent } from './types'
+import { money } from './words'
+import { trusted, yearFacts } from './years'
+
+export function buildChapters(summary: FinancialSummary, events: readonly StoryEvent[]): Chapter[] {
+  const facts = yearFacts(summary)
+  const firstProfit = facts.firstProfit?.year
+  const firstGap = summary.missingYears[0]
+
+  // Boundaries: the year after the first profit, and the first year with no accounts.
+  const starts = [...new Set([events[0]?.year, firstProfit && nextYear(firstProfit), firstGap].filter((y): y is string => !!y))].sort()
+
+  return starts.flatMap((start, i) => {
+    const end = starts[i + 1]
+    const inside = events.filter((e) => e.year >= start && (!end || e.year < end))
+    if (!inside.length) return []
+    const years = summary.years.filter((y) => y.year >= start && (!end || y.year < end))
+    const good = years.filter(trusted)
+    // Measured from the last reliable year before the chapter, so a rise at its start is not lost.
+    const before = summary.years.filter((y) => y.year < start && trusted(y)).at(-1)
+    const [from, to] = [before ?? good[0], good.at(-1)]
+    const rose = !!from && !!to && to.revenue! > from.revenue!
+    const hasLoss = good.some((y) => y.loss)
+
+    const title =
+      i === 0 && firstProfit && start < firstProfit
+        ? 'Starting out'
+        : start === firstGap
+          ? rose ? 'A missing year, then higher figures' : 'After a missing year'
+          : rose && hasLoss && to!.loss ? 'Growth, then a loss' : rose ? 'Growth' : hasLoss ? 'A harder period' : 'The next years'
+
+    const intro = !from
+      ? 'No year in this period has figures that can be relied on.'
+      : from === to
+        ? `One year of reliable figures: revenue of ${money(from.revenue!)} in ${from.year}.`
+        : `Revenue went from ${money(from.revenue!)} in ${from.year} to ${money(to!.revenue!)} in ${to!.year}.`
+
+    const first = inside[0]!.year
+    const last = inside.at(-1)!.year
+    return [{ id: `chapter-${first}`, title, period: first === last ? first : `${first} to ${last}`, intro, events: inside }]
+  })
+}
+
+const nextYear = (year: string) => {
+  const start = Number(year.slice(0, 4)) + 1
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`
+}
+/* The engine's findings in plain language. */
+import { toRupees } from '../normalization/money'
+import type { FinancialSummary } from '../financial/summary'
+import type { Issue, Note } from './types'
+import { date, list, money, percent } from './words'
+
+const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5)
+
+export function buildIssues(summary: FinancialSummary): { issues: Issue[]; notes: Note[] } {
+  const issues: Issue[] = []
+  const notes: Note[] = []
+  const { years, filings } = summary
+  const byRow = (row: number) => filings.find((f) => f.row === row)!
+
+  for (const year of years.filter((y) => y.status === 'flagged')) {
+    const index = years.indexOf(year)
+    const before = years.slice(0, index).filter((y) => y.status === 'reported' && y.revenue !== null).at(-1)
+    const after = years.slice(index + 1).find((y) => y.status === 'reported' && y.revenue !== null)
+    const low = (before ?? after)!.revenue! > year.revenue!
+    const fall = before?.revenue ? year.revenue! / before.revenue - 1 : null
+    // A lakh written where crore was meant is out by exactly 100. Mention it only if that would fit.
+    const asCrores = year.source?.unit === 'lakhs' && low && year.source.raw.revenue !== undefined ? toRupees(Number(year.source.raw.revenue), 'crores') : null
+    const fits = asCrores !== null && [before, after].every((y) => !y || (asCrores < y.revenue! * 3 && asCrores > y.revenue! / 3))
+    const around = [before && `${money(before.revenue!)} in ${before.year}`, after && `${money(after.revenue!)} in ${after.year}`].filter((s): s is string => !!s)
+
+    issues.push({
+      id: `scale-${year.year}`,
+      title: `${year.year} figures look far too ${low ? 'small' : 'large'}`,
+      status: 'check',
+      see: `Revenue is filed as ${money(year.revenue!)}, against ${list(around)}.`,
+      matters: fall === null ? 'The trend depends heavily on whether this figure is right.' : `Taken at face value, revenue ${fall < 0 ? 'fell' : 'rose'} ${percent(fall)} in one year${after ? ' and then swung back' : ''}.`,
+      handling: 'Shows the figure as filed, marks it, and gives no one-year growth into or out of this year.',
+      confirm: `Check the unit in the original ${year.year} accounts.${fits ? ` The unit could be crores, which would mean ${money(asCrores!)}, but the data does not prove it.` : ''}`,
+      sources: [year.source, before?.source, after?.source].flatMap((f) => (f ? [f.id] : [])),
+    })
+  }
+
+  for (const found of summary.issues) {
+    const sources = [...new Set(found.filings)]
+    if (found.code === 'loan-order') {
+      const [repaid, ...registrations] = found.rows.map(byRow)
+      const registered = registrations.map((f) => f.filedOn!).sort()[0]!
+      issues.push({
+        id: `loan-order-${repaid!.row}`,
+        title: 'Loan repaid before it was registered',
+        status: 'check',
+        see: `The repayment of ${money(repaid!.amountInr!)} is dated ${days(repaid!.filedOn!, registered)} days before the registration of a loan of the same amount from the same lender.`,
+        matters: 'It is not possible to say whether the company still owes this money.',
+        handling: `Shows both dates as filed (${date(repaid!.filedOn!)} and ${date(registered)}) and draws no conclusion.`,
+        confirm: 'Check the loan and repayment dates with the lender or the original filings.',
+        sources,
+      })
+    } else if (['unresolved-accounts', 'conflicting-id', 'unmarked-multiple-accounts', 'director-mismatch', 'negative-revenue'].includes(found.code)) {
+      issues.push({ id: `${found.code}-${found.rows.join('-')}`, title: 'Records disagree', status: 'check', see: found.message, matters: 'Figures or facts that depend on these records may be wrong.', handling: 'Keeps every record and does not choose between them unless a rule allows it.', confirm: 'Check the original filings.', sources })
+    } else if (found.code === 'revised-accounts') {
+      notes.push({ title: `${found.year} accounts were revised`, text: 'The revised figures are used. The first version stays visible.', sources })
+    } else if (found.code === 'repeated-filing') {
+      notes.push({ title: 'One filing appears more than once', text: `${found.filings[0]} is listed ${found.rows.length} times with the same content. It is counted once.`, sources })
+    } else if (found.code === 'missing-annual-return') {
+      const held = summary.shareholders.map((s) => s.year)
+      notes.push({ title: 'Few annual returns', text: `Returns appear for ${list(held)} only. This data may be a selection.`, sources: summary.shareholders.map((s) => s.filing) })
+    } else if (found.code === 'partial-first-year') {
+      notes.push({ title: 'The first year is short', text: `The company was registered during ${found.year}, so growth from that year is not like-for-like.`, sources })
+    } else if (['missing-field', 'invalid-field', 'invalid-record', 'unknown-form', 'unparsed-date'].includes(found.code)) {
+      notes.push({ title: 'A record could not be fully read', text: found.message, sources })
+    }
+  }
+
+  for (const year of summary.missingYears) {
+    const index = years.findIndex((y) => y.year === year)
+    const around = [years.slice(0, index).filter((y) => y.source).at(-1), years.slice(index + 1).find((y) => y.source)].filter((y) => !!y)
+    issues.push({
+      id: `gap-${year}`,
+      title: `No accounts for ${year}`,
+      status: 'missing',
+      see: `The data has accounts for ${list(around.map((y) => y.year))}, and nothing between.`,
+      matters: 'Performance in that year is unknown and one-year growth cannot be worked out.',
+      handling: 'Leaves a marked gap. It is never shown as zero.',
+      confirm: `Check whether ${year} accounts were filed.`,
+      sources: [],
+    })
+  }
+  return { issues, notes }
+}
+/* The whole page's words, built from the financial summary. Deterministic: no AI, no randomness. */
+import type { FinancialSummary } from '../financial/summary'
+import { buildChapters } from './chapters'
+import { buildEvents } from './events'
+import { buildIssues } from './issues'
+import type { MapRow, Story } from './types'
+import { capitalise, inWords, list, money, monthYear, percent, plural, result } from './words'
+import { statusOf, trusted, yearViews } from './years'
+
+export function buildStory(summary: FinancialSummary): Story {
+  const years = yearViews(summary)
+  const events = buildEvents(summary)
+  const { issues, notes } = buildIssues(summary)
+  const good = summary.years.filter(trusted)
+  const [first, latest] = [good[0], summary.latest]
+  const { comparison, lossYears, profitYears, reportedYears, missingYears, flaggedYears } = summary
+  const toCheck = issues.filter((i) => i.status === 'check')
+
+  const span = comparison ? (comparison.years === 1 ? 'in a year' : `over ${inWords(comparison.years)} years`) : ''
+  const skippedFlagged = comparison?.skipped.filter((y) => flaggedYears.includes(y)) ?? []
+  const direction = comparison
+    ? `Revenue ${comparison.change >= 0 ? 'up' : 'down'} ${percent(comparison.change)} ${span}, from ${money(summary.years.find((y) => y.year === comparison.from)!.revenue!)} in ${comparison.from}.${skippedFlagged.length ? ' The year between needs checking.' : ''}`
+    : null
+
+  const profitRecord = reportedYears.length
+    ? `Profit in ${profitYears.length} of ${reportedYears.length} reported years.${lossYears.length ? ` Losses in ${list(lossYears)}.` : ' No losses.'}`
+    : 'No year has both revenue and profit.'
+
+  const recordParts = [
+    toCheck.length ? `${plural(toCheck.length, 'thing')} ${toCheck.length === 1 ? 'needs' : 'need'} checking` : '',
+    missingYears.length ? `${plural(missingYears.length, 'year')} of accounts ${missingYears.length === 1 ? 'is' : 'are'} missing` : '',
+  ].filter(Boolean)
+  const records = recordParts.length ? `${recordParts.join(' and ')}.` : 'No gaps or conflicts were found.'
+
+  const opening: string[] = []
+  if (summary.incorporatedOn) opening.push(`${summary.company ?? 'The company'} was registered in ${monthYear(summary.incorporatedOn)}.`)
+  if (first && latest && first !== latest) {
+    opening.push(`In ${first.year}, its first year of accounts, it ${result(first.profit!)} on ${money(first.revenue!)} of revenue. By ${latest.year} revenue was ${money(latest.revenue!)} and it ${result(latest.profit!)}.`)
+  }
+  const bumps = [
+    lossYears.filter((y) => y !== first?.year).length ? `a loss in ${list(lossYears.filter((y) => y !== first?.year))}` : '',
+    missingYears.length ? `no accounts for ${list(missingYears)}` : '',
+    flaggedYears.length ? `${list(flaggedYears)} figures that need checking` : '',
+  ].filter(Boolean)
+  if (bumps.length) opening.push(`The way there was not straight: ${list(bumps)}.`)
+
+  const facts: string[] = []
+  if (first && latest && first !== latest) {
+    facts.push(`Revenue was ${money(latest.revenue!)} in ${latest.year}, against ${money(first.revenue!)} in ${first.year}${first.partial ? ', its first year, which was probably shorter than 12 months' : ''}.`)
+  }
+  facts.push(profitRecord)
+  if (latest?.margin.ratio != null && latest.margin.ratio > 0) facts.push(`In ${latest.year}, about ₹${Math.round(latest.margin.ratio * 100)} of every ₹100 of revenue was profit.`)
+
+  const reading: string[] = []
+  if (first && latest && first !== latest) {
+    const bigger = latest.revenue! > first.revenue!
+    reading.push(`On these filings the company does ${bigger ? 'much more' : 'less'} business than when it started${latest.profit! > 0 ? ' and was profitable in its latest year' : ' and lost money in its latest year'}.`)
+  }
+  reading.push('The filings do not say why revenue or profit changed.')
+
+  const recordMap: MapRow[] = [
+    {
+      label: 'Accounts',
+      cells: summary.years.map((y) => {
+        const status = statusOf(y)
+        return { year: y.year, filing: y.source?.id, state: status === 'missing' ? 'absent' : status === 'asFiled' ? 'filed' : status }
+      }),
+    },
+    {
+      label: 'Annual return',
+      cells: summary.years.map((y) => {
+        const filing = summary.shareholders.find((s) => s.year === y.year)?.filing
+        return { year: y.year, filing, state: filing ? 'filed' : 'absent' }
+      }),
+    },
+  ]
+
+  // Later entries win, so the most important note for a row is set last.
+  const filingNotes = new Map<number, string>()
+  for (const year of summary.years) {
+    for (const old of year.history) filingNotes.set(old.row, `Replaced by ${year.source?.id ?? 'no filing'}`)
+    if (year.source && year.revised) filingNotes.set(year.source.row, 'Revised accounts')
+    if (year.source && year.status === 'flagged') filingNotes.set(year.source.row, 'Needs checking')
+  }
+  for (const issue of summary.issues) {
+    if (issue.code === 'repeated-filing') for (const row of issue.rows) filingNotes.set(row, 'Listed twice')
+    if (issue.code === 'loan-order') for (const row of issue.rows) filingNotes.set(row, 'Date needs checking')
+  }
+
+  const moneyIntro = [
+    'Choose a year to see what was filed.',
+    missingYears.length ? `${list(missingYears)} ${missingYears.length === 1 ? 'has' : 'have'} no accounts.` : '',
+    flaggedYears.length ? `${list(flaggedYears)} ${flaggedYears.length === 1 ? 'needs' : 'need'} checking.` : '',
+  ].filter(Boolean).join(' ')
+
+  return {
+    years,
+    latest: years.find((y) => y.year === latest?.year) ?? null,
+    headline: {
+      incorporated: summary.incorporatedOn,
+      marginPerHundred: latest?.margin.ratio != null ? Math.round(latest.margin.ratio * 100) : null,
+      direction,
+      directionSources: comparison ? [comparison.from, comparison.to].flatMap((name) => summary.years.find((y) => y.year === name)?.source?.id ?? []) : [],
+      rising: (comparison?.change ?? 0) >= 0,
+      profitRecord,
+      records,
+      moneyIntro,
+    },
+    opening,
+    chapters: buildChapters(summary, events),
+    issues,
+    notes,
+    recordMap,
+    filingNotes,
+    closing: { facts, reading, checkFirst: issues.map((i) => capitalise(i.title)) },
+  }
+}

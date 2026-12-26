@@ -1,0 +1,846 @@
+diff --git a/src/components/chart/MarginLine.tsx b/src/components/chart/MarginLine.tsx
+index a345909..4a4a659 100644
+--- a/src/components/chart/MarginLine.tsx
++++ b/src/components/chart/MarginLine.tsx
+@@ -1,7 +1,8 @@
+ import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, type DotItemDotProps } from 'recharts'
+ import { formatPercent } from '../../lib/format'
++import { KeepYears } from '../ui/KeepYears'
+ import { chart } from './chartTheme'
+-import { asImage, axisWidth, statusNote, YearColumns, type BarDatum } from './YearBars'
++import { asImage, axisWidth, drawing, statusNote, YearColumns, type BarDatum } from './YearBars'
+ 
+ type Props = { data: BarDatum[]; title: string; summary: string; selected: string; onSelect: (year: string) => void; syncId?: string }
+ 
+@@ -35,50 +36,55 @@ export function MarginLine({ data, title, summary, selected, onSelect, syncId }:
+         <span className="t-subtitle">{title}</span>
+         <span className="t-caption">Profit as % of revenue</span>
+       </figcaption>
+-      <p className="t-small mt-1">{summary}</p>
++      <p className="t-small mt-1">
++        <KeepYears text={summary} />
++      </p>
+       {chosen && (
+         <p className="t-small t-num mt-1 font-semibold text-ink" data-readout>
+-          {chosen.year}: {chosen.value === null ? 'no margin' : formatPercent(chosen.value)}
++          <KeepYears text={chosen.year} />: {chosen.value === null ? 'no margin' : formatPercent(chosen.value)}
+           {statusNote(chosen)}
+         </p>
+       )}
+       <div className="mt-3 h-48" {...asImage(title)}>
+-        <ResponsiveContainer width="100%" height="100%">
+-          <LineChart data={plotted} syncId={syncId} accessibilityLayer={false} style={{ cursor: 'pointer' }} margin={{ top: 12, right: 0, bottom: 0, left: 0 }} title={`${title} by financial year`}>
+-            <CartesianGrid vertical={false} stroke={chart.grid} />
+-            <ReferenceArea x1={selected} x2={selected} fill="var(--color-action-soft)" />
+-            {/* A band scale puts each point in the middle of the same column as the bars. */}
+-            <XAxis dataKey="year" scale="band" tickFormatter={(year: string) => `’${year.slice(5)}`} tick={chart.axis} tickLine={false} axisLine={false} interval={0} />
+-            <YAxis niceTicks="snap125" tickFormatter={(v: number) => `${String(v).replace('-', '−')}%`} tick={chart.axis} tickLine={false} axisLine={false} width={axisWidth(plotted.map((point) => point.percent), '%')} />
+-            {data
+-              .filter((point) => point.value === null)
+-              .map((point) => (
+-                <ReferenceArea key={point.year} x1={point.year} x2={point.year} fill="var(--color-surface)" stroke="var(--color-line-input)" strokeDasharray="4 3" label={{ value: 'n/a', fill: 'var(--color-text-muted)', fontSize: 12 }} />
+-              ))}
+-            <ReferenceLine y={0} stroke="var(--color-line-input)" />
+-            {canHover() && (
+-              <Tooltip
+-                content={({ active, payload, label }) => {
+-                  const point = (payload?.[0]?.payload as BarDatum | undefined) ?? data.find((p) => p.year === label)
+-                  if (!active || !point) return null
+-                  return (
+-                    <div className="rounded-control border border-line bg-page px-3 py-2 text-xs shadow-pop">
+-                      <p className="text-muted">Year {point.year}</p>
+-                      <p className="t-num font-semibold text-ink">{point.value === null ? 'No margin' : formatPercent(point.value)}</p>
+-                      {point.detail?.map((line) => (
+-                        <p key={line} className="t-num text-muted">
+-                          {line}
+-                        </p>
+-                      ))}
+-                    </div>
+-                  )
+-                }}
+-              />
+-            )}
+-            <Line dataKey="percent" stroke={chart.profit} strokeWidth={2} connectNulls={false} dot={dot} activeDot={false} isAnimationActive={false} />
+-            <YearColumns years={data.map((point) => point.year)} onSelect={onSelect} />
+-          </LineChart>
+-        </ResponsiveContainer>
++        <div {...drawing}>
++          <ResponsiveContainer width="100%" height="100%">
++            <LineChart data={plotted} syncId={syncId} accessibilityLayer={false} style={{ cursor: 'pointer' }} margin={{ top: 12, right: 0, bottom: 0, left: 0 }} title={`${title} by financial year`}>
++              <CartesianGrid vertical={false} stroke={chart.grid} />
++              <ReferenceArea x1={selected} x2={selected} fill="var(--color-action-soft)" />
++              {/* A band scale puts each point in the middle of the same column as the bars. */}
++              <XAxis dataKey="year" scale="band" tickFormatter={(year: string) => `’${year.slice(5)}`} tick={chart.axis} tickLine={false} axisLine={false} interval={0} />
++              <YAxis niceTicks="snap125" tickFormatter={(v: number) => `${String(v).replace('-', '−')}%`} tick={chart.axis} tickLine={false} axisLine={false} width={axisWidth(plotted.map((point) => point.percent), '%')} />
++              {data
++                .filter((point) => point.value === null)
++                .map((point) => (
++                  <ReferenceArea key={point.year} x1={point.year} x2={point.year} fill="var(--color-surface)" stroke="var(--color-line-input)" strokeDasharray="4 3" label={{ value: 'n/a', fill: 'var(--color-text-muted)', fontSize: 12 }} />
++                ))}
++              <ReferenceLine y={0} stroke="var(--color-line-input)" />
++              {canHover() && (
++                <Tooltip
++                  filterNull={false}
++                  content={({ active, payload, label }) => {
++                    const point = (payload?.[0]?.payload as BarDatum | undefined) ?? data.find((p) => p.year === label)
++                    if (!active || !point) return null
++                    return (
++                      <div className="rounded-control border border-line bg-page px-3 py-2 text-xs shadow-pop">
++                        <p className="text-muted">Year {point.year}</p>
++                        <p className="t-num font-semibold text-ink">{point.value === null ? 'No margin' : formatPercent(point.value)}</p>
++                        {point.detail?.map((line) => (
++                          <p key={line} className="t-num text-muted">
++                            {line}
++                          </p>
++                        ))}
++                      </div>
++                    )
++                  }}
++                />
++              )}
++              <Line dataKey="percent" stroke={chart.profit} strokeWidth={2} connectNulls={false} dot={dot} activeDot={false} isAnimationActive={false} />
++              <YearColumns years={data.map((point) => point.year)} onSelect={onSelect} />
++            </LineChart>
++          </ResponsiveContainer>
++        </div>
+       </div>
+     </figure>
+   )
+diff --git a/src/components/chart/YearBars.tsx b/src/components/chart/YearBars.tsx
+index 0856c3f..78f8662 100644
+--- a/src/components/chart/YearBars.tsx
++++ b/src/components/chart/YearBars.tsx
+@@ -1,6 +1,7 @@
+-import { useState } from 'react'
++import { useState, type MouseEvent } from 'react'
+ import { Bar, BarChart, CartesianGrid, Rectangle, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, usePlotArea, XAxis, YAxis, ZIndexLayer, type BarShapeProps } from 'recharts'
+ import { formatInrShort } from '../../lib/format'
++import { KeepYears } from '../ui/KeepYears'
+ import { chart } from './chartTheme'
+ 
+ export type BarDatum = {
+@@ -40,6 +41,12 @@ export const statusNote = ({ flagged, revised }: BarDatum) => (flagged ? ', need
+  */
+ export const asImage = (title: string) => ({ role: 'img', 'aria-label': `${title} chart by financial year. The same figures are under “View as table”.` })
+ 
++/*
++ * The drawing inside that image. A click could focus one of its layers, so browsers list them all as
++ * unnamed groups. Nothing in it takes the keyboard, so it is hidden from screen readers and takes no focus.
++ */
++export const drawing = { className: 'h-full', 'aria-hidden': true, onMouseDown: (event: MouseEvent) => event.preventDefault() }
++
+ /*
+  * A full-height click target for each year. Recharts' own click state is empty when nothing was
+  * hovered first, which is what a tap on a phone does.
+@@ -123,68 +130,76 @@ export function YearBars({ data, title, tone, selected, onSelect, syncId, standa
+         <span className="t-subtitle">{title}</span>
+         <span className="t-caption">₹ crore, years ending March</span>
+       </figcaption>
+-      {summary && <p className="t-small mt-1">{summary}</p>}
++      {summary && (
++        <p className="t-small mt-1">
++          <KeepYears text={summary} />
++        </p>
++      )}
+       {/* Answers a tap straight away, wherever the year panel happens to be. */}
+       {chosen && (
+         <p className="t-small t-num mt-1 font-semibold text-ink" data-readout>
+-          {chosen.year}: {chosen.value === null ? 'no accounts' : `${chosen.value < 0 ? 'loss of ' : ''}${formatInrShort(Math.abs(chosen.value))}`}
++          <KeepYears text={chosen.year} />: {chosen.value === null ? 'no accounts' : `${chosen.value < 0 ? 'loss of ' : ''}${formatInrShort(Math.abs(chosen.value))}`}
+           {statusNote(chosen)}
+         </p>
+       )}
+       <div className="mt-3 h-56 md:h-64" {...(onSelect && asImage(title))}>
+-        <ResponsiveContainer width="100%" height="100%" onResize={(width) => setNarrow(width < 340)}>
+-          <BarChart
+-            data={plotted}
+-            syncId={syncId}
+-            accessibilityLayer={!onSelect}
+-            style={onSelect && { cursor: 'pointer' }}
+-            margin={{ top: 22, right: 0, bottom: 0, left: 0 }} title={`${title} by financial year`}>
+-            <defs>
+-              <pattern id="flag-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+-                <rect width="6" height="6" fill="var(--color-check-soft)" />
+-                <rect width="3" height="6" fill={chart.flag} />
+-              </pattern>
+-            </defs>
+-            <CartesianGrid vertical={false} stroke={chart.grid} />
+-            {selected && <ReferenceArea x1={selected} x2={selected} fill="var(--color-action-soft)" />}
+-            <XAxis dataKey="year" tickFormatter={(year: string) => (narrow ? `’${year.slice(5)}` : shortYear(year))} tick={chart.axis} tickLine={false} axisLine={false} interval={0} />
+-            <YAxis niceTicks="snap125" tickFormatter={axisLabel} tick={chart.axis} tickLine={false} axisLine={false} width={axisWidth(plotted.map((point) => point.crore))} />
+-            {data
+-              .filter((point) => point.value === null)
+-              .map((point) => (
+-                <ReferenceArea
+-                  key={point.year}
+-                  x1={point.year}
+-                  x2={point.year}
+-                  fill="var(--color-surface)"
+-                  stroke="var(--color-line-input)"
+-                  strokeDasharray="4 3"
+-                  label={{ value: 'n/a', fill: 'var(--color-text-muted)', fontSize: 12 }}
+-                />
+-              ))}
+-            <ReferenceLine y={0} stroke="var(--color-line-input)" />
+-            {canHover() && <Tooltip
+-              cursor={{ fill: 'var(--color-surface-strong)' }}
+-              content={({ active, payload }) => {
+-                const point = payload?.[0]?.payload as BarDatum | undefined
+-                if (!active || !point) return null
+-                return (
+-                  <div className="rounded-control border border-line bg-page px-3 py-2 text-xs shadow-pop">
+-                    <p className="text-muted">Year {point.year}</p>
+-                    <p className="t-num font-semibold text-ink">{describe(point.value, point.flagged)}</p>
+-                    {point.detail?.map((line) => (
+-                      <p key={line} className="t-num text-muted">
+-                        {line}
+-                      </p>
+-                    ))}
+-                  </div>
+-                )
+-              }}
+-            />}
+-            <Bar dataKey="crore" maxBarSize={chart.maxBarSize} shape={shape} isAnimationActive={false} />
+-            {onSelect && <YearColumns years={data.map((point) => point.year)} onSelect={onSelect} />}
+-          </BarChart>
+-        </ResponsiveContainer>
++        <div {...(onSelect ? drawing : { className: 'h-full' })}>
++          <ResponsiveContainer width="100%" height="100%" onResize={(width) => setNarrow(width < 340)}>
++            <BarChart
++              data={plotted}
++              syncId={syncId}
++              accessibilityLayer={!onSelect}
++              style={onSelect && { cursor: 'pointer' }}
++              margin={{ top: 22, right: 0, bottom: 0, left: 0 }} title={`${title} by financial year`}>
++              <defs>
++                <pattern id="flag-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
++                  <rect width="6" height="6" fill="var(--color-check-soft)" />
++                  <rect width="3" height="6" fill={chart.flag} />
++                </pattern>
++              </defs>
++              <CartesianGrid vertical={false} stroke={chart.grid} />
++              {selected && <ReferenceArea x1={selected} x2={selected} fill="var(--color-action-soft)" />}
++              <XAxis dataKey="year" tickFormatter={(year: string) => (narrow ? `’${year.slice(5)}` : shortYear(year))} tick={chart.axis} tickLine={false} axisLine={false} interval={0} />
++              <YAxis niceTicks="snap125" tickFormatter={axisLabel} tick={chart.axis} tickLine={false} axisLine={false} width={axisWidth(plotted.map((point) => point.crore))} />
++              {data
++                .filter((point) => point.value === null)
++                .map((point) => (
++                  <ReferenceArea
++                    key={point.year}
++                    x1={point.year}
++                    x2={point.year}
++                    fill="var(--color-surface)"
++                    stroke="var(--color-line-input)"
++                    strokeDasharray="4 3"
++                    label={{ value: 'n/a', fill: 'var(--color-text-muted)', fontSize: 12 }}
++                  />
++                ))}
++              <ReferenceLine y={0} stroke="var(--color-line-input)" />
++              {canHover() && <Tooltip
++                // The missing year has no value, and still needs to say so.
++                filterNull={false}
++                cursor={{ fill: 'var(--color-surface-strong)' }}
++                content={({ active, payload }) => {
++                  const point = payload?.[0]?.payload as BarDatum | undefined
++                  if (!active || !point) return null
++                  return (
++                    <div className="rounded-control border border-line bg-page px-3 py-2 text-xs shadow-pop">
++                      <p className="text-muted">Year {point.year}</p>
++                      <p className="t-num font-semibold text-ink">{describe(point.value, point.flagged)}</p>
++                      {point.detail?.map((line) => (
++                        <p key={line} className="t-num text-muted">
++                          {line}
++                        </p>
++                      ))}
++                    </div>
++                  )
++                }}
++              />}
++              <Bar dataKey="crore" maxBarSize={chart.maxBarSize} shape={shape} isAnimationActive={false} />
++              {onSelect && <YearColumns years={data.map((point) => point.year)} onSelect={onSelect} />}
++            </BarChart>
++          </ResponsiveContainer>
++        </div>
+       </div>
+       {/* Exceptions are written out, so they never depend on colour, hatching or hovering. */}
+       {standalone && <>
+diff --git a/src/components/story/Changes.tsx b/src/components/story/Changes.tsx
+index 6b781da..ec4ca84 100644
+--- a/src/components/story/Changes.tsx
++++ b/src/components/story/Changes.tsx
+@@ -1,4 +1,6 @@
++import { useCallback, useState } from 'react'
+ import { story } from '../../data/story'
++import { KeepYears } from '../ui/KeepYears'
+ 
+ const Filing = ({ id }: { id: string }) => (
+   <a href={`#filing-${id}`} className="hit-area font-mono text-xs" translate="no">
+@@ -9,6 +11,15 @@ const Filing = ({ id }: { id: string }) => (
+ 
+ /* A table, not a chart: several years have no valid comparison, and each needs its reason in words. */
+ export function Changes() {
++  // Only very large text makes the table wider than its space. It then scrolls inside this box, so
++  // the page never does, and only then is the box a named region that the keyboard can reach.
++  const [scrolls, setScrolls] = useState(false)
++  const watch = useCallback((box: HTMLDivElement) => {
++    const observer = new ResizeObserver(() => setScrolls(box.scrollWidth > box.clientWidth))
++    observer.observe(box)
++    return () => observer.disconnect()
++  }, [])
++
+   return (
+     <div className="mt-10">
+       <h3 id="changes-title" className="t-subtitle">
+@@ -17,35 +28,44 @@ export function Changes() {
+       <p className="t-small mt-1 max-w-(--width-reading)">
+         Revenue change is this year minus last year, divided by last year. Profit is compared in rupees, because a percentage between a loss and a profit means nothing. Only two years in a row with usable figures are compared.
+       </p>
+-      <table aria-labelledby="changes-title" className="t-small mt-3 w-full border-collapse">
+-        <thead>
+-          <tr className="border-b border-line-input text-left text-muted">
+-            <th scope="col" className="w-24 py-2 pr-3 font-medium sm:w-40">Year</th>
+-            <th scope="col" className="py-2 pr-3 font-medium">Revenue</th>
+-            <th scope="col" className="py-2 font-medium">Profit</th>
+-          </tr>
+-        </thead>
+-        <tbody>
+-          {story.charts.changes.map((row) => (
+-            <tr key={row.year} className="border-b border-line align-top">
+-              <th scope="row" className="py-2 pr-3 text-left font-normal">
+-                <span className="t-num block whitespace-nowrap">{row.year}</span>
+-                <span className="flex flex-wrap gap-x-2 text-muted">
+-                  {[row.previousFiling, row.filing].map((id) => id && <Filing key={id} id={id} />)}
+-                </span>
+-              </th>
+-              {row.revenue === null && row.profit === null ? (
+-                <td colSpan={2} className="py-2 text-muted">Not compared. {row.revenueBlocked}.</td>
+-              ) : (
+-                <>
+-                  <td className="t-num py-2 pr-3 text-ink">{row.revenue ?? <span className="text-muted">Not compared. {row.revenueBlocked}.</span>}</td>
+-                  <td className="t-num py-2 text-ink">{row.profit ?? <span className="text-muted">Not compared.</span>}</td>
+-                </>
+-              )}
++      {/* `relative` keeps the screen-reader-only text inside the box; without it, that text widens the page. */}
++      <div ref={watch} className="relative mt-3 overflow-x-auto" {...(scrolls && { tabIndex: 0, role: 'region', 'aria-labelledby': 'changes-title' })}>
++        <table aria-labelledby="changes-title" className="t-small w-full border-collapse">
++          <thead>
++            <tr className="border-b border-line-input text-left text-muted">
++              <th scope="col" className="w-24 py-2 pr-3 font-medium sm:w-40">Year</th>
++              <th scope="col" className="py-2 pr-3 font-medium">Revenue</th>
++              <th scope="col" className="py-2 font-medium">Profit</th>
+             </tr>
+-          ))}
+-        </tbody>
+-      </table>
++          </thead>
++          <tbody>
++            {story.charts.changes.map((row) => (
++              <tr key={row.year} className="border-b border-line align-top">
++                <th scope="row" className="py-2 pr-3 text-left font-normal">
++                  <span className="t-num block whitespace-nowrap">{row.year}</span>
++                  <span className="flex flex-wrap gap-x-2 text-muted">
++                    {[row.previousFiling, row.filing].map((id) => id && <Filing key={id} id={id} />)}
++                  </span>
++                </th>
++                {row.revenue === null && row.profit === null ? (
++                  <td colSpan={2} className="py-2 text-muted">
++                    Not compared. <KeepYears text={row.revenueBlocked ?? ''} />.
++                  </td>
++                ) : (
++                  <>
++                    <td className="t-num py-2 pr-3 text-ink">{row.revenue ?? (
++                        <span className="text-muted">
++                          Not compared. <KeepYears text={row.revenueBlocked ?? ''} />.
++                        </span>
++                      )}</td>
++                    <td className="t-num py-2 text-ink">{row.profit ?? <span className="text-muted">Not compared.</span>}</td>
++                  </>
++                )}
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
+     </div>
+   )
+ }
+diff --git a/src/components/story/Closing.tsx b/src/components/story/Closing.tsx
+index 5812947..78cd29c 100644
+--- a/src/components/story/Closing.tsx
++++ b/src/components/story/Closing.tsx
+@@ -1,4 +1,5 @@
+ import { story } from '../../data/story'
++import { opensElsewhere } from '../../lib/links'
+ import { KeepYears } from '../ui/KeepYears'
+ import { SourceList } from '../ui/SourceRef'
+ import { Section } from './Section'
+@@ -41,7 +42,13 @@ export function Closing() {
+           <h3 className="t-subtitle mt-8">Before relying on the trend, check</h3>
+           <Points items={checkFirst} />
+           <p className="mt-3">
+-            <a href="#checks" className="hit-area t-small font-medium" onClick={() => requestAnimationFrame(() => document.getElementById('checks-title')?.focus())}>
++            <a
++              href="#checks"
++              className="hit-area t-small font-medium"
++              onClick={(event) => {
++                if (!opensElsewhere(event)) requestAnimationFrame(() => document.getElementById('checks-title')?.focus())
++              }}
++            >
+               See the detail<span className="sr-only"> of what needs verification</span>
+             </a>
+           </p>
+diff --git a/src/components/story/Filings.tsx b/src/components/story/Filings.tsx
+index a2db337..56573a4 100644
+--- a/src/components/story/Filings.tsx
++++ b/src/components/story/Filings.tsx
+@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
+ import { filingRows } from '../../data/filings'
+ import { story } from '../../data/story'
+ import { cx } from '../../lib/cx'
++import { opensElsewhere } from '../../lib/links'
+ import { Select } from '../ui/Fields'
+ import { FilingDetail } from './FilingDetail'
+ import { Section } from './Section'
+@@ -26,12 +27,14 @@ export function Filings() {
+       if (!wanted) return
+       const matches = filingRows.filter((row) => `#filing-${row.id}` === hash || `#row-${row.index}` === hash)
+       setUnknown(matches.length ? null : wanted)
+-      if (!matches.length) return document.getElementById('filings')?.scrollIntoView()
++      // The message says every record is listed, so no filter may be left on.
+       setType(ALL)
++      if (!matches.length) return document.getElementById('filings')?.scrollIntoView()
+       setOpen((current) => new Set([...current, ...matches.map((row) => row.index)]))
+       setTarget({ index: matches.at(-1)!.index, at: Date.now() })
+     }
+     const onClick = (event: MouseEvent) => {
++      if (opensElsewhere(event)) return
+       const href = (event.target as Element).closest?.('a[href^="#filing-"], a[href^="#row-"]')?.getAttribute('href')
+       // A new address is handled on hashchange, after the browser has saved where the reader was.
+       // Scrolling before that would break the Back button.
+@@ -67,7 +70,10 @@ export function Filings() {
+     <Section id="filings" title="All filings" intro="Every record in the supplied file, newest first, including repeated and replaced ones. These are the records as supplied, not the original filed documents.">
+       <div className="flex flex-wrap items-end justify-between gap-3">
+         <div className="w-full max-w-64 print:hidden">
+-          <Select label="Filing type" name="type" value={type} onChange={(event) => setType(event.target.value)} options={types} />
++          <Select label="Filing type" name="type" value={type} onChange={(event) => {
++            setType(event.target.value)
++            setUnknown(null)
++          }} options={types} />
+         </div>
+         <p role="status" className="t-caption">
+           Showing {shown.length} of {filingRows.length} records
+@@ -75,7 +81,7 @@ export function Filings() {
+       </div>
+ 
+       {unknown && (
+-        <p role="alert" className="t-small mt-3 text-ink">
++        <p role="alert" className="t-small mt-3 wrap-anywhere text-ink">
+           There is no filing “{unknown}” in the supplied data. All records are listed below.
+         </p>
+       )}
+@@ -99,13 +105,13 @@ export function Filings() {
+                 aria-expanded={expanded}
+                 aria-controls={`record-${row.index}`}
+                 onClick={() => toggle(row.index)}
+-                className={cx('t-small grid min-h-12 w-full scroll-mt-4 grid-cols-[minmax(0,1fr)_fit-content(45%)_1rem] items-center gap-x-3 py-2 text-left hover:bg-surface', columns)}
++                className={cx('t-small grid min-h-12 w-full scroll-mt-4 grid-cols-[minmax(0,1fr)_fit-content(40%)_1rem] items-center gap-x-3 py-2 text-left hover:bg-surface', columns)}
+               >
+                 <span className="t-num order-3 text-muted md:order-none md:text-body">
+                   <span className="sr-only">Filed </span>
+                   {row.filedLabel}
+                 </span>
+-                <span className="order-1 font-medium text-ink md:order-none">{row.form}</span>
++                <span className="order-1 min-w-0 font-medium wrap-break-word text-ink md:order-none">{row.form}</span>
+                 <span className="t-num order-4 text-right text-muted md:order-none md:text-left md:text-body">
+                   {row.financialYear ? (
+                     <>
+diff --git a/src/components/story/Header.tsx b/src/components/story/Header.tsx
+index 2b4b3f3..fcc85a2 100644
+--- a/src/components/story/Header.tsx
++++ b/src/components/story/Header.tsx
+@@ -1,8 +1,8 @@
+ export function Header() {
+   return (
+     <header className="border-b border-line">
+-      <div className="container-page flex h-15 items-center gap-3">
+-        <img src="/filesure-logo.png" alt="FileSure" width={164} height={24} className="h-6 w-auto" />
++      <div className="container-page flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 py-2">
++        <img src="/filesure-logo.png" alt="FileSure" width={164} height={24} className="h-6 w-auto max-w-full object-contain object-left" />
+         <span aria-hidden="true" className="h-5 w-px bg-line" />
+         <span className="t-small font-medium text-ink">Company story</span>
+       </div>
+diff --git a/src/components/story/Money.tsx b/src/components/story/Money.tsx
+index fc7f2e5..82b580e 100644
+--- a/src/components/story/Money.tsx
++++ b/src/components/story/Money.tsx
+@@ -66,7 +66,7 @@ export function Money({ selected, onSelect }: { selected: string; onSelect: (yea
+         <div className="min-w-0 space-y-6">
+           <YearPicker value={selected} onChange={onSelect} />
+           <p className="t-caption">
+-            {story.charts.unitsNote} On the charts, “?” needs verification, “R” is revised, “n/a” is not in the data and a hollow shape is a loss. FY{latestLabel.slice(5)} means {latestLabel}.
++            {story.charts.unitsNote} On the charts, “?” needs verification, “R” is revised, “n/a” is not in the data and a hollow shape is a loss. FY{latestLabel.slice(5)} means <KeepYears text={latestLabel} />.
+           </p>
+           <ChartBoundary>
+             <Suspense fallback={<ChartPlaceholder />}>
+@@ -74,7 +74,7 @@ export function Money({ selected, onSelect }: { selected: string; onSelect: (yea
+             </Suspense>
+           </ChartBoundary>
+         </div>
+-        <div className="lg:sticky lg:top-4" data-panel>
++        <div className="min-w-0 lg:sticky lg:top-4" data-panel>
+           {/* Keyed so a panel that had been scrolled starts again from the top. */}
+           <YearPanel key={year.year} year={year} />
+         </div>
+diff --git a/src/components/story/Opening.tsx b/src/components/story/Opening.tsx
+index af6c304..59d07d5 100644
+--- a/src/components/story/Opening.tsx
++++ b/src/components/story/Opening.tsx
+@@ -3,8 +3,11 @@ import type { ReactNode } from 'react'
+ import { companyName } from '../../data/filings'
+ import { story } from '../../data/story'
+ import { cx } from '../../lib/cx'
+-import { formatDate, formatInrShort } from '../../lib/format'
++import { formatDate } from '../../lib/format'
++import { opensElsewhere } from '../../lib/links'
++import { Amount } from '../ui/Amount'
+ import { Badge } from '../ui/Badge'
++import { KeepYears } from '../ui/KeepYears'
+ import { SourceList, SourceRef } from '../ui/SourceRef'
+ 
+ function Answer({ icon: Icon, label, text, className, children }: { icon: LucideIcon; label: string; text: string; className?: string; children?: ReactNode }) {
+@@ -15,7 +18,9 @@ function Answer({ icon: Icon, label, text, className, children }: { icon: Lucide
+         {label}
+       </dt>
+       <dd className="mt-2">
+-        <p className="text-ink">{text}</p>
++        <p className="text-ink">
++          <KeepYears text={text} />
++        </p>
+         {children && <div className="mt-3">{children}</div>}
+       </dd>
+     </div>
+@@ -25,7 +30,13 @@ function Answer({ icon: Icon, label, text, className, children }: { icon: Lucide
+ /* Rendered in two places, one for each layout; the other is hidden, also from screen readers. */
+ function ChecksLink() {
+   return (
+-    <a href="#checks" className="hit-area text-sm font-medium" onClick={() => requestAnimationFrame(() => document.getElementById('checks-title')?.focus())}>
++    <a
++      href="#checks"
++      className="hit-area text-sm font-medium"
++      onClick={(event) => {
++        if (!opensElsewhere(event)) requestAnimationFrame(() => document.getElementById('checks-title')?.focus())
++      }}
++    >
+       See what needs verification
+     </a>
+   )
+@@ -47,9 +58,9 @@ export function Opening() {
+         {revenue !== null && profit !== null && (
+           <>
+             <p className="t-display mt-8 max-w-3xl md:mt-10">
+-              In {year} it {profit >= 0 ? 'made' : 'lost'} <span className="whitespace-nowrap">{formatInrShort(Math.abs(profit))}</span>
++              In <span className="whitespace-nowrap max-[10.3rem]:whitespace-normal">{year}</span> it {profit >= 0 ? 'made' : 'lost'} <Amount rupees={Math.abs(profit)} />
+               {profit >= 0 ? ' profit on ' : ' on '}
+-              <span className="whitespace-nowrap">{formatInrShort(revenue)}</span> of revenue.
++              <Amount rupees={revenue} /> of revenue.
+             </p>
+             <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2">
+               {profit > 0 && headline.marginPerHundred !== null && <p className="t-lead">About ₹{headline.marginPerHundred} of every ₹100 was profit.</p>}
+@@ -62,7 +73,9 @@ export function Opening() {
+         <div className="mt-4 flex items-start gap-2 md:hidden">
+           <CircleHelp aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted" strokeWidth={1.6} />
+           <div className="min-w-0">
+-            <p className="text-ink">{headline.records}</p>
++            <p className="text-ink">
++              <KeepYears text={headline.records} />
++            </p>
+             <ChecksLink />
+           </div>
+         </div>
+diff --git a/src/components/story/RecordMap.tsx b/src/components/story/RecordMap.tsx
+index fe659c5..8355d9e 100644
+--- a/src/components/story/RecordMap.tsx
++++ b/src/components/story/RecordMap.tsx
+@@ -77,7 +77,7 @@ export function RecordMap() {
+         <tbody>
+           {years.map((y, i) => (
+             <tr key={y.year}>
+-              <th scope="row" className="t-small t-num text-left font-normal">{y.year}</th>
++              <th scope="row" className="t-small t-num text-left font-normal min-[12rem]:whitespace-nowrap">{y.year}</th>
+               {recordMap.map((row) => (
+                 <td key={row.label} className="p-0.5">
+                   <Mark cell={row.cells[i]!} label={row.label} />
+diff --git a/src/components/story/Section.tsx b/src/components/story/Section.tsx
+index 8c04d0f..d19533e 100644
+--- a/src/components/story/Section.tsx
++++ b/src/components/story/Section.tsx
+@@ -1,5 +1,6 @@
+ import type { ReactNode } from 'react'
+ import { cx } from '../../lib/cx'
++import { KeepYears } from '../ui/KeepYears'
+ 
+ export function Section({
+   id,
+@@ -22,7 +23,7 @@ export function Section({
+         <h2 id={`${id}-title`} tabIndex={-1} className="t-headline scroll-mt-4">
+           {title}
+         </h2>
+-        {intro && <p className="mt-2 max-w-(--width-reading)">{intro}</p>}
++        {intro && <p className="mt-2 max-w-(--width-reading)">{typeof intro === 'string' ? <KeepYears text={intro} /> : intro}</p>}
+         <div className="mt-6">{children}</div>
+       </div>
+     </section>
+diff --git a/src/components/story/Timeline.tsx b/src/components/story/Timeline.tsx
+index 25a846e..9bebdb5 100644
+--- a/src/components/story/Timeline.tsx
++++ b/src/components/story/Timeline.tsx
+@@ -38,21 +38,26 @@ function Marker({ category, icon: Icon }: { category: Category; icon: LucideIcon
+ 
+ function Entry({ event, anchor }: { event: StoryEvent; anchor?: string }) {
+   return (
+-    <li id={anchor} data-event={event.key} className="relative flex scroll-mt-4 gap-3 pb-2 before:absolute before:top-8 before:bottom-0 before:left-4 before:w-px before:bg-line last:before:hidden sm:gap-4">
+-      <span className="mt-2">
++    <li id={anchor} data-event={event.key} className="relative flex scroll-mt-4 gap-3 pb-2 before:absolute before:top-8 before:bottom-0 before:left-4 before:w-px before:bg-line last:before:hidden max-[11rem]:before:hidden sm:gap-4">
++      {/* Very large text on a narrow phone needs the whole width; the category is also written in words. */}
++      <span className="mt-2 max-[11rem]:hidden">
+         <Marker category={event.category} icon={icons[event.kind]} />
+       </span>
+       <details id={`event-${event.key}`} className="group min-w-0 flex-1 scroll-mt-4">
+         <summary className="flex list-none items-start gap-3 rounded-field px-2 py-2 transition-colors duration-(--motion-hover) hover:bg-surface [&::-webkit-details-marker]:hidden">
+-          <span className="min-w-0 flex-1">
++          <span className="min-w-0 flex-1 wrap-anywhere">
+             <span className="t-caption block">
+-              {categories[event.category].word}. {event.when}
++              {categories[event.category].word}. <KeepYears text={event.when} />
+             </span>
+             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+-              <span className="font-semibold text-ink">{event.title}</span>
++              <span className="font-semibold text-ink">
++                <KeepYears text={event.title} />
++              </span>
+               {event.status && <StatusBadge status={event.status} />}
+             </span>
+-            <span className="t-small mt-1 block">{event.what}</span>
++            <span className="t-small mt-1 block">
++              <KeepYears text={event.what} />
++            </span>
+           </span>
+           <ChevronDown aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted group-open:rotate-180" strokeWidth={1.6} />
+         </summary>
+@@ -60,12 +65,16 @@ function Entry({ event, anchor }: { event: StoryEvent; anchor?: string }) {
+           <dl className="space-y-3">
+             <div>
+               <dt className="t-small font-semibold text-ink">Why it matters</dt>
+-              <dd className="t-small">{event.why}</dd>
++              <dd className="t-small">
++                <KeepYears text={event.why} />
++              </dd>
+             </div>
+             {event.context && (
+               <div>
+                 <dt className="t-small font-semibold text-ink">{event.kind === 'results' ? 'The year in figures' : 'Same year'}</dt>
+-                <dd className="t-small">{event.context}</dd>
++                <dd className="t-small">
++                  <KeepYears text={event.context} />
++                </dd>
+               </div>
+             )}
+           </dl>
+@@ -83,7 +92,9 @@ function ChapterBlock({ chapter, anchors }: { chapter: Chapter; anchors: Readonl
+         {chapter.title}
+       </h3>
+       <p className="t-small mt-1 text-muted">
+-        <span className="t-num">{chapter.period}.</span> <KeepYears text={chapter.intro} />
++        <span className="t-num">
++          <KeepYears text={chapter.period} />.
++        </span> <KeepYears text={chapter.intro} />
+       </p>
+       <div className="mt-2">
+         <SourceList ids={chapter.sources} showDate={false} />
+@@ -139,7 +150,7 @@ export function Timeline() {
+             </a>
+           ))}
+         </nav>
+-        <div className="flex gap-2">
++        <div className="flex flex-wrap gap-2">
+           <Button variant="ghost" onClick={() => setAll(true)}>
+             Open all<span className="sr-only"> entries</span>
+           </Button>
+diff --git a/src/components/story/YearPanel.tsx b/src/components/story/YearPanel.tsx
+index 4bfc3d0..803e589 100644
+--- a/src/components/story/YearPanel.tsx
++++ b/src/components/story/YearPanel.tsx
+@@ -1,8 +1,10 @@
+ import { story } from '../../data/story'
+ import type { YearView } from '../../services/narrative/types'
+-import { formatInrExact, formatInrShort, formatPercent } from '../../lib/format'
++import { formatInrExact, formatPercent } from '../../lib/format'
++import { Amount } from '../ui/Amount'
+ import { StatusBadge } from '../ui/Badge'
+ import { Card } from '../ui/Card'
++import { KeepYears } from '../ui/KeepYears'
+ import { SourceRef } from '../ui/SourceRef'
+ 
+ export function YearPanel({ year }: { year: YearView }) {
+@@ -25,13 +27,17 @@ export function YearPanel({ year }: { year: YearView }) {
+         <dl className="mt-4 flex flex-wrap gap-4 *:flex-[1_1_7rem] lg:grid lg:grid-cols-1">
+           <div>
+             <dt className="t-small text-muted">Revenue</dt>
+-            <dd className="t-title t-num">{formatInrShort(revenue)}</dd>
++            <dd className="t-title t-num">
++              <Amount rupees={revenue} />
++            </dd>
+             <dd className="t-small t-num">{formatInrExact(revenue)}</dd>
+             {filedAs(asFiled?.revenue)}
+           </div>
+           <div>
+             <dt className="t-small text-muted">{profit < 0 ? 'Loss' : 'Profit'}</dt>
+-            <dd className={profit < 0 ? 't-title t-num text-loss!' : 't-title t-num'}>{formatInrShort(Math.abs(profit))}</dd>
++            <dd className={profit < 0 ? 't-title t-num text-loss!' : 't-title t-num'}>
++              <Amount rupees={Math.abs(profit)} />
++            </dd>
+             <dd className="t-small t-num">{formatInrExact(profit)}</dd>
+             {filedAs(asFiled?.profit)}
+           </div>
+@@ -44,7 +50,9 @@ export function YearPanel({ year }: { year: YearView }) {
+         <p className="t-title mt-4 text-muted!">No figures</p>
+       )}
+ 
+-      <p className="t-small mt-4 text-ink">{year.sentence}</p>
++      <p className="t-small mt-4 text-ink">
++        <KeepYears text={year.sentence} />
++      </p>
+ 
+       {original && original.revenue !== null && original.profit !== null && revenue !== null && profit !== null && (
+         <details className="mt-3">
+diff --git a/src/components/story/YearPicker.tsx b/src/components/story/YearPicker.tsx
+index 7f2d390..6450a5b 100644
+--- a/src/components/story/YearPicker.tsx
++++ b/src/components/story/YearPicker.tsx
+@@ -3,9 +3,9 @@ import { cx } from '../../lib/cx'
+ 
+ export function YearPicker({ value, onChange }: { value: string; onChange: (year: string) => void }) {
+   return (
+-    <fieldset className="print:hidden">
++    <fieldset className="min-w-0 print:hidden">
+       <legend className="t-small font-semibold text-ink">Choose a year</legend>
+-      <div className="mt-2 grid grid-cols-5 gap-1 md:grid-cols-9">
++      <div className="mt-2 grid grid-cols-5 gap-1 max-[14rem]:grid-cols-3 md:grid-cols-9">
+         {story.years.map((year) => (
+           <label
+             key={year.year}
+diff --git a/src/components/ui/Badge.tsx b/src/components/ui/Badge.tsx
+index e17752a..0d374ca 100644
+--- a/src/components/ui/Badge.tsx
++++ b/src/components/ui/Badge.tsx
+@@ -12,7 +12,7 @@ const tones = {
+ 
+ export function Badge({ tone = 'neutral', icon: Icon, children }: { tone?: keyof typeof tones; icon?: LucideIcon; children: ReactNode }) {
+   return (
+-    <span className={cx('inline-flex min-h-6 items-center gap-1 rounded-pill px-2 text-xs font-medium whitespace-nowrap', tones[tone])}>
++    <span className={cx('inline-flex min-h-6 items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-medium', tones[tone])}>
+       {Icon && <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.6} />}
+       {children}
+     </span>
+diff --git a/src/components/ui/RawFields.tsx b/src/components/ui/RawFields.tsx
+index 489b5e0..c28d07c 100644
+--- a/src/components/ui/RawFields.tsx
++++ b/src/components/ui/RawFields.tsx
+@@ -1,10 +1,10 @@
+ /** A filing record exactly as it appears in the source file. */
+ export function RawFields({ record }: { record: object }) {
+   return (
+-    <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
++    <dl className="mt-2 grid grid-cols-[minmax(0,max-content)_minmax(6ch,1fr)] gap-x-4 gap-y-1 text-xs">
+       {Object.entries(record).map(([key, value]) => (
+         <div key={key} className="col-span-2 grid grid-cols-subgrid">
+-          <dt className="font-mono text-muted" translate="no">
++          <dt className="font-mono wrap-anywhere text-muted" translate="no">
+             {key}
+           </dt>
+           <dd className="font-mono wrap-anywhere text-ink">{JSON.stringify(value)}</dd>
+diff --git a/src/components/ui/SourceRef.tsx b/src/components/ui/SourceRef.tsx
+index 194f2c2..b415c39 100644
+--- a/src/components/ui/SourceRef.tsx
++++ b/src/components/ui/SourceRef.tsx
+@@ -21,17 +21,20 @@ export function SourceRef({ id, showDate = true }: { id: string; showDate?: bool
+         aria-expanded={open}
+         aria-controls={panelId}
+         onClick={() => setOpen((value) => !value)}
+-        className="inline-flex min-h-7 items-center gap-1.5 rounded-control border border-line bg-page px-2 text-xs text-muted transition-colors duration-(--motion-hover) hover:border-action-soft-line hover:bg-action-soft hover:text-action pointer-coarse:min-h-11"
++        className="inline-flex min-h-7 max-w-full flex-wrap items-center gap-x-1.5 rounded-control border border-line bg-page px-2 text-xs text-muted transition-colors duration-(--motion-hover) hover:border-action-soft-line hover:bg-action-soft hover:text-action pointer-coarse:min-h-11"
+       >
+         <FileText aria-hidden="true" className="size-3.5" strokeWidth={1.6} />
+         <span className="sr-only">Source filing</span>
+         <span className="font-mono font-medium" translate="no">
+           {id}
+         </span>
+-        {showDate && <span>filed {first.filedLabel}</span>}
+-        <ChevronDown aria-hidden="true" className={cx('size-3.5', open && 'rotate-180')} strokeWidth={1.6} />
++        {/* Together, so large text never leaves the arrow on a line by itself. */}
++        <span className="flex items-center gap-x-1.5">
++          {showDate && <span>filed {first.filedLabel}</span>}
++          <ChevronDown aria-hidden="true" className={cx('size-3.5 shrink-0', open && 'rotate-180')} strokeWidth={1.6} />
++        </span>
+       </button>
+-      <div id={panelId} hidden={!open} className="mt-2 space-y-3 rounded-field border border-line bg-page p-3 text-left">
++      <div id={panelId} hidden={!open} className="mt-2 space-y-3 rounded-field border border-line bg-page p-3 text-left wrap-break-word">
+         {repeated && <p className="t-caption">{repeated}</p>}
+         {rows.map((row) => (
+           <div key={row.index}>
+diff --git a/src/lib/useArrivals.ts b/src/lib/useArrivals.ts
+index 5b2d072..3e4a3fa 100644
+--- a/src/lib/useArrivals.ts
++++ b/src/lib/useArrivals.ts
+@@ -1,4 +1,5 @@
+ import { useEffect } from 'react'
++import { opensElsewhere } from './links'
+ 
+ /*
+  * Makes in-page links, direct links and the Back button arrive somewhere useful: folded content is
+@@ -21,11 +22,28 @@ export function useArrivals(selectYear: (year: string) => void) {
+       if (scroll) target.scrollIntoView()
+       if (details) requestAnimationFrame(() => details.querySelector('summary')?.focus({ preventScroll: true }))
+     }
++    /*
++     * A new tab takes its address from this one. The year is put there just long enough for the
++     * browser to read it, then taken back, so this page does not change.
++     */
++    const lendYear = (year: string) => {
++      const here = window.location.href
++      const lent = new URL(here)
++      lent.searchParams.set('year', year)
++      window.history.replaceState(window.history.state, '', lent)
++      window.setTimeout(() => {
++        if (window.location.href === lent.href) window.history.replaceState(window.history.state, '', here)
++      })
++    }
+     const onClick = (event: MouseEvent) => {
+       const link = (event.target as Element).closest?.<HTMLElement>('a[href^="#"]')
+       if (!link) return
+       const href = link.getAttribute('href')!
+       const year = link.getAttribute('data-year')
++      if (opensElsewhere(event)) {
++        if (year) lendYear(year)
++        return
++      }
+       if (year) selectYear(year)
+       if (href !== window.location.hash) window.history.replaceState({ from: origins.push(link) - 1 }, '')
+       reveal(href)
+@@ -42,12 +60,16 @@ export function useArrivals(selectYear: (year: string) => void) {
+       if (returnedTo !== window.location.hash) reveal(window.location.hash)
+       returnedTo = null
+     }
++    // A middle click does not fire "click".
++    const onAuxClick = (event: MouseEvent) => event.button === 1 && onClick(event)
+     reveal(window.location.hash, true)
+     document.addEventListener('click', onClick)
++    document.addEventListener('auxclick', onAuxClick)
+     window.addEventListener('popstate', onPop)
+     window.addEventListener('hashchange', onHash)
+     return () => {
+       document.removeEventListener('click', onClick)
++      document.removeEventListener('auxclick', onAuxClick)
+       window.removeEventListener('popstate', onPop)
+       window.removeEventListener('hashchange', onHash)
+     }

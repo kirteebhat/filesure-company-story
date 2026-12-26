@@ -1,0 +1,704 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 01837a8..6dc8158 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useState } from 'react'
++import { useCallback, useEffect, useState } from 'react'
+ import { Checks } from './components/story/Checks'
+ import { Closing } from './components/story/Closing'
+ import { Filings } from './components/story/Filings'
+@@ -9,6 +9,7 @@ import { Money } from './components/story/Money'
+ import { Opening } from './components/story/Opening'
+ import { Timeline } from './components/story/Timeline'
+ import { story } from './data/story'
++import { useArrivals } from './lib/useArrivals'
+ 
+ const initialYear = () => {
+   const requested = new URLSearchParams(window.location.search).get('year')
+@@ -18,12 +19,13 @@ const initialYear = () => {
+ export function App() {
+   const [year, setYear] = useState(initialYear)
+ 
+-  const selectYear = (next: string) => {
++  const selectYear = useCallback((next: string) => {
+     setYear(next)
+     const url = new URL(window.location.href)
+     url.searchParams.set('year', next)
+     window.history.replaceState(null, '', url)
+-  }
++  }, [])
++  useArrivals(selectYear)
+ 
+   // Printing should include what is folded away.
+   useEffect(() => {
+diff --git a/src/components/chart/YearBars.tsx b/src/components/chart/YearBars.tsx
+index 5b591d7..c35aa20 100644
+--- a/src/components/chart/YearBars.tsx
++++ b/src/components/chart/YearBars.tsx
+@@ -27,7 +27,7 @@ const axisLabel = (crore: number) => axisNumber.format(crore).replace('-', '−'
+ 
+ function describe(value: number | null, flagged?: boolean) {
+   if (value === null) return 'No accounts in the data'
+-  return `${formatInrShort(value)}${flagged ? ', needs checking' : ''}`
++  return `${formatInrShort(value)}${flagged ? ', needs verification' : ''}`
+ }
+ 
+ /*
+diff --git a/src/components/story/Checks.tsx b/src/components/story/Checks.tsx
+index a212878..889f6bf 100644
+--- a/src/components/story/Checks.tsx
++++ b/src/components/story/Checks.tsx
+@@ -1,41 +1,72 @@
+ import { ChevronDown } from 'lucide-react'
+ import { story } from '../../data/story'
+-import type { Issue } from '../../services/narrative/types'
++import type { Classification, Finding } from '../../services/narrative/types'
++import { KeepYears } from '../ui/KeepYears'
+ import { StatusBadge } from '../ui/Badge'
+ import { SourceList } from '../ui/SourceRef'
+ import { RecordMap } from './RecordMap'
+ import { Section } from './Section'
+ 
+-const summaryStyle = 'flex min-h-14 list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden'
+-const chevron = <ChevronDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-muted group-open:rotate-180" strokeWidth={1.6} />
++const groups: Array<{ key: Classification; status: 'check' | 'missing' | 'confirmed'; meaning: string }> = [
++  { key: 'verify', status: 'check', meaning: 'Something looks unusual or does not fit. The data cannot show that it is wrong.' },
++  { key: 'missing', status: 'missing', meaning: 'The data does not include it. That does not prove it was never filed.' },
++  { key: 'confirmed', status: 'confirmed', meaning: 'The records themselves show this.' },
++]
+ 
+-function IssueItem({ issue }: { issue: Issue }) {
++function Item({ finding }: { finding: Finding }) {
+   const parts = [
+-    ['What we see', issue.see],
+-    ['Why it matters', issue.matters],
+-    ['What this page does', issue.handling],
+-    ['To confirm', issue.confirm],
+-  ] as const
++    ['What was found', finding.found],
++    ['Why it matters', finding.matters],
++    ['What this page does', finding.handling],
++    ...(finding.confirm ? [['What would settle it', finding.confirm]] : []),
++  ] as Array<[string, string]>
+   return (
+-    <li className="border-b border-line">
++    <li id={`finding-${finding.id}`} className="scroll-mt-4 border-b border-line">
+       <details className="group">
+-        <summary className={summaryStyle}>
+-          <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+-            <span className="font-medium text-ink">{issue.title}</span>
+-            <StatusBadge status={issue.status} />
++        <summary className="flex min-h-14 list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
++          <span className="min-w-0 flex-1">
++            <span className="block font-medium text-ink">
++              <KeepYears text={finding.title} />
++            </span>
++            <span className="t-caption block">
++              Affects <KeepYears text={finding.affects} />
++            </span>
+           </span>
+-          {chevron}
++          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted group-open:rotate-180" strokeWidth={1.6} />
+         </summary>
+-        <dl className="max-w-(--width-reading) space-y-3 pb-4">
+-          {parts.map(([term, text]) => (
+-            <div key={term}>
+-              <dt className="t-small font-semibold text-ink">{term}</dt>
+-              <dd className="t-small">{text}</dd>
+-            </div>
+-          ))}
+-        </dl>
+-        <div className="pb-4">
+-          <SourceList ids={issue.sources} />
++        <div className="max-w-(--width-reading) space-y-3 pb-4">
++          <dl className="space-y-3">
++            {parts.map(([term, text]) => (
++              <div key={term}>
++                <dt className="t-small font-semibold text-ink">{term}</dt>
++                <dd className="t-small">
++                  <KeepYears text={text} />
++                </dd>
++              </div>
++            ))}
++          </dl>
++          <div>
++            <p className="t-small mb-2 font-semibold text-ink">Source records</p>
++            {finding.sources.length > 0 ? (
++              <SourceList ids={finding.sources} />
++            ) : (
++              <p className="t-small">
++                No filing ID to cite.{' '}
++                {finding.rows.map((row) => (
++                  <a key={row} href={`#row-${row}`} className="hit-area mr-2 font-medium">
++                    Record {row + 1} in the list
++                  </a>
++                ))}
++              </p>
++            )}
++          </div>
++          {finding.year && (
++            <p>
++              <a href="#money" data-year={finding.year} className="hit-area t-small font-medium">
++                See {finding.year} in the charts
++              </a>
++            </p>
++          )}
+         </div>
+       </details>
+     </li>
+@@ -44,30 +75,28 @@ function IssueItem({ issue }: { issue: Issue }) {
+ 
+ export function Checks() {
+   return (
+-    <Section id="checks" title="Check before relying on this" tinted intro="Some records disagree or are missing. Nothing has been corrected or filled in.">
++    <Section id="checks" title="Check before relying on this" tinted intro="What is unusual, missing or worth knowing in these records. Nothing has been corrected or filled in.">
+       <RecordMap />
+-      <ul className="mt-8 border-t border-line">
+-        {story.issues.map((issue) => (
+-          <IssueItem key={issue.id} issue={issue} />
+-        ))}
+-        <li className="border-b border-line">
+-          <details className="group">
+-            <summary className={summaryStyle}>
+-              <span className="font-medium text-ink">Smaller notes ({story.notes.length})</span>
+-              {chevron}
+-            </summary>
+-            <ul className="max-w-(--width-reading) space-y-4 pb-4">
+-              {story.notes.map((note, index) => (
+-                <li key={index}>
+-                  <p className="t-small font-semibold text-ink">{note.title}</p>
+-                  <p className="t-small mb-2">{note.text}</p>
+-                  <SourceList ids={note.sources} showDate={false} />
+-                </li>
++      {groups.map(({ key, status, meaning }) => {
++        const findings = story.findings.filter((f) => f.classification === key)
++        if (!findings.length) return null
++        return (
++          <div key={key} className="mt-10">
++            <h3>
++              <StatusBadge status={status} />
++            </h3>
++            <p className="t-small mt-2">{meaning}</p>
++            <ul className="mt-3 border-t border-line">
++              {findings.map((finding) => (
++                <Item key={finding.id} finding={finding} />
+               ))}
+             </ul>
+-          </details>
+-        </li>
+-      </ul>
++          </div>
++        )
++      })}
++      <p className="t-caption mt-6 max-w-(--width-reading)">
++        This page has only the supplied data file. It does not have the original documents filed with the Ministry of Corporate Affairs, so it cannot check any value against them.
++      </p>
+     </Section>
+   )
+ }
+diff --git a/src/components/story/Closing.tsx b/src/components/story/Closing.tsx
+index 61d7d95..0a73e6b 100644
+--- a/src/components/story/Closing.tsx
++++ b/src/components/story/Closing.tsx
+@@ -1,5 +1,6 @@
+ import { story } from '../../data/story'
+ import { KeepYears } from '../ui/KeepYears'
++import { SourceList } from '../ui/SourceRef'
+ import { Section } from './Section'
+ 
+ const Points = ({ items }: { items: string[] }) => (
+@@ -17,7 +18,16 @@ export function Closing() {
+   return (
+     <Section id="summing-up" title="Summing up" width="reading">
+       <h3 className="t-subtitle">What the filings show</h3>
+-      <Points items={facts} />
++      <ul className="mt-2 list-disc space-y-3 pl-5 marker:text-muted">
++        {facts.map((fact) => (
++          <li key={fact.text}>
++            <p className="mb-2">
++              <KeepYears text={fact.text} />
++            </p>
++            <SourceList ids={fact.sources} showDate={false} />
++          </li>
++        ))}
++      </ul>
+ 
+       <h3 className="t-subtitle mt-8">Our reading</h3>
+       {reading.map((line) => (
+diff --git a/src/components/story/FiguresTable.tsx b/src/components/story/FiguresTable.tsx
+index d8bce2e..cf25f7e 100644
+--- a/src/components/story/FiguresTable.tsx
++++ b/src/components/story/FiguresTable.tsx
+@@ -2,7 +2,7 @@ import { story } from '../../data/story'
+ import type { YearView } from '../../services/narrative/types'
+ import { formatInrShort, formatPercent } from '../../lib/format'
+ 
+-const statusWords: Record<YearView['status'], string> = { asFiled: '', check: 'Needs checking', revised: 'Revised', missing: 'Not in the data' }
++const statusWords: Record<YearView['status'], string> = { asFiled: '', check: 'Needs verification', revised: 'Revised', missing: 'Not in the data' }
+ const money = (value: number | null) => (value === null ? '—' : formatInrShort(value))
+ 
+ export function FiguresTable() {
+diff --git a/src/components/story/Filings.tsx b/src/components/story/Filings.tsx
+index 8957939..582cb3d 100644
+--- a/src/components/story/Filings.tsx
++++ b/src/components/story/Filings.tsx
+@@ -1,10 +1,10 @@
+ import { ChevronDown } from 'lucide-react'
+ import { useEffect, useState } from 'react'
+-import { filingRows, inRupees } from '../../data/filings'
++import { filingRows } from '../../data/filings'
+ import { story } from '../../data/story'
+ import { cx } from '../../lib/cx'
+ import { Select } from '../ui/Fields'
+-import { RawFields } from '../ui/RawFields'
++import { FilingDetail } from './FilingDetail'
+ import { Section } from './Section'
+ 
+ const ALL = 'All types'
+@@ -18,17 +18,17 @@ export function Filings() {
+   const [open, setOpen] = useState<ReadonlySet<number>>(new Set())
+   const [target, setTarget] = useState<{ index: number; at: number } | null>(null)
+ 
+-  // A link to #filing-ID, from anywhere on the page or from the address bar, opens that record.
++  // A link to #filing-ID or #row-N, from anywhere on the page or the address bar, opens that record.
+   useEffect(() => {
+     const show = (hash: string) => {
+-      const matches = filingRows.filter((row) => `#filing-${row.id}` === hash)
++      const matches = filingRows.filter((row) => `#filing-${row.id}` === hash || `#row-${row.index}` === hash)
+       if (!matches.length) return
+       setType(ALL)
+       setOpen((current) => new Set([...current, ...matches.map((row) => row.index)]))
+       setTarget({ index: matches.at(-1)!.index, at: Date.now() })
+     }
+     const onClick = (event: MouseEvent) => {
+-      const link = (event.target as Element).closest?.('a[href^="#filing-"]')
++      const link = (event.target as Element).closest?.('a[href^="#filing-"], a[href^="#row-"]')
+       if (link) show(link.getAttribute('href')!)
+     }
+     const onHash = () => show(window.location.hash)
+@@ -58,7 +58,7 @@ export function Filings() {
+     })
+ 
+   return (
+-    <Section id="filings" title="All filings" intro="Every record in the source file, newest first, including the repeated and replaced ones.">
++    <Section id="filings" title="All filings" intro="Every record in the supplied file, newest first, including repeated and replaced ones. These are the records as supplied, not the original filed documents.">
+       <div className="flex flex-wrap items-end justify-between gap-3">
+         <div className="w-full max-w-64 print:hidden">
+           <Select label="Filing type" name="type" value={type} onChange={(event) => setType(event.target.value)} options={types} />
+@@ -96,11 +96,7 @@ export function Filings() {
+                 <ChevronDown aria-hidden="true" className={cx('order-2 col-start-3 row-start-1 size-4 text-muted md:order-none md:col-start-auto md:row-start-auto', expanded && 'rotate-180')} strokeWidth={1.6} />
+               </button>
+               <div id={`record-${row.index}`} hidden={!expanded} className="pb-4">
+-                <div className="rounded-field bg-surface p-3">
+-                  <p className="t-small font-semibold text-ink">As filed</p>
+-                  <RawFields record={row.raw} />
+-                  {inRupees(row) && <p className="t-caption mt-2">In rupees (calculated): {inRupees(row)}</p>}
+-                </div>
++                {expanded && <FilingDetail row={row} />}
+               </div>
+             </li>
+           )
+diff --git a/src/components/story/Money.tsx b/src/components/story/Money.tsx
+index 1a8ec77..dbb5c52 100644
+--- a/src/components/story/Money.tsx
++++ b/src/components/story/Money.tsx
+@@ -55,7 +55,7 @@ export function Money({ selected, onSelect }: { selected: string; onSelect: (yea
+         <div className="min-w-0 space-y-6">
+           <YearPicker value={selected} onChange={onSelect} />
+           <p className="t-caption">
+-            {story.charts.unitsNote} On the charts, “?” needs checking, “R” is revised, “n/a” is not in the data and a hollow shape is a loss.
++            {story.charts.unitsNote} On the charts, “?” needs verification, “R” is revised, “n/a” is not in the data and a hollow shape is a loss.
+           </p>
+           <ChartBoundary>
+             <Suspense fallback={<ChartPlaceholder />}>
+diff --git a/src/components/story/RecordMap.tsx b/src/components/story/RecordMap.tsx
+index 02ced76..7a2ade7 100644
+--- a/src/components/story/RecordMap.tsx
++++ b/src/components/story/RecordMap.tsx
+@@ -6,8 +6,8 @@ import { cx } from '../../lib/cx'
+ const states: Record<MapState, { icon: LucideIcon; word: string; style: string }> = {
+   filed: { icon: Square, word: 'Filed', style: 'bg-action-soft text-action [&_svg]:fill-current' },
+   revised: { icon: FilePenLine, word: 'Revised', style: 'bg-action-soft text-action' },
+-  check: { icon: CircleHelp, word: 'Needs checking', style: 'bg-check-soft text-check' },
+-  absent: { icon: Minus, word: 'Not in the data', style: 'text-muted' },
++  check: { icon: CircleHelp, word: 'Needs verification', style: 'bg-check-soft text-check' },
++  absent: { icon: Minus, word: 'Missing', style: 'text-muted' },
+ }
+ 
+ const { recordMap, years } = story
+diff --git a/src/components/story/Timeline.tsx b/src/components/story/Timeline.tsx
+index 8b48191..b0af9a5 100644
+--- a/src/components/story/Timeline.tsx
++++ b/src/components/story/Timeline.tsx
+@@ -25,7 +25,7 @@ const categories: Record<Category, { word: string; marker: string }> = {
+   milestone: { word: 'Milestone', marker: 'border-ink bg-ink text-page' },
+   financial: { word: 'Money', marker: 'border-revenue bg-page text-revenue' },
+   corporate: { word: 'People and ownership', marker: 'border-line-input bg-surface-strong text-body' },
+-  concern: { word: 'Check this', marker: 'border-flag bg-check-soft text-check border-dashed' },
++  concern: { word: 'About the records', marker: 'border-flag bg-check-soft text-check border-dashed' },
+ }
+ 
+ function Marker({ category, icon: Icon }: { category: Category; icon: LucideIcon }) {
+@@ -38,11 +38,11 @@ function Marker({ category, icon: Icon }: { category: Category; icon: LucideIcon
+ 
+ function Entry({ event, anchor }: { event: StoryEvent; anchor?: string }) {
+   return (
+-    <li id={anchor} className="relative flex scroll-mt-4 gap-3 pb-2 before:absolute before:top-8 before:bottom-0 before:left-4 before:w-px before:bg-line last:before:hidden sm:gap-4">
++    <li id={anchor} data-event={event.key} className="relative flex scroll-mt-4 gap-3 pb-2 before:absolute before:top-8 before:bottom-0 before:left-4 before:w-px before:bg-line last:before:hidden sm:gap-4">
+       <span className="mt-2">
+         <Marker category={event.category} icon={icons[event.kind]} />
+       </span>
+-      <details className="group min-w-0 flex-1">
++      <details id={`event-${event.key}`} className="group min-w-0 flex-1 scroll-mt-4">
+         <summary className="flex list-none items-start gap-3 rounded-field px-2 py-2 transition-colors duration-(--motion-hover) hover:bg-surface [&::-webkit-details-marker]:hidden">
+           <span className="min-w-0 flex-1">
+             <span className="t-caption block">
+@@ -83,6 +83,9 @@ function ChapterBlock({ chapter, anchors }: { chapter: Chapter; anchors: Readonl
+       <p className="t-small mt-1 text-muted">
+         <span className="t-num">{chapter.period}.</span> <KeepYears text={chapter.intro} />
+       </p>
++      <div className="mt-2">
++        <SourceList ids={chapter.sources} showDate={false} />
++      </div>
+       <ol className="mt-4">
+         {chapter.events.map((event) => (
+           <Entry key={event.key} event={event} anchor={anchors.get(event.key)} />
+@@ -112,6 +115,7 @@ export function Timeline() {
+             <KeepYears text={paragraph} />
+           </p>
+         ))}
++        <SourceList ids={story.openingSources} showDate={false} />
+       </div>
+       <p className="t-small mt-4 text-muted">
+         Each entry’s first lines are what the filings say. “Why it matters” is our explanation. A year’s results appear at the end of that year; everything else on the date it was filed.
+diff --git a/src/components/story/YearPicker.tsx b/src/components/story/YearPicker.tsx
+index 67f90dc..1d882a2 100644
+--- a/src/components/story/YearPicker.tsx
++++ b/src/components/story/YearPicker.tsx
+@@ -21,7 +21,7 @@ export function YearPicker({ value, onChange }: { value: string; onChange: (year
+             {year.status === 'check' && (
+               <span className="text-xs font-semibold text-check">
+                 <span aria-hidden="true">check</span>
+-                <span className="sr-only">needs checking</span>
++                <span className="sr-only">needs verification</span>
+               </span>
+             )}
+             {year.status === 'missing' && (
+diff --git a/src/components/ui/Badge.tsx b/src/components/ui/Badge.tsx
+index d31a547..e17752a 100644
+--- a/src/components/ui/Badge.tsx
++++ b/src/components/ui/Badge.tsx
+@@ -1,4 +1,4 @@
+-import { CircleCheck, CircleDashed, CircleHelp, FilePenLine, TriangleAlert, type LucideIcon } from 'lucide-react'
++import { CircleCheck, CircleDashed, CircleHelp, FileCheck, FilePenLine, type LucideIcon } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { cx } from '../../lib/cx'
+ 
+@@ -21,10 +21,10 @@ export function Badge({ tone = 'neutral', icon: Icon, children }: { tone?: keyof
+ 
+ /* Data status has fixed words, icons and colours, so it reads the same everywhere and never by colour alone. */
+ const statuses = {
+-  confirmed: { tone: 'error', icon: TriangleAlert, label: 'Confirmed inconsistency' },
+-  check: { tone: 'check', icon: CircleHelp, label: 'Needs checking' },
++  confirmed: { tone: 'neutral', icon: FileCheck, label: 'Confirmed in the records' },
++  check: { tone: 'check', icon: CircleHelp, label: 'Needs verification' },
+   revised: { tone: 'brand', icon: FilePenLine, label: 'Revised' },
+-  missing: { tone: 'neutral', icon: CircleDashed, label: 'Not in the data' },
++  missing: { tone: 'neutral', icon: CircleDashed, label: 'Missing information' },
+   asFiled: { tone: 'success', icon: CircleCheck, label: 'No issue found' },
+ } as const
+ 
+diff --git a/src/components/ui/SourceRef.tsx b/src/components/ui/SourceRef.tsx
+index 99ca8d3..277937d 100644
+--- a/src/components/ui/SourceRef.tsx
++++ b/src/components/ui/SourceRef.tsx
+@@ -12,7 +12,7 @@ export function SourceRef({ id, showDate = true }: { id: string; showDate?: bool
+   const first = rows.at(-1)
+   const repeated = repeatedNote(rows)
+ 
+-  if (!first) return <span className="t-caption">Filing {id} not found</span>
++  if (!first) return <span className="t-caption">Filing {id} is not in the supplied data</span>
+ 
+   return (
+     <div className={cx('min-w-0', open && 'w-full')}>
+diff --git a/src/services/anomalies/events.ts b/src/services/anomalies/events.ts
+index daf2caa..130255d 100644
+--- a/src/services/anomalies/events.ts
++++ b/src/services/anomalies/events.ts
+@@ -22,7 +22,7 @@ export function checkLoans(filings: readonly Filing[]): Issue[] {
+       if (!repaid.filedOn || matches.some((r) => !r.filedOn || r.filedOn <= repaid.filedOn!)) return []
+       const first = [...matches].sort(byDate)[0]!
+       // The order is a fact of the data; what caused it is not known.
+-      return [{ code: 'loan-order', kind: 'confirmed', severity: 'high', confidence: 'confirmed', message: `${repaid.id} records a repayment dated before the loan was registered in ${first.id}. The cause is unknown: a date may be wrong, or these may be two loans.`, rows: [repaid.row, ...matches.map((r) => r.row)], filings: [repaid.id, ...matches.map((r) => r.id)] }]
++      return [{ code: 'loan-order', kind: 'possible', severity: 'high', confidence: 'confirmed', message: `${repaid.id} records a repayment dated before the loan was registered in ${first.id}. The cause is unknown: a date may be wrong, or these may be two loans.`, rows: [repaid.row, ...matches.map((r) => r.row)], filings: [repaid.id, ...matches.map((r) => r.id)] }]
+     })
+ }
+ 
+diff --git a/src/services/narrative/chapters.ts b/src/services/narrative/chapters.ts
+index 4bfde6f..d7c15da 100644
+--- a/src/services/narrative/chapters.ts
++++ b/src/services/narrative/chapters.ts
+@@ -39,7 +39,8 @@ export function buildChapters(summary: FinancialSummary, events: readonly StoryE
+ 
+     const first = inside[0]!.year
+     const last = inside.at(-1)!.year
+-    return [{ id: `chapter-${first}`, title, period: first === last ? first : `${first} to ${last}`, intro, events: inside }]
++    const sources = [...new Set([from, to].flatMap((y) => (y?.source ? [y.source.id] : [])))]
++    return [{ id: `chapter-${first}`, title, period: first === last ? first : `${first} to ${last}`, intro, sources, events: inside }]
+   })
+ }
+ 
+diff --git a/src/services/narrative/charts.ts b/src/services/narrative/charts.ts
+index caae9d0..e711b76 100644
+--- a/src/services/narrative/charts.ts
++++ b/src/services/narrative/charts.ts
+@@ -86,7 +86,11 @@ function readingNotes(summary: FinancialSummary): ChartStory['readingNotes'] {
+         sources: [year, ...around].flatMap((y) => (y.source ? [y.source.id] : [])),
+       }]
+     }
+-    if (year.status === 'missing') return [{ text: `There are no accounts for ${year.year}. Its place is left empty, not zero, and the margin line breaks there.`, sources: [] }]
++    if (year.status === 'missing') {
++      // Nothing to cite for the year itself, so cite the accounts either side of it.
++      const around = [years.slice(0, i).findLast((y) => y.source), years.slice(i + 1).find((y) => y.source)]
++      return [{ text: `There are no accounts for ${year.year}. Its place is left empty, not zero, and the margin line breaks there.`, sources: around.flatMap((y) => (y?.source ? [y.source.id] : [])) }]
++    }
+     if (year.revised && year.source && year.history.length) {
+       return [{ text: `${year.year} shows the revised accounts. The first version is kept.`, sources: [year.source.id, ...year.history.map((f) => f.id)] }]
+     }
+diff --git a/src/services/narrative/issues.ts b/src/services/narrative/issues.ts
+deleted file mode 100644
+index 3b5c508..0000000
+--- a/src/services/narrative/issues.ts
++++ /dev/null
+@@ -1,84 +0,0 @@
+-/* The engine's findings in plain language. */
+-import { toRupees } from '../normalization/money'
+-import type { FinancialSummary } from '../financial/summary'
+-import type { Issue, Note } from './types'
+-import { date, list, money, percent } from './words'
+-
+-const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5)
+-
+-export function buildIssues(summary: FinancialSummary): { issues: Issue[]; notes: Note[] } {
+-  const issues: Issue[] = []
+-  const notes: Note[] = []
+-  const { years, filings } = summary
+-  const byRow = (row: number) => filings.find((f) => f.row === row)!
+-
+-  for (const year of years.filter((y) => y.status === 'flagged')) {
+-    const index = years.indexOf(year)
+-    const before = years.slice(0, index).filter((y) => y.status === 'reported' && y.revenue !== null).at(-1)
+-    const after = years.slice(index + 1).find((y) => y.status === 'reported' && y.revenue !== null)
+-    const low = (before ?? after)!.revenue! > year.revenue!
+-    const fall = before?.revenue ? year.revenue! / before.revenue - 1 : null
+-    // A lakh written where crore was meant is out by exactly 100. Mention it only if that would fit.
+-    const asCrores = year.source?.unit === 'lakhs' && low && year.source.raw.revenue !== undefined ? toRupees(Number(year.source.raw.revenue), 'crores') : null
+-    const fits = asCrores !== null && [before, after].every((y) => !y || (asCrores < y.revenue! * 3 && asCrores > y.revenue! / 3))
+-    const around = [before && `${money(before.revenue!)} in ${before.year}`, after && `${money(after.revenue!)} in ${after.year}`].filter((s): s is string => !!s)
+-
+-    issues.push({
+-      id: `scale-${year.year}`,
+-      title: `${year.year} figures look far too ${low ? 'small' : 'large'}`,
+-      status: 'check',
+-      see: `Revenue is filed as ${money(year.revenue!)}, against ${list(around)}.`,
+-      matters: fall === null ? 'The trend depends heavily on whether this figure is right.' : `Taken at face value, revenue ${fall < 0 ? 'fell' : 'rose'} ${percent(fall)} in one year${after ? ' and then swung back' : ''}.`,
+-      handling: 'Shows the figure as filed, marks it, and gives no one-year growth into or out of this year.',
+-      confirm: `Check the unit in the original ${year.year} accounts.${fits ? ` The unit could be crores, which would mean ${money(asCrores!)}, but the data does not prove it.` : ''}`,
+-      sources: [year.source, before?.source, after?.source].flatMap((f) => (f ? [f.id] : [])),
+-    })
+-  }
+-
+-  for (const found of summary.issues) {
+-    const sources = [...new Set(found.filings)]
+-    if (found.code === 'loan-order') {
+-      const [repaid, ...registrations] = found.rows.map(byRow)
+-      const registered = registrations.map((f) => f.filedOn!).sort()[0]!
+-      issues.push({
+-        id: `loan-order-${repaid!.row}`,
+-        title: 'Loan repaid before it was registered',
+-        status: 'check',
+-        see: `The repayment of ${money(repaid!.amountInr!)} is dated ${days(repaid!.filedOn!, registered)} days before the registration of a loan of the same amount from the same lender.`,
+-        matters: 'It is not possible to say whether the company still owes this money.',
+-        handling: `Shows both dates as filed (${date(repaid!.filedOn!)} and ${date(registered)}) and draws no conclusion.`,
+-        confirm: 'Check the loan and repayment dates with the lender or the original filings.',
+-        sources,
+-      })
+-    } else if (['unresolved-accounts', 'conflicting-id', 'unmarked-multiple-accounts', 'director-mismatch', 'negative-revenue'].includes(found.code)) {
+-      issues.push({ id: `${found.code}-${found.rows.join('-')}`, title: 'Records disagree', status: 'check', see: found.message, matters: 'Figures or facts that depend on these records may be wrong.', handling: 'Keeps every record and does not choose between them unless a rule allows it.', confirm: 'Check the original filings.', sources })
+-    } else if (found.code === 'revised-accounts') {
+-      notes.push({ title: `${found.year} accounts were revised`, text: 'The revised figures are used. The first version stays visible.', sources })
+-    } else if (found.code === 'repeated-filing') {
+-      notes.push({ title: 'One filing appears more than once', text: `${found.filings[0]} is listed ${found.rows.length} times with the same content. It is counted once.`, sources })
+-    } else if (found.code === 'missing-annual-return') {
+-      const held = summary.shareholders.map((s) => s.year)
+-      notes.push({ title: 'Few annual returns', text: `Returns appear for ${list(held)} only. This data may be a selection.`, sources: summary.shareholders.map((s) => s.filing) })
+-    } else if (found.code === 'partial-first-year') {
+-      notes.push({ title: 'The first year is short', text: `The company was registered during ${found.year}, so growth from that year is not like-for-like.`, sources })
+-    } else if (['missing-field', 'invalid-field', 'invalid-record', 'unknown-form', 'unparsed-date'].includes(found.code)) {
+-      notes.push({ title: 'A record could not be fully read', text: found.message, sources })
+-    }
+-  }
+-
+-  for (const year of summary.missingYears) {
+-    const index = years.findIndex((y) => y.year === year)
+-    const around = [years.slice(0, index).filter((y) => y.source).at(-1), years.slice(index + 1).find((y) => y.source)].filter((y) => !!y)
+-    issues.push({
+-      id: `gap-${year}`,
+-      title: `No accounts for ${year}`,
+-      status: 'missing',
+-      see: `The data has accounts for ${list(around.map((y) => y.year))}, and nothing between.`,
+-      matters: 'Performance in that year is unknown and one-year growth cannot be worked out.',
+-      handling: 'Leaves a marked gap. It is never shown as zero.',
+-      confirm: `Check whether ${year} accounts were filed.`,
+-      sources: [],
+-    })
+-  }
+-  return { issues, notes }
+-}
+diff --git a/src/services/narrative/story.ts b/src/services/narrative/story.ts
+index 1d3efbb..76c6698 100644
+--- a/src/services/narrative/story.ts
++++ b/src/services/narrative/story.ts
+@@ -3,7 +3,8 @@ import type { FinancialSummary } from '../financial/summary'
+ import { buildChapters } from './chapters'
+ import { buildChartStory } from './charts'
+ import { buildEvents } from './events'
+-import { buildIssues } from './issues'
++import { buildFindings } from './findings'
++import { buildFilingDetails } from './trace'
+ import type { MapRow, Story } from './types'
+ import { capitalise, inWords, list, money, monthYear, percent, plural, result } from './words'
+ import { statusOf, trusted, yearViews } from './years'
+@@ -11,11 +12,13 @@ import { statusOf, trusted, yearViews } from './years'
+ export function buildStory(summary: FinancialSummary): Story {
+   const years = yearViews(summary)
+   const events = buildEvents(summary)
+-  const { issues, notes } = buildIssues(summary)
++  const findings = buildFindings(summary)
+   const good = summary.years.filter(trusted)
+   const [first, latest] = [good[0], summary.latest]
+   const { comparison, lossYears, profitYears, reportedYears, missingYears, flaggedYears } = summary
+-  const toCheck = issues.filter((i) => i.status === 'check')
++  const main = findings.filter((f) => f.main)
++  // The missing years are counted separately below.
++  const toCheck = main.filter((f) => f.classification !== 'missing')
+ 
+   const span = comparison ? (comparison.years === 1 ? 'in a year' : `over ${inWords(comparison.years)} years`) : ''
+   const skippedFlagged = comparison?.skipped.filter((y) => flaggedYears.includes(y)) ?? []
+@@ -45,12 +48,16 @@ export function buildStory(summary: FinancialSummary): Story {
+   ].filter(Boolean)
+   if (bumps.length) opening.push(`The way there was not straight: ${list(bumps)}.`)
+ 
+-  const facts: string[] = []
++  const cite = (...names: Array<string | undefined>) => names.flatMap((name) => summary.years.find((y) => y.year === name)?.source?.id ?? [])
++  const facts: Array<{ text: string; sources: string[] }> = []
+   if (first && latest && first !== latest) {
+-    facts.push(`Revenue was ${money(latest.revenue!)} in ${latest.year}, against ${money(first.revenue!)} in ${first.year}${first.partial ? ', its first year, which was probably shorter than 12 months' : ''}.`)
++    facts.push({
++      text: `Revenue was ${money(latest.revenue!)} in ${latest.year}, against ${money(first.revenue!)} in ${first.year}${first.partial ? ', its first year, which was probably shorter than 12 months' : ''}.`,
++      sources: cite(first.year, latest.year),
++    })
+   }
+-  facts.push(profitRecord)
+-  if (latest?.margin.ratio != null && latest.margin.ratio > 0) facts.push(`In ${latest.year}, about ₹${Math.round(latest.margin.ratio * 100)} of every ₹100 of revenue was profit.`)
++  facts.push({ text: profitRecord, sources: cite(...reportedYears) })
++  if (latest?.margin.ratio != null && latest.margin.ratio > 0) facts.push({ text: `In ${latest.year}, about ₹${Math.round(latest.margin.ratio * 100)} of every ₹100 of revenue was profit.`, sources: cite(latest.year) })
+ 
+   const reading: string[] = []
+   if (first && latest && first !== latest) {
+@@ -81,11 +88,11 @@ export function buildStory(summary: FinancialSummary): Story {
+   for (const year of summary.years) {
+     for (const old of year.history) filingNotes.set(old.row, `Replaced by ${year.source?.id ?? 'no filing'}`)
+     if (year.source && year.revised) filingNotes.set(year.source.row, 'Revised accounts')
+-    if (year.source && year.status === 'flagged') filingNotes.set(year.source.row, 'Needs checking')
++    if (year.source && year.status === 'flagged') filingNotes.set(year.source.row, 'Needs verification')
+   }
+   for (const issue of summary.issues) {
+     if (issue.code === 'repeated-filing') for (const row of issue.rows) filingNotes.set(row, 'Listed twice')
+-    if (issue.code === 'loan-order') for (const row of issue.rows) filingNotes.set(row, 'Date needs checking')
++    if (issue.code === 'loan-order') for (const row of issue.rows) filingNotes.set(row, 'Date needs verification')
+   }
+ 
+   const moneyIntro = [
+@@ -109,11 +116,12 @@ export function buildStory(summary: FinancialSummary): Story {
+       moneyIntro,
+     },
+     opening,
++    openingSources: cite(first?.year, latest?.year),
+     chapters: buildChapters(summary, events),
+-    issues,
+-    notes,
++    findings,
++    filingDetails: buildFilingDetails(summary, findings, events),
+     recordMap,
+     filingNotes,
+-    closing: { facts, reading, checkFirst: issues.map((i) => capitalise(i.title)) },
++    closing: { facts, reading, checkFirst: main.map((f) => capitalise(f.title)) },
+   }
+ }
+diff --git a/src/services/narrative/types.ts b/src/services/narrative/types.ts
+index 3c75e89..3bb0cbf 100644
+--- a/src/services/narrative/types.ts
++++ b/src/services/narrative/types.ts
+@@ -39,10 +39,41 @@ export type StoryEvent = {
+   sources: string[]
+ }
+ 
+-export type Chapter = { id: string; title: string; period: string; intro: string; events: StoryEvent[] }
++export type Chapter = { id: string; title: string; period: string; intro: string; sources: string[]; events: StoryEvent[] }
+ 
+-export type Issue = { id: string; title: string; status: Exclude<YearStatus, 'asFiled'>; see: string; matters: string; handling: string; confirm: string; sources: string[] }
+-export type Note = { title: string; text: string; sources: string[] }
++/** confirmed: the records themselves show it. verify: looks unusual, cannot be settled here. missing: not in the data. */
++export type Classification = 'confirmed' | 'verify' | 'missing'
++
++export type Finding = {
++  id: string
++  classification: Classification
++  /** Main findings change how the story should be read; the rest are context. */
++  main: boolean
++  title: string
++  /** The filing or financial year concerned. */
++  affects: string
++  found: string
++  matters: string
++  handling: string
++  /** What would settle it, when something could. */
++  confirm: string | null
++  /** Filing IDs that support the finding. */
++  sources: string[]
++  /** Rows of the source file the finding is about, for records without an ID and for the filings list. */
++  rows: number[]
++  /** A year to show in the charts, when the finding is about one. */
++  year: string | null
++}
++
++export type FilingDetail = {
++  /** Values this page worked out from the record. Empty when it worked out none. */
++  converted: Array<{ label: string; value: string }>
++  /** Revision and repeat relationships, in words. */
++  relations: Array<{ text: string; row: number | null }>
++  findings: Array<{ id: string; title: string; classification: Classification }>
++  /** Where the page uses this record. */
++  usedIn: Array<{ label: string; href: string; year?: string }>
++}
+ 
+ export type MapState = 'filed' | 'revised' | 'check' | 'absent'
+ export type MapRow = { label: string; cells: Array<{ year: string; state: MapState; filing?: string }> }
+@@ -80,11 +111,12 @@ export type Story = {
+     moneyIntro: string
+   }
+   opening: string[]
++  openingSources: string[]
+   chapters: Chapter[]
+-  issues: Issue[]
+-  notes: Note[]
++  findings: Finding[]
++  filingDetails: Map<number, FilingDetail>
+   recordMap: MapRow[]
+   /** Short note per source row, for the filings list. */
+   filingNotes: Map<number, string>
+-  closing: { facts: string[]; reading: string[]; checkFirst: string[] }
++  closing: { facts: Array<{ text: string; sources: string[] }>; reading: string[]; checkFirst: string[] }
+ }

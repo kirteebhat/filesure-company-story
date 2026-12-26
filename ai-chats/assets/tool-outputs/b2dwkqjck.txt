@@ -1,0 +1,1531 @@
+// Repeated mobile Lighthouse. Usage: node lh2.mjs <runs> <label:outDir>...
+import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+const here = import.meta.dirname
+process.chdir('[PROJECT_FOLDER]')
+const { preview } = await import('file:///[PROJECT_FOLDER]/node_modules/vite/dist/node/index.js')
+const [runs, ...builds] = process.argv.slice(2)
+for (const spec of builds) {
+  const i = spec.indexOf(':'), label = spec.slice(0, i), outDir = spec.slice(i + 1)
+  const s = await preview({ build: { outDir }, preview: { port: 4176, strictPort: true }, logLevel: 'silent' })
+  for (let n = 0; n < +runs; n++) {
+    const f = `${here}/lighthouse/${label}-${n}.json`
+    await new Promise((d) => spawn(`npx -y lighthouse http://localhost:4176/ --chrome-flags=--headless=new --only-categories=performance --output=json --output-path="${f}" --quiet`, { shell: true, stdio: 'ignore', env: { ...process.env, CHROME_PATH: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' } }).on('close', d))
+    const { audits: a, categories: c } = JSON.parse(readFileSync(f))
+    console.log(label, Math.round(c.performance.score * 100), 'LCP', a['largest-contentful-paint'].displayValue, 'TBT', a['total-blocking-time'].displayValue, 'CLS', a['cumulative-layout-shift'].displayValue)
+    if (!n) { console.log('  long tasks', (a['long-tasks']?.details?.items ?? []).slice(0, 6).map((t) => `${t.url.split('/').pop()} @${Math.round(t.startTime)} ${Math.round(t.duration)}ms`).join('; '))
+      console.log('  unused js', a['unused-javascript']?.displayValue, '| lcp', JSON.stringify(a['lcp-breakdown-insight']?.details ?? a['largest-contentful-paint-element']?.details ?? '').replace(/"(boundingRect|path|lhId)":[^}]*}?/g, '').slice(0, 700)) }
+  }
+  await s.close()
+}
+process.exit(0)
+import { readFileSync } from 'node:fs'
+for (const n of ['mobile', 'desktop']) { try { const r = JSON.parse(readFileSync(new URL(`./lighthouse/${n}.json`, import.meta.url)))
+  console.log(n, Object.values(r.categories).map((c) => `${c.id} ${Math.round(c.score * 100)}`).join(', '), '|', ['first-contentful-paint', 'largest-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time'].map((k) => `${k} ${r.audits[k].displayValue}`).join(', '))
+  for (const c of Object.values(r.categories)) for (const a of c.auditRefs) { const x = r.audits[a.id]; if (x.score !== null && x.score < 0.9 && a.weight) console.log('   ', c.id, a.id, x.score, x.displayValue ?? '') } } catch (e) { console.log(n, e.message) } }
+committed-0.json
+committed-1.json
+committed-2.json
+desktop.json
+mobile.json
+working-0.json
+working-1.json
+working-2.json
+=== figures
+1,267c1,276
+< // Compares the figures on the built page with the source file, working them out again from scratch.
+< // Nothing is imported from src/, so a mistake in the engine cannot agree with itself.
+< // Start the server first: npm run build && npm run preview
+< // Run: node scripts/qa/check-figures.mjs
+< import { readFileSync } from 'node:fs'
+< import { chromium } from 'playwright-core'
+< 
+< const url = 'http://localhost:4173/'
+< const source = JSON.parse(readFileSync(new URL('../../data/raw/filings.json', import.meta.url), 'utf8'))
+< const records = source.filings
+< 
+< /* ---- The expected values, from the source file alone ---- */
+< 
+< const places = { rupees: 0, lakhs: 5, crores: 7 }
+< const rupees = (value, unit) => {
+<   const [whole, fraction = ''] = String(Math.abs(value)).split('.')
+<   return Math.sign(value) * Number(whole + fraction.padEnd(places[unit], '0'))
+< }
+< const minus = (number) => (number < 0 ? '−' : '')
+< const indian = (digits) => (digits.length <= 3 ? digits : `${digits.slice(0, -3).replace(/\B(?=(\d\d)+(?!\d))/g, ',')},${digits.slice(-3)}`)
+< const exact = (value) => `${minus(value)}₹${indian(String(Math.abs(value)))}`
+< const trim = (number) => String(Number(number.toFixed(2)))
+< const short = (value) => {
+<   const size = Math.abs(value)
+<   const text = size >= 1e7 ? `${trim(size / 1e7)} crore` : size >= 1e5 ? `${trim(size / 1e5)} lakh` : indian(String(size))
+<   return `${minus(value)}₹${text}`
+< }
+< const percent = (ratio) => `${minus(ratio)}${(Math.abs(ratio) * 100).toFixed(1)}%`
+< const day = (filed) => {
+<   const [y, m, d] = filed.includes('/') ? filed.split('/').reverse() : filed.split('-')
+<   return `${Number(d)} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`
+< }
+< const iso = (filed) => (filed.includes('/') ? filed.split('/').reverse().join('-') : filed)
+< 
+< const accounts = records.filter((r) => r.form === 'Accounts')
+< const span = accounts.map((r) => Number(r.financial_year.slice(0, 4)))
+< const names = Array.from({ length: Math.max(...span) - Math.min(...span) + 1 }, (_, i) => {
+<   const start = Math.min(...span) + i
+<   return `${start}-${String((start + 1) % 100).padStart(2, '0')}`
+< })
+< const years = names.map((year) => {
+<   const versions = accounts.filter((r) => r.financial_year === year)
+<   const chosen = versions.find((r) => r.note === 'Revised') ?? versions.sort((a, b) => iso(a.filed).localeCompare(iso(b.filed))).at(-1)
+<   if (!chosen) return { year, revenue: null, profit: null, margin: null }
+<   const [revenue, profit] = [rupees(chosen.revenue, chosen.unit), rupees(chosen.profit, chosen.unit)]
+<   return { year, chosen, revenue, profit, margin: profit / revenue, revised: chosen.note === 'Revised' }
+< })
+< // Doubtful: revenue at least ten times away from the reported years on both sides.
+< const reported = years.filter((y) => y.chosen)
+< reported.forEach((y, i) => {
+<   const [before, after] = [reported[i - 1], reported[i + 1]]
+<   const far = (other) => other && (y.revenue * 10 <= other.revenue || y.revenue >= other.revenue * 10)
+<   y.doubtful = !!(far(before) && far(after))
+< })
+< 
+< /* ---- The page ---- */
+< 
+< const browser = await chromium.launch({ channel: 'msedge' })
+< let problems = 0
+< const report = (ok, message) => {
+<   if (!ok) problems++
+<   console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`)
+< }
+< const plain = (text) => (text ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim()
+< /** Reports every expected piece that the text does not contain. */
+< const contains = (text, parts, what) => {
+<   const missing = parts.filter((part) => !plain(text).includes(part))
+<   report(!missing.length, `${what}${missing.length ? `: missing ${missing.join(' | ')} in "${plain(text).slice(0, 220)}"` : ''}`)
+< }
+< 
+< const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
+< const logs = []
+< page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+< page.on('pageerror', (e) => logs.push(e.message))
+< await page.goto(url, { waitUntil: 'networkidle' })
+< await page.locator('#money .recharts-surface').nth(2).waitFor()
+< const figure = (i) => page.locator('#money figure').nth(i)
+< 
+< // 1. Each year: panel, chart readouts and the spoken sentence.
+< for (const y of years) {
+<   await page.locator(`input[value="${y.year}"]`).check()
+<   await page.waitForFunction((name) => [...document.querySelectorAll('#money [data-readout]')].every((el) => el.textContent.startsWith(name)), y.year)
+<   const panel = await page.locator('#money [data-panel]').innerText()
+<   const readouts = (await page.locator('#money [data-readout]').allTextContents()).map(plain)
+<   const spoken = plain(await page.locator('#money [aria-live="polite"]').textContent())
+<   if (!y.chosen) {
+<     contains(panel, [y.year, 'No figures', 'Missing information'], `${y.year} panel says there are no figures`)
+<     report(!/₹|%/.test(panel), `${y.year} panel shows no amount or percentage`)
+<     report(readouts.join('|') === `${y.year}: no accounts|${y.year}: no accounts|${y.year}: no margin`, `${y.year} readouts say there are no accounts (${readouts.join('; ')})`)
+<     report(spoken === `${y.year}: no accounts in the data`, `${y.year} is announced as having no accounts`)
+<     continue
+<   }
+<   const { revenue, profit, margin, chosen } = y
+<   contains(panel, [
+<     `Revenue ${short(revenue)} ${exact(revenue)} Filed as ${chosen.revenue} ${chosen.unit}`,
+<     `${profit < 0 ? 'Loss' : 'Profit'} ${short(Math.abs(profit))} ${exact(profit)} Filed as ${chosen.profit} ${chosen.unit}`,
+<     `Profit margin (calculated) ${percent(margin)}`,
+<     chosen.id,
+<   ], `${y.year} panel: revenue, profit, margin, filed values and ${chosen.id}`)
+<   const note = y.doubtful ? ', needs verification' : y.revised ? ', revised' : ''
+<   const expected = [`${y.year}: ${short(revenue)}${note}`, `${y.year}: ${profit < 0 ? 'loss of ' : ''}${short(Math.abs(profit))}${note}`, `${y.year}: ${percent(margin)}${note}`]
+<   report(readouts.join('|') === expected.join('|'), `${y.year} chart readouts (${readouts.join('; ')})`)
+<   contains(spoken, [`revenue ${short(revenue)}, ${profit < 0 ? 'loss' : 'profit'} ${short(Math.abs(profit))}`], `${y.year} announcement`)
+< }
+< 
+< // 2. The drawn charts: bar heights and dot positions are in proportion to the figures.
+< const centre = (box) => box.x + box.width / 2
+< for (const [i, measure] of [[0, 'revenue'], [1, 'profit']]) {
+<   const columns = await figure(i).locator('rect[data-year]').evaluateAll((list) => list.map((el) => ({ year: el.dataset.year, ...el.getBoundingClientRect().toJSON() })))
+<   const bars = await figure(i).locator('.recharts-bar path.recharts-rectangle').evaluateAll((list) => list.map((el) => el.getBoundingClientRect().toJSON()))
+<   const zero = await figure(i).locator('.recharts-reference-line line').first().evaluate((el) => el.getBoundingClientRect().y)
+<   const placed = bars.map((bar) => ({ bar, y: years.find((v) => v.year === columns.find((c) => centre(bar) >= c.x && centre(bar) < c.x + c.width)?.year) }))
+<   report(placed.length === reported.length && placed.every((p) => p.y?.chosen), `${measure} chart draws one bar for each year with accounts, none for the missing year (${placed.length})`)
+<   const scale = Math.max(...placed.map((p) => p.bar.height)) / Math.max(...reported.map((y) => Math.abs(y[measure])))
+<   const wrong = placed.filter(({ bar, y }) => {
+<     const height = Math.max(Math.abs(y[measure]) * scale, 3)
+<     const above = bar.y + bar.height / 2 < zero + 1
+<     return Math.abs(bar.height - height) > 2 || above !== y[measure] > 0
+<   })
+<   report(!wrong.length, `${measure} chart: heights follow the figures, losses hang below zero ${wrong.map((p) => `${p.y.year} ${p.bar.height.toFixed(1)}px`).join(', ')}`)
+< }
+< {
+<   const dots = await figure(2).locator('.recharts-line-dots circle').evaluateAll((list) => list.map((el) => ({ x: Number(el.getAttribute('cx')), y: Number(el.getAttribute('cy')) })))
+<   const sorted = dots.sort((a, b) => a.x - b.x)
+<   report(sorted.length === reported.length, `margin chart has a point for each year with accounts (${sorted.length})`)
+<   const [low, high] = [reported.reduce((a, b) => (b.margin < a.margin ? b : a)), reported.reduce((a, b) => (b.margin > a.margin ? b : a))]
+<   const [a, b] = [sorted[reported.indexOf(low)], sorted[reported.indexOf(high)]]
+<   const slope = (b.y - a.y) / (high.margin - low.margin)
+<   report(slope < 0 && sorted.every((dot, i) => Math.abs(a.y + (reported[i].margin - low.margin) * slope - dot.y) < 1.5), 'margin chart: points follow the margins')
+< }
+< 
+< // 3. Tooltips name the value, the number as filed and the filing.
+< for (const [i, measure] of [[0, 'revenue'], [1, 'profit'], [2, 'margin']]) {
+<   const wrong = []
+<   for (const y of years) {
+<     const column = figure(i).locator(`rect[data-year="${y.year}"]`)
+<     await column.scrollIntoViewIfNeeded()
+<     await column.hover()
+<     const tip = figure(i).locator('.recharts-tooltip-wrapper')
+<     await tip.getByText(`Year ${y.year}`).waitFor({ timeout: 3000 }).catch(() => {})
+<     const text = plain(await tip.innerText().catch(() => ''))
+<     const parts = !y.chosen
+<       ? [`Year ${y.year}`, measure === 'margin' ? 'No margin' : 'No accounts in the data']
+<       : measure === 'margin'
+<         ? [`Year ${y.year}`, percent(y.margin), `${exact(y.profit)} of ${exact(y.revenue)}`, `Filing ${y.chosen.id}`]
+<         : [`Year ${y.year}`, short(y[measure]), exact(y[measure]), `Filed as ${y.chosen[measure]} ${y.chosen.unit}`, `Filing ${y.chosen.id}`]
+<     if (!parts.every((part) => text.includes(part))) wrong.push(`${y.year}: "${text}"`)
+<   }
+<   report(!wrong.length, `${measure} tooltips agree with the source for all ${years.length} years ${wrong.slice(0, 2).join(' ')}`)
+< }
+< await page.mouse.move(0, 0)
+< 
+< // 4. The figures table and the change table.
+< await page.locator('#money summary', { hasText: 'View as table' }).click()
+< const rows = (await page.locator('#money [role="region"] tbody tr').evaluateAll((list) => list.map((tr) => [...tr.children].map((c) => c.innerText)))).map((r) => r.map(plain))
+< report(rows.length === years.length, `the figures table has a row for each of ${years.length} years`)
+< for (const [i, y] of years.entries()) {
+<   const expected = y.chosen
+<     ? [y.year, short(y.revenue), short(y.profit), percent(y.margin), y.chosen.id, y.doubtful ? 'Needs verification' : y.revised ? 'Revised' : '']
+<     : [y.year, '—', '—', '—', '—', 'Missing information']
+<   const got = (rows[i] ?? []).map((cell) => cell.replace(/^Filing /, '').replace(/—\s*No figure/, '—'))
+<   report(got.join('|') === expected.join('|'), `table row ${y.year}: ${got.join(' | ')}`)
+< }
+< const changes = (await page.locator('table[aria-labelledby="changes-title"] tbody tr').allInnerTexts()).map(plain)
+< for (const [i, y] of years.slice(1).entries()) {
+<   const before = years[i]
+<   const usable = (v) => v.chosen && !v.doubtful
+<   const parts = [y.year]
+<   if (usable(y) && usable(before)) {
+<     const growth = (y.revenue - before.revenue) / before.revenue
+<     parts.push(`${growth > 0 ? 'Up' : 'Down'} ${percent(Math.abs(growth))}`)
+<     const move = y.profit - before.profit
+<     const amount = short(Math.abs(move))
+<     parts.push(before.profit <= 0 && y.profit > 0 ? `Loss to profit, up ${amount}` : before.profit >= 0 && y.profit < 0 ? `Profit to loss, down ${amount}` : `${move > 0 ? 'Up' : 'Down'} ${amount}`)
+<   } else parts.push('Not compared')
+<   const text = changes[i] ?? ''
+<   report(parts.every((part) => text.includes(part)) && (parts[1] !== 'Not compared' || !/%|₹/.test(text)), `change to ${y.year}: ${text}`)
+< }
+< 
+< // 5. Headline sentences.
+< const latest = reported.at(-1)
+< const earlier = reported.filter((y) => !y.doubtful).at(-2)
+< const losses = reported.filter((y) => y.profit < 0).map((y) => y.year)
+< contains(await page.locator('main').innerText(), [
+<   `In ${latest.year} it made ${short(latest.profit)} profit on ${short(latest.revenue)} of revenue.`,
+<   `About ₹${Math.round(latest.margin * 100)} of every ₹100 was profit.`,
+<   `Revenue up ${percent(latest.revenue / earlier.revenue - 1)} over two years, from ${short(earlier.revenue)} in ${earlier.year}.`,
+<   `Profit in ${reported.length - losses.length} of ${reported.length} reported years. Losses in ${losses.join(' and ')}.`,
+< ], 'opening: latest result, margin, direction and profit record')
+< 
+< // 6. The timeline's figures and events.
+< const timeline = await page.locator('#events').evaluate((el) => el.textContent)
+< for (const y of reported) {
+<   const entry = await page.locator(`#event-results-${y.year}`).evaluate((el) => el.textContent)
+<   const result = y.profit >= 0 ? `made a profit of ${short(y.profit)}` : `made a loss of ${short(-y.profit)}`
+<   contains(entry, [`Revenue was ${short(y.revenue)} and the company ${result}.`], `timeline ${y.year}`)
+< }
+< const one = (form) => records.find((r) => r.form === form)
+< const allotment = one('Share allotment')
+< contains(timeline, [
+<   `capital of ${short(one('Incorporation').capital_inr)}`,
+<   `${indian(String(allotment.shares))} shares were issued. That is about ${short(Math.round(allotment.raised_inr / allotment.shares))} a share (calculated).`,
+<   `${short(allotment.raised_inr)} raised by issuing shares`,
+<   `A ${short(one('Loan registered').amount_inr)} loan is registered`,
+<   `A ${short(one('Loan repaid').amount_inr)} loan is recorded as repaid`,
+< ], 'timeline: capital, shares and loans')
+< const holders = records.filter((r) => r.form === 'Annual return').map((r) => r.shareholders)
+< contains(timeline, [`Shareholders go from ${holders[0]} to ${holders.at(-1)}`], 'timeline: shareholders')
+< const days = Math.round((Date.parse(iso(one('Loan registered').filed)) - Date.parse(iso(one('Loan repaid').filed))) / 864e5)
+< contains(await page.locator('#checks').evaluate((el) => el.textContent), [`${days} days before`, `Revenue is filed as ${short(years.find((y) => y.doubtful).revenue)}`], 'findings: the loan gap in days and the doubtful revenue')
+< 
+< // 7. Record map: a link for every year that has the record, and no other.
+< const linked = await page.locator('#checks table:visible a').evaluateAll((list) => list.map((a) => a.getAttribute('href').replace('#filing-', '')))
+< const mapped = [...reported.map((y) => y.chosen.id), ...records.filter((r) => r.form === 'Annual return').map((r) => r.id)]
+< report(linked.sort().join() === mapped.sort().join(), `record map links exactly the ${mapped.length} filings behind its cells`)
+< 
+< // 8. The filing list: every record, newest first, shown exactly as filed.
+< const asFiled = (record) => Object.entries(record).map(([key, value]) => `${key}=${JSON.stringify(value)}`).join(';')
+< const fields = (locator) => locator.evaluate((dl) => [...dl.children].map((row) => `${row.querySelector('dt').textContent}=${row.querySelector('dd').textContent}`).join(';'))
+< const newest = records.map((record, index) => ({ record, index })).sort((a, b) => iso(b.record.filed).localeCompare(iso(a.record.filed)) || b.index - a.index)
+< const buttons = page.locator('#filings li > button')
+< report((await buttons.count()) === records.length, `the list has all ${records.length} records`)
+< const listProblems = []
+< for (const [i, { record, index }] of newest.entries()) {
+<   const button = buttons.nth(i)
+<   const label = plain(await button.textContent())
+<   const expected = [day(record.filed), record.form, record.id, record.financial_year ?? '—']
+<   if ((await button.getAttribute('id')) !== `row-${index}` || !expected.every((part) => label.includes(part))) listProblems.push(`row ${index + 1}: "${label}"`)
+<   await button.click()
+<   const panel = page.locator(`#record-${index}`)
+<   if ((await fields(panel.locator('dl').first())) !== asFiled(record)) listProblems.push(`row ${index + 1} fields differ`)
+<   if (record.unit) {
+<     const text = plain(await panel.innerText())
+<     for (const part of [`Revenue in rupees ${exact(rupees(record.revenue, record.unit))}`, `Profit in rupees ${exact(rupees(record.profit, record.unit))}`]) {
+<       if (!text.includes(part)) listProblems.push(`row ${index + 1} lacks "${part}"`)
+<     }
+<   }
+<   await button.click()
+< }
+< report(!listProblems.length, `each row is in order and shows its record as filed, with rupee values ${listProblems.slice(0, 3).join('; ')}`)
+< 
+< // 9. Every source reference on the page opens the records it names.
+< await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+< const references = page.locator('button[aria-expanded]', { hasText: 'Source filing' })
+< const count = await references.count()
+< const wrong = []
+< for (let i = 0; i < count; i++) {
+<   const button = references.nth(i)
+<   const id = plain(await button.locator('[translate="no"]').textContent())
+<   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click()
+<   const shown = await page.locator(`[id="${await button.getAttribute('aria-controls')}"] dl`).all()
+<   const matching = records.filter((r) => r.id === id)
+<   const got = await Promise.all(shown.map(fields))
+<   if (!matching.length || got.join('~') !== matching.map(asFiled).join('~')) wrong.push(id)
+< }
+< report(count > 0 && !wrong.length, `all ${count} source references open the records they name, as filed ${wrong.slice(0, 4).join(', ')}`)
+< const prose = await page.locator('main').evaluate((main) => {
+<   const copy = main.cloneNode(true)
+<   copy.querySelectorAll('dl, svg').forEach((el) => el.remove())
+<   return copy.textContent
+< })
+< report(!/NaN|undefined|Infinity|\[object|₹0(?![.,\d])/.test(prose), 'no broken or zero-filled value anywhere in the text')
+< 
+< report(logs.length === 0, `console clean ${logs.slice(0, 3).join(' | ')}`)
+< await browser.close()
+< console.log(problems ? `${problems} problem(s)` : 'all checks passed')
+< process.exit(problems ? 1 : 0)
+---
+> import { createRequire as __cr } from 'node:module'
+> const __req = __cr('file:///[PROJECT_FOLDER]/package.json')
+> const __pw = __req('playwright-core')
+> const ENGINE = process.env.ENGINE ?? 'chromium'
+> const BASE = '[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/browsers'
+> const chromium = ENGINE === 'firefox' ? __pw.firefox : ENGINE === 'webkit' ? __pw.webkit : __pw.chromium
+> const LAUNCH = ENGINE === 'firefox' ? { executablePath: BASE + '/firefox-1589/firefox/firefox.exe', timeout: 60000 }
+>   : ENGINE === 'webkit' ? { executablePath: BASE + '/webkit-2413/Playwright.exe', timeout: 60000 }
+>   : { channel: 'msedge' }
+> const { AxeBuilder } = __req('@axe-core/playwright')
+> // Compares the figures on the built page with the source file, working them out again from scratch.
+> // Nothing is imported from src/, so a mistake in the engine cannot agree with itself.
+> // Start the server first: npm run build && npm run preview
+> // Run: node scripts/qa/check-figures.mjs
+> import { readFileSync } from 'node:fs'
+> 
+> const url = 'http://localhost:4173/'
+> const source = JSON.parse(readFileSync(new URL('file:///[PROJECT_FOLDER]/data/raw/filings.json'), 'utf8'))
+> const records = source.filings
+> 
+> /* ---- The expected values, from the source file alone ---- */
+> 
+> const places = { rupees: 0, lakhs: 5, crores: 7 }
+> const rupees = (value, unit) => {
+>   const [whole, fraction = ''] = String(Math.abs(value)).split('.')
+>   return Math.sign(value) * Number(whole + fraction.padEnd(places[unit], '0'))
+> }
+> const minus = (number) => (number < 0 ? '−' : '')
+> const indian = (digits) => (digits.length <= 3 ? digits : `${digits.slice(0, -3).replace(/\B(?=(\d\d)+(?!\d))/g, ',')},${digits.slice(-3)}`)
+> const exact = (value) => `${minus(value)}₹${indian(String(Math.abs(value)))}`
+> const trim = (number) => String(Number(number.toFixed(2)))
+> const short = (value) => {
+>   const size = Math.abs(value)
+>   const text = size >= 1e7 ? `${trim(size / 1e7)} crore` : size >= 1e5 ? `${trim(size / 1e5)} lakh` : indian(String(size))
+>   return `${minus(value)}₹${text}`
+> }
+> const percent = (ratio) => `${minus(ratio)}${(Math.abs(ratio) * 100).toFixed(1)}%`
+> const day = (filed) => {
+>   const [y, m, d] = filed.includes('/') ? filed.split('/').reverse() : filed.split('-')
+>   return `${Number(d)} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`
+> }
+> const iso = (filed) => (filed.includes('/') ? filed.split('/').reverse().join('-') : filed)
+> 
+> const accounts = records.filter((r) => r.form === 'Accounts')
+> const span = accounts.map((r) => Number(r.financial_year.slice(0, 4)))
+> const names = Array.from({ length: Math.max(...span) - Math.min(...span) + 1 }, (_, i) => {
+>   const start = Math.min(...span) + i
+>   return `${start}-${String((start + 1) % 100).padStart(2, '0')}`
+> })
+> const years = names.map((year) => {
+>   const versions = accounts.filter((r) => r.financial_year === year)
+>   const chosen = versions.find((r) => r.note === 'Revised') ?? versions.sort((a, b) => iso(a.filed).localeCompare(iso(b.filed))).at(-1)
+>   if (!chosen) return { year, revenue: null, profit: null, margin: null }
+>   const [revenue, profit] = [rupees(chosen.revenue, chosen.unit), rupees(chosen.profit, chosen.unit)]
+>   return { year, chosen, revenue, profit, margin: profit / revenue, revised: chosen.note === 'Revised' }
+> })
+> // Doubtful: revenue at least ten times away from the reported years on both sides.
+> const reported = years.filter((y) => y.chosen)
+> reported.forEach((y, i) => {
+>   const [before, after] = [reported[i - 1], reported[i + 1]]
+>   const far = (other) => other && (y.revenue * 10 <= other.revenue || y.revenue >= other.revenue * 10)
+>   y.doubtful = !!(far(before) && far(after))
+> })
+> 
+> /* ---- The page ---- */
+> 
+> const browser = await chromium.launch(LAUNCH)
+> let problems = 0
+> const report = (ok, message) => {
+>   if (!ok) problems++
+>   console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`)
+> }
+> const plain = (text) => (text ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim()
+> /** Reports every expected piece that the text does not contain. */
+> const contains = (text, parts, what) => {
+>   const missing = parts.filter((part) => !plain(text).includes(part))
+>   report(!missing.length, `${what}${missing.length ? `: missing ${missing.join(' | ')} in "${plain(text).slice(0, 220)}"` : ''}`)
+> }
+> 
+> const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
+> const logs = []
+> page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+> page.on('pageerror', (e) => logs.push(e.message))
+> await page.goto(url, { waitUntil: 'networkidle' })
+> await page.locator('#money .recharts-surface').nth(2).waitFor()
+> const figure = (i) => page.locator('#money figure').nth(i)
+> 
+> // 1. Each year: panel, chart readouts and the spoken sentence.
+> for (const y of years) {
+>   await page.locator(`input[value="${y.year}"]`).check()
+>   await page.waitForFunction((name) => [...document.querySelectorAll('#money [data-readout]')].every((el) => el.textContent.startsWith(name)), y.year)
+>   const panel = await page.locator('#money [data-panel]').innerText()
+>   const readouts = (await page.locator('#money [data-readout]').allTextContents()).map(plain)
+>   const spoken = plain(await page.locator('#money [aria-live="polite"]').textContent())
+>   if (!y.chosen) {
+>     contains(panel, [y.year, 'No figures', 'Missing information'], `${y.year} panel says there are no figures`)
+>     report(!/₹|%/.test(panel), `${y.year} panel shows no amount or percentage`)
+>     report(readouts.join('|') === `${y.year}: no accounts|${y.year}: no accounts|${y.year}: no margin`, `${y.year} readouts say there are no accounts (${readouts.join('; ')})`)
+>     report(spoken === `${y.year}: no accounts in the data`, `${y.year} is announced as having no accounts`)
+>     continue
+>   }
+>   const { revenue, profit, margin, chosen } = y
+>   contains(panel, [
+>     `Revenue ${short(revenue)} ${exact(revenue)} Filed as ${chosen.revenue} ${chosen.unit}`,
+>     `${profit < 0 ? 'Loss' : 'Profit'} ${short(Math.abs(profit))} ${exact(profit)} Filed as ${chosen.profit} ${chosen.unit}`,
+>     `Profit margin (calculated) ${percent(margin)}`,
+>     chosen.id,
+>   ], `${y.year} panel: revenue, profit, margin, filed values and ${chosen.id}`)
+>   const note = y.doubtful ? ', needs verification' : y.revised ? ', revised' : ''
+>   const expected = [`${y.year}: ${short(revenue)}${note}`, `${y.year}: ${profit < 0 ? 'loss of ' : ''}${short(Math.abs(profit))}${note}`, `${y.year}: ${percent(margin)}${note}`]
+>   report(readouts.join('|') === expected.join('|'), `${y.year} chart readouts (${readouts.join('; ')})`)
+>   contains(spoken, [`revenue ${short(revenue)}, ${profit < 0 ? 'loss' : 'profit'} ${short(Math.abs(profit))}`], `${y.year} announcement`)
+> }
+> 
+> // 2. The drawn charts: bar heights and dot positions are in proportion to the figures.
+> const centre = (box) => box.x + box.width / 2
+> for (const [i, measure] of [[0, 'revenue'], [1, 'profit']]) {
+>   const columns = await figure(i).locator('rect[data-year]').evaluateAll((list) => list.map((el) => ({ year: el.dataset.year, ...el.getBoundingClientRect().toJSON() })))
+>   const bars = await figure(i).locator('.recharts-bar path.recharts-rectangle').evaluateAll((list) => list.map((el) => el.getBoundingClientRect().toJSON()))
+>   const zero = await figure(i).locator('.recharts-reference-line line').first().evaluate((el) => el.getBoundingClientRect().y)
+>   const placed = bars.map((bar) => ({ bar, y: years.find((v) => v.year === columns.find((c) => centre(bar) >= c.x && centre(bar) < c.x + c.width)?.year) }))
+>   report(placed.length === reported.length && placed.every((p) => p.y?.chosen), `${measure} chart draws one bar for each year with accounts, none for the missing year (${placed.length})`)
+>   const scale = Math.max(...placed.map((p) => p.bar.height)) / Math.max(...reported.map((y) => Math.abs(y[measure])))
+>   const wrong = placed.filter(({ bar, y }) => {
+>     const height = Math.max(Math.abs(y[measure]) * scale, 3)
+>     const above = bar.y + bar.height / 2 < zero + 1
+>     return Math.abs(bar.height - height) > 2 || above !== y[measure] > 0
+>   })
+>   report(!wrong.length, `${measure} chart: heights follow the figures, losses hang below zero ${wrong.map((p) => `${p.y.year} ${p.bar.height.toFixed(1)}px`).join(', ')}`)
+> }
+> {
+>   const dots = await figure(2).locator('.recharts-line-dots circle').evaluateAll((list) => list.map((el) => ({ x: Number(el.getAttribute('cx')), y: Number(el.getAttribute('cy')) })))
+>   const sorted = dots.sort((a, b) => a.x - b.x)
+>   report(sorted.length === reported.length, `margin chart has a point for each year with accounts (${sorted.length})`)
+>   const [low, high] = [reported.reduce((a, b) => (b.margin < a.margin ? b : a)), reported.reduce((a, b) => (b.margin > a.margin ? b : a))]
+>   const [a, b] = [sorted[reported.indexOf(low)], sorted[reported.indexOf(high)]]
+>   const slope = (b.y - a.y) / (high.margin - low.margin)
+>   report(slope < 0 && sorted.every((dot, i) => Math.abs(a.y + (reported[i].margin - low.margin) * slope - dot.y) < 1.5), 'margin chart: points follow the margins')
+> }
+> 
+> // 3. Tooltips name the value, the number as filed and the filing.
+> for (const [i, measure] of [[0, 'revenue'], [1, 'profit'], [2, 'margin']]) {
+>   const wrong = []
+>   for (const y of years) {
+>     const column = figure(i).locator(`rect[data-year="${y.year}"]`)
+>     await column.scrollIntoViewIfNeeded()
+>     await column.hover()
+>     const tip = figure(i).locator('.recharts-tooltip-wrapper')
+>     await tip.getByText(`Year ${y.year}`).waitFor({ timeout: 3000 }).catch(() => {})
+>     const text = plain(await tip.innerText().catch(() => ''))
+>     const parts = !y.chosen
+>       ? [`Year ${y.year}`, measure === 'margin' ? 'No margin' : 'No accounts in the data']
+>       : measure === 'margin'
+>         ? [`Year ${y.year}`, percent(y.margin), `${exact(y.profit)} of ${exact(y.revenue)}`, `Filing ${y.chosen.id}`]
+>         : [`Year ${y.year}`, short(y[measure]), exact(y[measure]), `Filed as ${y.chosen[measure]} ${y.chosen.unit}`, `Filing ${y.chosen.id}`]
+>     if (!parts.every((part) => text.includes(part))) wrong.push(`${y.year}: "${text}"`)
+>   }
+>   report(!wrong.length, `${measure} tooltips agree with the source for all ${years.length} years ${wrong.slice(0, 2).join(' ')}`)
+> }
+> await page.mouse.move(0, 0)
+> 
+> // 4. The figures table and the change table.
+> await page.locator('#money summary', { hasText: 'View as table' }).click()
+> const rows = (await page.locator('#money [role="region"] tbody tr').evaluateAll((list) => list.map((tr) => [...tr.children].map((c) => c.innerText)))).map((r) => r.map(plain))
+> report(rows.length === years.length, `the figures table has a row for each of ${years.length} years`)
+> for (const [i, y] of years.entries()) {
+>   const expected = y.chosen
+>     ? [y.year, short(y.revenue), short(y.profit), percent(y.margin), y.chosen.id, y.doubtful ? 'Needs verification' : y.revised ? 'Revised' : '']
+>     : [y.year, '—', '—', '—', '—', 'Missing information']
+>   const got = (rows[i] ?? []).map((cell) => cell.replace(/^Filing /, '').replace(/—\s*No figure/, '—'))
+>   report(got.join('|') === expected.join('|'), `table row ${y.year}: ${got.join(' | ')}`)
+> }
+> const changes = (await page.locator('table[aria-labelledby="changes-title"] tbody tr').allInnerTexts()).map(plain)
+> for (const [i, y] of years.slice(1).entries()) {
+>   const before = years[i]
+>   const usable = (v) => v.chosen && !v.doubtful
+>   const parts = [y.year]
+>   if (usable(y) && usable(before)) {
+>     const growth = (y.revenue - before.revenue) / before.revenue
+>     parts.push(`${growth > 0 ? 'Up' : 'Down'} ${percent(Math.abs(growth))}`)
+>     const move = y.profit - before.profit
+>     const amount = short(Math.abs(move))
+>     parts.push(before.profit <= 0 && y.profit > 0 ? `Loss to profit, up ${amount}` : before.profit >= 0 && y.profit < 0 ? `Profit to loss, down ${amount}` : `${move > 0 ? 'Up' : 'Down'} ${amount}`)
+>   } else parts.push('Not compared')
+>   const text = changes[i] ?? ''
+>   report(parts.every((part) => text.includes(part)) && (parts[1] !== 'Not compared' || !/%|₹/.test(text)), `change to ${y.year}: ${text}`)
+> }
+> 
+> // 5. Headline sentences.
+> const latest = reported.at(-1)
+> const earlier = reported.filter((y) => !y.doubtful).at(-2)
+> const losses = reported.filter((y) => y.profit < 0).map((y) => y.year)
+> contains(await page.locator('main').innerText(), [
+>   `In ${latest.year} it made ${short(latest.profit)} profit on ${short(latest.revenue)} of revenue.`,
+>   `About ₹${Math.round(latest.margin * 100)} of every ₹100 was profit.`,
+>   `Revenue up ${percent(latest.revenue / earlier.revenue - 1)} over two years, from ${short(earlier.revenue)} in ${earlier.year}.`,
+>   `Profit in ${reported.length - losses.length} of ${reported.length} reported years. Losses in ${losses.join(' and ')}.`,
+> ], 'opening: latest result, margin, direction and profit record')
+> 
+> // 6. The timeline's figures and events.
+> const timeline = await page.locator('#events').evaluate((el) => el.textContent)
+> for (const y of reported) {
+>   const entry = await page.locator(`#event-results-${y.year}`).evaluate((el) => el.textContent)
+>   const result = y.profit >= 0 ? `made a profit of ${short(y.profit)}` : `made a loss of ${short(-y.profit)}`
+>   contains(entry, [`Revenue was ${short(y.revenue)} and the company ${result}.`], `timeline ${y.year}`)
+> }
+> const one = (form) => records.find((r) => r.form === form)
+> const allotment = one('Share allotment')
+> contains(timeline, [
+>   `capital of ${short(one('Incorporation').capital_inr)}`,
+>   `${indian(String(allotment.shares))} shares were issued. That is about ${short(Math.round(allotment.raised_inr / allotment.shares))} a share (calculated).`,
+>   `${short(allotment.raised_inr)} raised by issuing shares`,
+>   `A ${short(one('Loan registered').amount_inr)} loan is registered`,
+>   `A ${short(one('Loan repaid').amount_inr)} loan is recorded as repaid`,
+> ], 'timeline: capital, shares and loans')
+> const holders = records.filter((r) => r.form === 'Annual return').map((r) => r.shareholders)
+> contains(timeline, [`Shareholders go from ${holders[0]} to ${holders.at(-1)}`], 'timeline: shareholders')
+> const days = Math.round((Date.parse(iso(one('Loan registered').filed)) - Date.parse(iso(one('Loan repaid').filed))) / 864e5)
+> contains(await page.locator('#checks').evaluate((el) => el.textContent), [`${days} days before`, `Revenue is filed as ${short(years.find((y) => y.doubtful).revenue)}`], 'findings: the loan gap in days and the doubtful revenue')
+> 
+> // 7. Record map: a link for every year that has the record, and no other.
+> const linked = await page.locator('#checks table:visible a').evaluateAll((list) => list.map((a) => a.getAttribute('href').replace('#filing-', '')))
+> const mapped = [...reported.map((y) => y.chosen.id), ...records.filter((r) => r.form === 'Annual return').map((r) => r.id)]
+> report(linked.sort().join() === mapped.sort().join(), `record map links exactly the ${mapped.length} filings behind its cells`)
+> 
+> // 8. The filing list: every record, newest first, shown exactly as filed.
+> const asFiled = (record) => Object.entries(record).map(([key, value]) => `${key}=${JSON.stringify(value)}`).join(';')
+> const fields = (locator) => locator.evaluate((dl) => [...dl.children].map((row) => `${row.querySelector('dt').textContent}=${row.querySelector('dd').textContent}`).join(';'))
+> const newest = records.map((record, index) => ({ record, index })).sort((a, b) => iso(b.record.filed).localeCompare(iso(a.record.filed)) || b.index - a.index)
+> const buttons = page.locator('#filings li > button')
+> report((await buttons.count()) === records.length, `the list has all ${records.length} records`)
+> const listProblems = []
+> for (const [i, { record, index }] of newest.entries()) {
+>   const button = buttons.nth(i)
+>   const label = plain(await button.textContent())
+>   const expected = [day(record.filed), record.form, record.id, record.financial_year ?? '—']
+>   if ((await button.getAttribute('id')) !== `row-${index}` || !expected.every((part) => label.includes(part))) listProblems.push(`row ${index + 1}: "${label}"`)
+>   await button.click()
+>   const panel = page.locator(`#record-${index}`)
+>   if ((await fields(panel.locator('dl').first())) !== asFiled(record)) listProblems.push(`row ${index + 1} fields differ`)
+>   if (record.unit) {
+>     const text = plain(await panel.innerText())
+>     for (const part of [`Revenue in rupees ${exact(rupees(record.revenue, record.unit))}`, `Profit in rupees ${exact(rupees(record.profit, record.unit))}`]) {
+>       if (!text.includes(part)) listProblems.push(`row ${index + 1} lacks "${part}"`)
+>     }
+>   }
+>   await button.click()
+> }
+> report(!listProblems.length, `each row is in order and shows its record as filed, with rupee values ${listProblems.slice(0, 3).join('; ')}`)
+> 
+> // 9. Every source reference on the page opens the records it names.
+> await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+> const references = page.locator('button[aria-expanded]', { hasText: 'Source filing' })
+> const count = await references.count()
+> const wrong = []
+> for (let i = 0; i < count; i++) {
+>   const button = references.nth(i)
+>   const id = plain(await button.locator('[translate="no"]').textContent())
+>   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click()
+>   const shown = await page.locator(`[id="${await button.getAttribute('aria-controls')}"] dl`).all()
+>   const matching = records.filter((r) => r.id === id)
+>   const got = await Promise.all(shown.map(fields))
+>   if (!matching.length || got.join('~') !== matching.map(asFiled).join('~')) wrong.push(id)
+> }
+> report(count > 0 && !wrong.length, `all ${count} source references open the records they name, as filed ${wrong.slice(0, 4).join(', ')}`)
+> const prose = await page.locator('main').evaluate((main) => {
+>   const copy = main.cloneNode(true)
+>   copy.querySelectorAll('dl, svg').forEach((el) => el.remove())
+>   return copy.textContent
+> })
+> report(!/NaN|undefined|Infinity|\[object|₹0(?![.,\d])/.test(prose), 'no broken or zero-filled value anywhere in the text')
+> 
+> report(logs.length === 0, `console clean ${logs.slice(0, 3).join(' | ')}`)
+> await browser.close()
+> console.log(problems ? `${problems} problem(s)` : 'all checks passed')
+> process.exit(problems ? 1 : 0)
+=== journeys
+1,340c1,342
+< // Whole journeys through the integrated page, on a desktop and a phone, in the installed Microsoft Edge.
+< // Start the server first: npm run build && npm run preview
+< // Run: node scripts/qa/check-journeys.mjs [screenshotDir]
+< import { AxeBuilder } from '@axe-core/playwright'
+< import { existsSync } from 'node:fs'
+< import { chromium } from 'playwright-core'
+< 
+< const url = 'http://localhost:4173/'
+< const shots = process.argv[2]
+< const browser = await chromium.launch({ channel: 'msedge' })
+< let problems = 0
+< const report = (ok, message) => {
+<   if (!ok) problems++
+<   console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`)
+< }
+< 
+< async function journeys(name, options) {
+<   const context = await browser.newContext({ ...options, reducedMotion: 'reduce' })
+<   const phone = !!options.hasTouch
+<   const logs = []
+<   const open = async (target = url) => {
+<     const page = await context.newPage()
+<     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+<     page.on('pageerror', (e) => logs.push(e.message))
+<     await page.goto(target, { waitUntil: 'networkidle' })
+<     await page.locator('#money .recharts-surface').nth(2).waitFor()
+<     return page
+<   }
+<   const check = (ok, message) => report(ok, `${name}: ${message}`)
+<   const press = (locator) => (phone ? locator.tap() : locator.click())
+<   const settle = (page) => page.waitForTimeout(350)
+<   const scrollY = (page) => page.evaluate(() => Math.round(window.scrollY))
+<   const panel = (page) => page.locator('#money [data-panel] h3').textContent()
+<   const focusedText = (page) => page.evaluate(() => document.activeElement?.textContent ?? '')
+<   const onScreen = (locator) => locator.first().evaluate((el) => el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0)
+<   const openRecords = (page) => page.locator('#filings button[aria-expanded="true"]')
+<   const record = (page) => page.locator('#filings [id^="record-"]:visible').first()
+<   const finding = (page, code) => page.locator(`li[id^="finding-${code}"]`)
+<   const has = (text, ...parts) => parts.every((part) => text.replaceAll('\u00a0', ' ').includes(part))
+<   /** The classification heading a finding is listed under. */
+<   const groupOf = (page, code) => finding(page, code).evaluate((li) => li.closest('ul').parentElement.querySelector('h3').textContent)
+<   /** What a source reference shows once opened, or '' while it is closed. */
+<   const sourcePanel = async (page, button) => {
+<     const target = page.locator(`[id="${await button.getAttribute('aria-controls')}"]`)
+<     return (await target.isVisible()) ? target.innerText() : ''
+<   }
+<   const noSideScroll = async (page, where) => check((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `no horizontal scroll (${where})`)
+< 
+<   // 1. A first visit: who, how it is doing, and what to be careful about. Phones are checked in `openings`.
+<   let page = await open()
+<   if (!phone) {
+<     for (const [what, locator] of [
+<       ['the company name', page.locator('h1')],
+<       ['the latest result', page.getByText(/^In 2024-25 it made/)],
+<       ['the direction', page.getByText(/^Revenue up 76\.3%/)],
+<       ['what needs verification', page.getByText('3 things need verification and 1 year of accounts is missing.').filter({ visible: true })],
+<     ]) check(await onScreen(locator), `first screen shows ${what}`)
+<   }
+<   const order = await page.locator('main section[id]').evaluateAll((list) => list.map((s) => s.id).filter((id) => ['money', 'events', 'checks', 'filings', 'method', 'summing-up'].includes(id)))
+<   check(order.join() === 'money,events,checks,filings,method,summing-up', `sections are in reading order (${order.join(' > ')})`)
+<   if (shots) {
+<     await page.screenshot({ path: `${shots}/${name}-first-screen.png` })
+<     await page.screenshot({ path: `${shots}/${name}-full.png`, fullPage: true })
+<   }
+< 
+<   // 2. Chart to source filing, and back again.
+<   await press(page.locator('#money rect[data-year="2022-23"]').first())
+<   await settle(page)
+<   check((await panel(page)) === '2022-23', 'a chart column selects its year')
+<   const figures = await page.locator('#money [data-panel]').innerText()
+<   check(has(figures, '₹6,38,00,000', '₹54,00,000'), 'the panel shows revenue and profit in rupees')
+<   check(has(figures, 'Filed as 6.38 crores', 'Filed as 0.54 crores'), 'and the numbers and unit as filed')
+<   if (!phone) {
+<     await page.locator('#money rect[data-year="2022-23"]').nth(2).hover()
+<     const tip = await page.locator('#money figure').nth(2).innerText()
+<     check(has(tip, '₹54,00,000 of ₹6,38,00,000', 'Filing S1204'), 'the margin tooltip shows what was divided, and the filing')
+<   }
+<   const sourceButton = page.locator('#money [data-panel]').getByRole('button', { name: /S1204/ })
+<   await press(sourceButton)
+<   check(has(await sourcePanel(page, sourceButton), '"crores"', '6.38', 'Revenue ₹6,38,00,000, profit ₹54,00,000'), 'the source opens with filed and converted values')
+<   const show = page.locator('#money [data-panel]').getByRole('link', { name: 'Show in all filings' })
+<   await show.scrollIntoViewIfNeeded()
+<   let before = await scrollY(page)
+<   await press(show)
+<   await settle(page)
+<   check((await openRecords(page).count()) === 1 && (await focusedText(page)).includes('S1204'), 'the source link opens and focuses the filing')
+<   await page.goBack()
+<   await settle(page)
+<   check(Math.abs((await scrollY(page)) - before) < 5 && (await panel(page)) === '2022-23', `Back returns to the chart and year (${before} → ${await scrollY(page)})`)
+<   check((await focusedText(page)).includes('Show in all filings'), 'Back returns the keyboard to the link that was followed')
+<   await press(show)
+<   await settle(page)
+<   const detail = await record(page).innerText()
+<   check(has(detail, 'As filed', '"crores"', 'Read by this page', '29 Oct 2023', '₹6,38,00,000'), 'the record shows original fields beside what was read from them')
+<   await page.locator('input[value="2018-19"]').check()
+<   await press(record(page).getByRole('link', { name: 'Revenue and profit for 2022-23' }))
+<   await settle(page)
+<   check((await panel(page)) === '2022-23' && (await onScreen(page.locator('#money-title'))), 'the record leads back to its year in the charts')
+<   const events = page.locator('#money [data-panel]').getByRole('link', { name: /events? this year/ })
+<   await press(events)
+<   await settle(page)
+<   check(await onScreen(page.locator('#events-2022-23')), '"events this year" leads to the timeline')
+<   await press(openRecords(page).first())
+<   check((await openRecords(page).count()) === 0, 'an opened record can be closed again')
+<   await page.close()
+< 
+<   // 3. The missing year.
+<   page = await open()
+<   await page.locator('input[value="2020-21"]').check()
+<   check(await page.locator('#money [data-panel]').getByText('No figures').isVisible(), 'the missing year has no figures, not zeros')
+<   const gap = finding(page, 'missing-year')
+<   await press(gap.locator('summary'))
+<   check((await gap.innerText()).includes('never shown as zero'), 'its finding says it is not zero')
+<   await press(gap.getByRole('link', { name: /See 2020.21 in the charts/ }))
+<   await settle(page)
+<   check((await panel(page)) === '2020-21', 'the finding leads back to the year')
+<   check((await groupOf(page, 'missing-year')) === 'Missing information', 'it is classified as missing information')
+<   const map = page.locator('#checks table:visible')
+<   // Eight years of accounts and three annual returns; every other cell must not be a link.
+<   check((await map.locator('a').count()) === 11, 'the record map links only the cells that have a filing')
+<   await press(map.locator('a[href="#filing-S1129"]'))
+<   await settle(page)
+<   check((await focusedText(page)).includes('S1129'), 'a record map cell opens its filing')
+<   await noSideScroll(page, 'missing year')
+<   await page.close()
+< 
+<   // 4. The revised accounts.
+<   page = await open()
+<   await page.locator('input[value="2021-22"]').check()
+<   await press(page.locator('#money [data-panel] summary'))
+<   const changed = await page.locator('#money [data-panel] details').innerText()
+<   check(has(changed, 'First filed: revenue ₹4,02,90,000, profit ₹31,50,000', 'Revised: revenue ₹4,12,90,000, profit ₹29,80,000', 'S1166'), 'the year shows both sets of figures and the original filing')
+<   check((await groupOf(page, 'revised-accounts')) === 'Confirmed in the records', 'the revision is classified as confirmed')
+<   await press(finding(page, 'revised-accounts').locator('summary'))
+<   await press(finding(page, 'revised-accounts').getByRole('button', { name: /S1171/ }))
+<   await press(finding(page, 'revised-accounts').getByRole('link', { name: 'Show in all filings' }).first())
+<   await settle(page)
+<   check((await record(page).innerText()).includes('Replaces S1166'), 'the revised filing says what it replaces')
+<   await press(record(page).locator('a[href^="#row-"]').first())
+<   await settle(page)
+<   check((await focusedText(page)).includes('S1166') && (await openRecords(page).count()) === 2, 'and links to the original, which says it was replaced')
+<   await page.close()
+< 
+<   // 5. The unusual year, from the timeline.
+<   page = await open()
+<   const entry = page.locator('#event-results-2023-24')
+<   await press(entry.locator('summary'))
+<   check((await entry.innerText()).includes('Why it matters'), 'the timeline entry explains why it matters')
+<   const supporting = entry.getByRole('button', { name: /S1239/ })
+<   check((await sourcePanel(page, supporting)) === '', 'the supporting filing starts closed')
+<   await press(supporting)
+<   check(has(await sourcePanel(page, supporting), '"lakhs"', '8.91', 'Revenue ₹8,91,000, profit ₹77,000'), 'it opens in place with its filed value and unit')
+<   const link = entry.getByRole('link', { name: 'Show in all filings' })
+<   await link.scrollIntoViewIfNeeded()
+<   before = await scrollY(page)
+<   await press(link)
+<   await settle(page)
+<   await page.goBack()
+<   await settle(page)
+<   check(Math.abs((await scrollY(page)) - before) < 5 && (await entry.evaluate((d) => d.open)), 'Back returns to the open timeline entry')
+<   await press(finding(page, 'scale-outlier').locator('summary'))
+<   check((await finding(page, 'scale-outlier').innerText()).includes('does not prove'), 'the finding leaves the cause open')
+<   check((await groupOf(page, 'scale-outlier')) === 'Needs verification', 'it is classified as needing verification')
+<   await noSideScroll(page, 'unusual year')
+<   await page.close()
+< 
+<   // 6 and 7. The loan finding, to a filing, to the finding again.
+<   page = await open()
+<   const loan = finding(page, 'loan-order')
+<   await press(loan.locator('summary'))
+<   check((await loan.innerText()).includes('two separate loans'), 'the loan finding offers both explanations')
+<   check((await groupOf(page, 'loan-order')) === 'Needs verification', 'it is classified as needing verification, not confirmed')
+<   check((await loan.getByRole('button', { name: /S1190|S1102/ }).count()) === 2, 'and cites both affected records')
+<   await press(loan.getByRole('button', { name: /S1190/ }))
+<   const toFiling = loan.getByRole('link', { name: 'Show in all filings' }).first()
+<   await toFiling.scrollIntoViewIfNeeded()
+<   before = await scrollY(page)
+<   await press(toFiling)
+<   await settle(page)
+<   check((await record(page).innerText()).includes('Loan repaid before it was registered'), 'the filing names the finding')
+<   await page.goBack()
+<   await settle(page)
+<   check(Math.abs((await scrollY(page)) - before) < 5 && (await loan.locator('details').evaluate((d) => d.open)), 'Back returns to the open finding')
+<   await press(toFiling)
+<   await settle(page)
+<   await press(record(page).locator('a[href^="#finding-loan"]'))
+<   await settle(page)
+<   check(await page.evaluate(() => document.activeElement?.closest('li')?.id.startsWith('finding-loan-order') ?? false), 'the filing links back to the finding')
+<   await page.close()
+< 
+<   // A repeated filing: each row says which one is counted.
+<   page = await open(`${url}#filing-S1081`)
+<   await settle(page)
+<   const repeats = await page.locator('#filings [id^="record-"]:visible').allInnerTexts()
+<   check(repeats.length === 2 && repeats.filter((t) => t.includes('Counted once')).length === 1 && repeats.filter((t) => t.includes('The other one is counted')).length === 1, 'a repeated filing is explained on both rows')
+<   const fromRecord = page.locator('#filings [id^="record-"]:visible a[href^="#event-"]').first()
+<   await press(fromRecord)
+<   await settle(page)
+<   check((await page.locator('#events details[open]').count()) === 1, 'a record leads back to the timeline entry that used it')
+<   await press(page.locator('#summing-up').getByRole('link', { name: 'See the detail' }))
+<   await settle(page)
+<   check(await page.evaluate(() => document.activeElement?.id === 'checks-title'), '"See the detail" in the summing up leads to the findings')
+<   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+<   check((await page.locator('details:not([open])').count()) === 0, 'printing opens every folded section')
+<   await page.close()
+< 
+<   // The address and the figures agree after Back and Forward.
+<   page = await open(`${url}?year=2018-19`)
+<   await press(page.locator('#money table a[href="#filing-S1129"]').first())
+<   await settle(page)
+<   await page.locator('input[value="2022-23"]').check()
+<   await page.goBack()
+<   await settle(page)
+<   check((await panel(page)) === '2018-19' && page.url().endsWith('?year=2018-19'), 'Back restores the year in the address')
+<   await page.goForward()
+<   await settle(page)
+<   check((await panel(page)) === '2022-23' && page.url().includes('year=2022-23'), 'Forward restores it again')
+<   await page.close()
+< 
+<   // Direct links, as someone would share them.
+<   for (const [hash, target] of [
+<     ['#checks', '#checks-title'],
+<     ['#money', '#money-title'],
+<     ['#finding-scale-outlier-17', '#finding-scale-outlier-17 details[open]'],
+<     ['#event-results-2023-24', '#event-results-2023-24[open]'],
+<     ['#events-2019-20', '#events-2019-20'],
+<     ['#filing-S1171', '#filings button[aria-expanded="true"]'],
+<     ['#summing-up', '#summing-up-title'],
+<   ]) {
+<     page = await open(url + hash)
+<     await page.waitForTimeout(600)
+<     check((await page.locator(target).count()) > 0 && (await onScreen(page.locator(target))), `direct link ${hash} arrives`)
+<     await page.close()
+<   }
+< 
+<   // Ctrl, Shift and middle clicks open a new tab and leave this one where it was.
+<   if (!phone) {
+<     for (const how of ['Control', 'Shift', 'middle']) {
+<       page = await open()
+<       await press(finding(page, 'missing-year').locator('summary'))
+<       const toCharts = finding(page, 'missing-year').getByRole('link', { name: /See 2020.21 in the charts/ })
+<       const startYear = await panel(page)
+<       const popup = context.waitForEvent('page', { timeout: 5000 }).catch(() => null)
+<       await toCharts.click(how === 'middle' ? { button: 'middle' } : { modifiers: [how] })
+<       const opened = await popup
+<       await settle(page)
+<       check((await panel(page)) === startYear && !new URL(page.url()).searchParams.has('year'), `${how}-click leaves this tab on ${startYear}`)
+<       check(opened !== null, `${how}-click opens a new tab`)
+<       if (opened) {
+<         await opened.waitForLoadState('networkidle')
+<         const shown = await opened.locator('#money [data-panel] h3').first().textContent({ timeout: 10000 }).catch(() => '')
+<         check(shown === '2020-21', `and that tab shows 2020-21 (${shown})`)
+<         await opened.close()
+<       }
+<       await page.close()
+<     }
+<   }
+< 
+<   // 9. Information that is not there.
+<   page = await open(`${url}#filing-S9999`)
+<   await settle(page)
+<   check((await page.locator('#filings [role="alert"]').innerText()).includes('no filing “S9999”'), 'a link to a filing that does not exist says so')
+<   check(await onScreen(page.locator('#filings [role="alert"]')), 'and takes the reader to the list')
+<   await page.close()
+< 
+<   // A filter chosen before an unknown link must not hide records under a message that says all are listed.
+<   page = await open(`${url}#filing-S9999`)
+<   await settle(page)
+<   await page.getByLabel('Filing type').selectOption({ index: 1 })
+<   check((await page.locator('#filings [role="alert"]').count()) === 0, 'choosing a filing type clears the "no filing" message')
+<   await page.evaluate(() => (location.hash = '#filing-S9998'))
+<   await settle(page)
+<   const [shownCount, totalCount] = (await page.locator('#filings p[role="status"]').first().innerText()).match(/\d+/g).map(Number)
+<   check((await page.getByLabel('Filing type').inputValue()) === 'All types' && shownCount === totalCount, `another unknown link lists every record again (${shownCount} of ${totalCount})`)
+<   await page.close()
+< 
+<   // Browsers encode some characters in an address; the record must still be found.
+<   page = await open(`${url}#filing-S%31204`)
+<   await settle(page)
+<   check((await openRecords(page).count()) === 1 && (await focusedText(page)).includes('S1204'), 'an encoded filing address opens its record')
+<   await page.close()
+< 
+<   // A very long ID in the address must wrap, not widen the page.
+<   page = await open(`${url}#filing-${'S'.repeat(200)}`)
+<   await settle(page)
+<   await noSideScroll(page, 'a 200-character filing ID in the address')
+<   check((await page.locator('#filings [role="alert"]').count()) === 1, 'and it is still reported as not in the data')
+<   await page.close()
+< 
+<   const broken = await context.newPage()
+<   await broken.route('**/Charts-*.js', (route) => route.abort())
+<   await broken.goto(url, { waitUntil: 'networkidle' })
+<   check(await broken.getByText('The chart could not load. Here are the figures.').isVisible(), 'a chart that cannot load leaves a table')
+<   await broken.close()
+< 
+<   // 8. The whole page, everything open.
+<   page = await open()
+<   await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+<   const closed = page.locator('button[aria-expanded="false"]:visible')
+<   while (await closed.count()) await closed.first().click()
+<   await noSideScroll(page, 'everything open')
+<   const axe = await new AxeBuilder({ page }).analyze()
+<   check(axe.violations.length === 0, `axe (${axe.violations.map((v) => `${v.id} ×${v.nodes.length}`).join(', ') || 'no violations'})`)
+< 
+<   check(logs.length === 0, `console clean ${logs.join(' | ')}`)
+<   await context.close()
+< }
+< 
+< /* Heights are those of common phones at each width. */
+< async function openings() {
+<   for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
+<     const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true })
+<     await page.goto(url, { waitUntil: 'networkidle' })
+<     await page.evaluate(() => document.fonts.ready)
+<     const sentence = page.getByText('3 things need verification and 1 year of accounts is missing.').filter({ visible: true })
+<     const box = await sentence.evaluate((el) => ({ bottom: Math.round(el.getBoundingClientRect().bottom), cut: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 }))
+<     report((await sentence.count()) === 1 && !box.cut && box.bottom <= height, `${width}x${height}: the whole missing-data sentence is on the first screen (ends at ${box.bottom})`)
+<     const link = page.getByRole('link', { name: 'See what needs verification' })
+<     report((await link.count()) === 1 && (await link.evaluate((el) => el.getBoundingClientRect().bottom)) <= height, `${width}x${height}: so is its link`)
+<     report((await page.getByText(/^In 2024-25 it made/).evaluate((el) => el.getBoundingClientRect().bottom)) <= height, `${width}x${height}: and the latest result`)
+<     report((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${width}x${height}: no horizontal scroll`)
+<     if (shots) await page.screenshot({ path: `${shots}/opening-${width}.png` })
+<     await page.close()
+<   }
+< }
+< 
+< await openings()
+< 
+< // The development preview must not be part of the built site. The local server answers any unknown address with the story page.
+< const unknown = await (await browser.newContext()).newPage()
+< await unknown.goto(`${url}design-system.html`, { waitUntil: 'networkidle' })
+< report(!existsSync('dist/design-system.html') && (await unknown.title()).startsWith('Tarangini') && (await unknown.getByRole('radio', { name: 'Exact' }).count()) === 0, 'the design-system preview is not in the production build')
+< await unknown.context().close()
+< 
+< await journeys('desktop', { viewport: { width: 1280, height: 800 } })
+< await journeys('phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+< 
+< await browser.close()
+< console.log(problems ? `${problems} problem(s)` : 'all checks passed')
+< process.exit(problems ? 1 : 0)
+---
+> import { createRequire as __cr } from 'node:module'
+> const __req = __cr('file:///[PROJECT_FOLDER]/package.json')
+> const __pw = __req('playwright-core')
+> const ENGINE = process.env.ENGINE ?? 'chromium'
+> const BASE = '[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/browsers'
+> const chromium = ENGINE === 'firefox' ? __pw.firefox : ENGINE === 'webkit' ? __pw.webkit : __pw.chromium
+> const LAUNCH = ENGINE === 'firefox' ? { executablePath: BASE + '/firefox-1589/firefox/firefox.exe', timeout: 60000 }
+>   : ENGINE === 'webkit' ? { executablePath: BASE + '/webkit-2413/Playwright.exe', timeout: 60000 }
+>   : { channel: 'msedge' }
+> const { AxeBuilder } = __req('@axe-core/playwright')
+> // Whole journeys through the integrated page, on a desktop and a phone, in the installed Microsoft Edge.
+> // Start the server first: npm run build && npm run preview
+> // Run: node scripts/qa/check-journeys.mjs [screenshotDir]
+> import { existsSync } from 'node:fs'
+> 
+> const url = 'http://localhost:4173/'
+> const shots = process.argv[2]
+> const browser = await chromium.launch(LAUNCH)
+> let problems = 0
+> const report = (ok, message) => {
+>   if (!ok) problems++
+>   console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`)
+> }
+> 
+> async function journeys(name, options) {
+>   const context = await browser.newContext({ ...options, reducedMotion: 'reduce' })
+>   const phone = !!options.hasTouch
+>   const logs = []
+>   const open = async (target = url) => {
+>     const page = await context.newPage()
+>     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+>     page.on('pageerror', (e) => logs.push(e.message))
+>     await page.goto(target, { waitUntil: 'networkidle' })
+>     await page.locator('#money .recharts-surface').nth(2).waitFor()
+>     return page
+>   }
+>   const check = (ok, message) => report(ok, `${name}: ${message}`)
+>   const press = (locator) => (phone ? locator.tap() : locator.click())
+>   const settle = (page) => page.waitForTimeout(350)
+>   const scrollY = (page) => page.evaluate(() => Math.round(window.scrollY))
+>   const panel = (page) => page.locator('#money [data-panel] h3').textContent()
+>   const focusedText = (page) => page.evaluate(() => document.activeElement?.textContent ?? '')
+>   const onScreen = (locator) => locator.first().evaluate((el) => el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0)
+>   const openRecords = (page) => page.locator('#filings button[aria-expanded="true"]')
+>   const record = (page) => page.locator('#filings [id^="record-"]:visible').first()
+>   const finding = (page, code) => page.locator(`li[id^="finding-${code}"]`)
+>   const has = (text, ...parts) => parts.every((part) => text.replaceAll('\u00a0', ' ').includes(part))
+>   /** The classification heading a finding is listed under. */
+>   const groupOf = (page, code) => finding(page, code).evaluate((li) => li.closest('ul').parentElement.querySelector('h3').textContent)
+>   /** What a source reference shows once opened, or '' while it is closed. */
+>   const sourcePanel = async (page, button) => {
+>     const target = page.locator(`[id="${await button.getAttribute('aria-controls')}"]`)
+>     return (await target.isVisible()) ? target.innerText() : ''
+>   }
+>   const noSideScroll = async (page, where) => check((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `no horizontal scroll (${where})`)
+> 
+>   // 1. A first visit: who, how it is doing, and what to be careful about. Phones are checked in `openings`.
+>   let page = await open()
+>   if (!phone) {
+>     for (const [what, locator] of [
+>       ['the company name', page.locator('h1')],
+>       ['the latest result', page.getByText(/^In 2024-25 it made/)],
+>       ['the direction', page.getByText(/^Revenue up 76\.3%/)],
+>       ['what needs verification', page.getByText('3 things need verification and 1 year of accounts is missing.').filter({ visible: true })],
+>     ]) check(await onScreen(locator), `first screen shows ${what}`)
+>   }
+>   const order = await page.locator('main section[id]').evaluateAll((list) => list.map((s) => s.id).filter((id) => ['money', 'events', 'checks', 'filings', 'method', 'summing-up'].includes(id)))
+>   check(order.join() === 'money,events,checks,filings,method,summing-up', `sections are in reading order (${order.join(' > ')})`)
+>   if (shots) {
+>     await page.screenshot({ path: `${shots}/${name}-first-screen.png` })
+>     await page.screenshot({ path: `${shots}/${name}-full.png`, fullPage: true })
+>   }
+> 
+>   // 2. Chart to source filing, and back again.
+>   await press(page.locator('#money rect[data-year="2022-23"]').first())
+>   await settle(page)
+>   check((await panel(page)) === '2022-23', 'a chart column selects its year')
+>   const figures = await page.locator('#money [data-panel]').innerText()
+>   check(has(figures, '₹6,38,00,000', '₹54,00,000'), 'the panel shows revenue and profit in rupees')
+>   check(has(figures, 'Filed as 6.38 crores', 'Filed as 0.54 crores'), 'and the numbers and unit as filed')
+>   if (!phone) {
+>     await page.locator('#money rect[data-year="2022-23"]').nth(2).hover()
+>     const tip = await page.locator('#money figure').nth(2).innerText()
+>     check(has(tip, '₹54,00,000 of ₹6,38,00,000', 'Filing S1204'), 'the margin tooltip shows what was divided, and the filing')
+>   }
+>   const sourceButton = page.locator('#money [data-panel]').getByRole('button', { name: /S1204/ })
+>   await press(sourceButton)
+>   check(has(await sourcePanel(page, sourceButton), '"crores"', '6.38', 'Revenue ₹6,38,00,000, profit ₹54,00,000'), 'the source opens with filed and converted values')
+>   const show = page.locator('#money [data-panel]').getByRole('link', { name: 'Show in all filings' })
+>   await show.scrollIntoViewIfNeeded()
+>   let before = await scrollY(page)
+>   await press(show)
+>   await settle(page)
+>   check((await openRecords(page).count()) === 1 && (await focusedText(page)).includes('S1204'), 'the source link opens and focuses the filing')
+>   await page.goBack()
+>   await settle(page)
+>   check(Math.abs((await scrollY(page)) - before) < 5 && (await panel(page)) === '2022-23', `Back returns to the chart and year (${before} → ${await scrollY(page)})`)
+>   check((await focusedText(page)).includes('Show in all filings'), 'Back returns the keyboard to the link that was followed')
+>   await press(show)
+>   await settle(page)
+>   const detail = await record(page).innerText()
+>   check(has(detail, 'As filed', '"crores"', 'Read by this page', '29 Oct 2023', '₹6,38,00,000'), 'the record shows original fields beside what was read from them')
+>   await page.locator('input[value="2018-19"]').check()
+>   await press(record(page).getByRole('link', { name: 'Revenue and profit for 2022-23' }))
+>   await settle(page)
+>   check((await panel(page)) === '2022-23' && (await onScreen(page.locator('#money-title'))), 'the record leads back to its year in the charts')
+>   const events = page.locator('#money [data-panel]').getByRole('link', { name: /events? this year/ })
+>   await press(events)
+>   await settle(page)
+>   check(await onScreen(page.locator('#events-2022-23')), '"events this year" leads to the timeline')
+>   await press(openRecords(page).first())
+>   check((await openRecords(page).count()) === 0, 'an opened record can be closed again')
+>   await page.close()
+> 
+>   // 3. The missing year.
+>   page = await open()
+>   await page.locator('input[value="2020-21"]').check()
+>   check(await page.locator('#money [data-panel]').getByText('No figures').isVisible(), 'the missing year has no figures, not zeros')
+>   const gap = finding(page, 'missing-year')
+>   await press(gap.locator('summary'))
+>   check((await gap.innerText()).includes('never shown as zero'), 'its finding says it is not zero')
+>   await press(gap.getByRole('link', { name: /See 2020.21 in the charts/ }))
+>   await settle(page)
+>   check((await panel(page)) === '2020-21', 'the finding leads back to the year')
+>   check((await groupOf(page, 'missing-year')) === 'Missing information', 'it is classified as missing information')
+>   const map = page.locator('#checks table:visible')
+>   // Eight years of accounts and three annual returns; every other cell must not be a link.
+>   check((await map.locator('a').count()) === 11, 'the record map links only the cells that have a filing')
+>   await press(map.locator('a[href="#filing-S1129"]'))
+>   await settle(page)
+>   check((await focusedText(page)).includes('S1129'), 'a record map cell opens its filing')
+>   await noSideScroll(page, 'missing year')
+>   await page.close()
+> 
+>   // 4. The revised accounts.
+>   page = await open()
+>   await page.locator('input[value="2021-22"]').check()
+>   await press(page.locator('#money [data-panel] summary'))
+>   const changed = await page.locator('#money [data-panel] details').innerText()
+>   check(has(changed, 'First filed: revenue ₹4,02,90,000, profit ₹31,50,000', 'Revised: revenue ₹4,12,90,000, profit ₹29,80,000', 'S1166'), 'the year shows both sets of figures and the original filing')
+>   check((await groupOf(page, 'revised-accounts')) === 'Confirmed in the records', 'the revision is classified as confirmed')
+>   await press(finding(page, 'revised-accounts').locator('summary'))
+>   await press(finding(page, 'revised-accounts').getByRole('button', { name: /S1171/ }))
+>   await press(finding(page, 'revised-accounts').getByRole('link', { name: 'Show in all filings' }).first())
+>   await settle(page)
+>   check((await record(page).innerText()).includes('Replaces S1166'), 'the revised filing says what it replaces')
+>   await press(record(page).locator('a[href^="#row-"]').first())
+>   await settle(page)
+>   check((await focusedText(page)).includes('S1166') && (await openRecords(page).count()) === 2, 'and links to the original, which says it was replaced')
+>   await page.close()
+> 
+>   // 5. The unusual year, from the timeline.
+>   page = await open()
+>   const entry = page.locator('#event-results-2023-24')
+>   await press(entry.locator('summary'))
+>   check((await entry.innerText()).includes('Why it matters'), 'the timeline entry explains why it matters')
+>   const supporting = entry.getByRole('button', { name: /S1239/ })
+>   check((await sourcePanel(page, supporting)) === '', 'the supporting filing starts closed')
+>   await press(supporting)
+>   check(has(await sourcePanel(page, supporting), '"lakhs"', '8.91', 'Revenue ₹8,91,000, profit ₹77,000'), 'it opens in place with its filed value and unit')
+>   const link = entry.getByRole('link', { name: 'Show in all filings' })
+>   await link.scrollIntoViewIfNeeded()
+>   before = await scrollY(page)
+>   await press(link)
+>   await settle(page)
+>   await page.goBack()
+>   await settle(page)
+>   check(Math.abs((await scrollY(page)) - before) < 5 && (await entry.evaluate((d) => d.open)), 'Back returns to the open timeline entry')
+>   await press(finding(page, 'scale-outlier').locator('summary'))
+>   check((await finding(page, 'scale-outlier').innerText()).includes('does not prove'), 'the finding leaves the cause open')
+>   check((await groupOf(page, 'scale-outlier')) === 'Needs verification', 'it is classified as needing verification')
+>   await noSideScroll(page, 'unusual year')
+>   await page.close()
+> 
+>   // 6 and 7. The loan finding, to a filing, to the finding again.
+>   page = await open()
+>   const loan = finding(page, 'loan-order')
+>   await press(loan.locator('summary'))
+>   check((await loan.innerText()).includes('two separate loans'), 'the loan finding offers both explanations')
+>   check((await groupOf(page, 'loan-order')) === 'Needs verification', 'it is classified as needing verification, not confirmed')
+>   check((await loan.getByRole('button', { name: /S1190|S1102/ }).count()) === 2, 'and cites both affected records')
+>   await press(loan.getByRole('button', { name: /S1190/ }))
+>   const toFiling = loan.getByRole('link', { name: 'Show in all filings' }).first()
+>   await toFiling.scrollIntoViewIfNeeded()
+>   before = await scrollY(page)
+>   await press(toFiling)
+>   await settle(page)
+>   check((await record(page).innerText()).includes('Loan repaid before it was registered'), 'the filing names the finding')
+>   await page.goBack()
+>   await settle(page)
+>   check(Math.abs((await scrollY(page)) - before) < 5 && (await loan.locator('details').evaluate((d) => d.open)), 'Back returns to the open finding')
+>   await press(toFiling)
+>   await settle(page)
+>   await press(record(page).locator('a[href^="#finding-loan"]'))
+>   await settle(page)
+>   check(await page.evaluate(() => document.activeElement?.closest('li')?.id.startsWith('finding-loan-order') ?? false), 'the filing links back to the finding')
+>   await page.close()
+> 
+>   // A repeated filing: each row says which one is counted.
+>   page = await open(`${url}#filing-S1081`)
+>   await settle(page)
+>   const repeats = await page.locator('#filings [id^="record-"]:visible').allInnerTexts()
+>   check(repeats.length === 2 && repeats.filter((t) => t.includes('Counted once')).length === 1 && repeats.filter((t) => t.includes('The other one is counted')).length === 1, 'a repeated filing is explained on both rows')
+>   const fromRecord = page.locator('#filings [id^="record-"]:visible a[href^="#event-"]').first()
+>   await press(fromRecord)
+>   await settle(page)
+>   check((await page.locator('#events details[open]').count()) === 1, 'a record leads back to the timeline entry that used it')
+>   await press(page.locator('#summing-up').getByRole('link', { name: 'See the detail' }))
+>   await settle(page)
+>   check(await page.evaluate(() => document.activeElement?.id === 'checks-title'), '"See the detail" in the summing up leads to the findings')
+>   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+>   check((await page.locator('details:not([open])').count()) === 0, 'printing opens every folded section')
+>   await page.close()
+> 
+>   // The address and the figures agree after Back and Forward.
+>   page = await open(`${url}?year=2018-19`)
+>   await press(page.locator('#money table a[href="#filing-S1129"]').first())
+>   await settle(page)
+>   await page.locator('input[value="2022-23"]').check()
+>   await page.goBack()
+>   await settle(page)
+>   check((await panel(page)) === '2018-19' && page.url().endsWith('?year=2018-19'), 'Back restores the year in the address')
+>   await page.goForward()
+>   await settle(page)
+>   check((await panel(page)) === '2022-23' && page.url().includes('year=2022-23'), 'Forward restores it again')
+>   await page.close()
+> 
+>   // Direct links, as someone would share them.
+>   for (const [hash, target] of [
+>     ['#checks', '#checks-title'],
+>     ['#money', '#money-title'],
+>     ['#finding-scale-outlier-17', '#finding-scale-outlier-17 details[open]'],
+>     ['#event-results-2023-24', '#event-results-2023-24[open]'],
+>     ['#events-2019-20', '#events-2019-20'],
+>     ['#filing-S1171', '#filings button[aria-expanded="true"]'],
+>     ['#summing-up', '#summing-up-title'],
+>   ]) {
+>     page = await open(url + hash)
+>     await page.waitForTimeout(600)
+>     check((await page.locator(target).count()) > 0 && (await onScreen(page.locator(target))), `direct link ${hash} arrives`)
+>     await page.close()
+>   }
+> 
+>   // Ctrl, Shift and middle clicks open a new tab and leave this one where it was.
+>   if (!phone) {
+>     for (const how of ['Control', 'Shift', 'middle']) {
+>       page = await open()
+>       await press(finding(page, 'missing-year').locator('summary'))
+>       const toCharts = finding(page, 'missing-year').getByRole('link', { name: /See 2020.21 in the charts/ })
+>       const startYear = await panel(page)
+>       const popup = context.waitForEvent('page', { timeout: 5000 }).catch(() => null)
+>       await toCharts.click(how === 'middle' ? { button: 'middle' } : { modifiers: [how] })
+>       const opened = await popup
+>       await settle(page)
+>       check((await panel(page)) === startYear && !new URL(page.url()).searchParams.has('year'), `${how}-click leaves this tab on ${startYear}`)
+>       check(opened !== null, `${how}-click opens a new tab`)
+>       if (opened) {
+>         await opened.waitForLoadState('networkidle')
+>         const shown = await opened.locator('#money [data-panel] h3').first().textContent({ timeout: 10000 }).catch(() => '')
+>         check(shown === '2020-21', `and that tab shows 2020-21 (${shown})`)
+>         await opened.close()
+>       }
+>       await page.close()
+>     }
+>   }
+> 
+>   // 9. Information that is not there.
+>   page = await open(`${url}#filing-S9999`)
+>   await settle(page)
+>   check((await page.locator('#filings [role="alert"]').innerText()).includes('no filing “S9999”'), 'a link to a filing that does not exist says so')
+>   check(await onScreen(page.locator('#filings [role="alert"]')), 'and takes the reader to the list')
+>   await page.close()
+> 
+>   // A filter chosen before an unknown link must not hide records under a message that says all are listed.
+>   page = await open(`${url}#filing-S9999`)
+>   await settle(page)
+>   await page.getByLabel('Filing type').selectOption({ index: 1 })
+>   check((await page.locator('#filings [role="alert"]').count()) === 0, 'choosing a filing type clears the "no filing" message')
+>   await page.evaluate(() => (location.hash = '#filing-S9998'))
+>   await settle(page)
+>   const [shownCount, totalCount] = (await page.locator('#filings p[role="status"]').first().innerText()).match(/\d+/g).map(Number)
+>   check((await page.getByLabel('Filing type').inputValue()) === 'All types' && shownCount === totalCount, `another unknown link lists every record again (${shownCount} of ${totalCount})`)
+>   await page.close()
+> 
+>   // A very long ID in the address must wrap, not widen the page.
+>   page = await open(`${url}#filing-${'S'.repeat(200)}`)
+>   await settle(page)
+>   await noSideScroll(page, 'a 200-character filing ID in the address')
+>   check((await page.locator('#filings [role="alert"]').count()) === 1, 'and it is still reported as not in the data')
+>   await page.close()
+> 
+>   const broken = await context.newPage()
+>   await broken.route('**/Charts-*.js', (route) => route.abort())
+>   await broken.goto(url, { waitUntil: 'networkidle' })
+>   check(await broken.getByText('The chart could not load. Here are the figures.').isVisible(), 'a chart that cannot load leaves a table')
+>   await broken.close()
+> 
+>   // 8. The whole page, everything open.
+>   page = await open()
+>   await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+>   const closed = page.locator('button[aria-expanded="false"]:visible')
+>   while (await closed.count()) await closed.first().click()
+>   await noSideScroll(page, 'everything open')
+>   const axe = await new AxeBuilder({ page }).analyze()
+>   check(axe.violations.length === 0, `axe (${axe.violations.map((v) => `${v.id} ×${v.nodes.length}`).join(', ') || 'no violations'})`)
+> 
+>   check(logs.length === 0, `console clean ${logs.join(' | ')}`)
+>   await context.close()
+> }
+> 
+> /* Heights are those of common phones at each width. */
+> async function openings() {
+>   for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
+>     const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true })
+>     await page.goto(url, { waitUntil: 'networkidle' })
+>     await page.evaluate(() => document.fonts.ready)
+>     const sentence = page.getByText('3 things need verification and 1 year of accounts is missing.').filter({ visible: true })
+>     const box = await sentence.evaluate((el) => ({ bottom: Math.round(el.getBoundingClientRect().bottom), cut: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 }))
+>     report((await sentence.count()) === 1 && !box.cut && box.bottom <= height, `${width}x${height}: the whole missing-data sentence is on the first screen (ends at ${box.bottom})`)
+>     const link = page.getByRole('link', { name: 'See what needs verification' })
+>     report((await link.count()) === 1 && (await link.evaluate((el) => el.getBoundingClientRect().bottom)) <= height, `${width}x${height}: so is its link`)
+>     report((await page.getByText(/^In 2024-25 it made/).evaluate((el) => el.getBoundingClientRect().bottom)) <= height, `${width}x${height}: and the latest result`)
+>     report((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${width}x${height}: no horizontal scroll`)
+>     if (shots) await page.screenshot({ path: `${shots}/opening-${width}.png` })
+>     await page.close()
+>   }
+> }
+> 
+> await openings()
+> 
+> // The development preview must not be part of the built site. The local server answers any unknown address with the story page.
+> const unknown = await (await browser.newContext()).newPage()
+> await unknown.goto(`${url}design-system.html`, { waitUntil: 'networkidle' })
+> report(!existsSync('dist/design-system.html') && (await unknown.title()).startsWith('Tarangini') && (await unknown.getByRole('radio', { name: 'Exact' }).count()) === 0, 'the design-system preview is not in the production build')
+> await unknown.context().close()
+> 
+> await journeys('desktop', { viewport: { width: 1280, height: 800 } })
+> await journeys('phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+> 
+> await browser.close()
+> console.log(problems ? `${problems} problem(s)` : 'all checks passed')
+> process.exit(problems ? 1 : 0)
+// Compares the figures on the built page with the source file, working them out again from scratch.
+// Nothing is imported from src/, so a mistake in the engine cannot agree with itself.
+// Start the server first: npm run build && npm run preview
+// Run: node scripts/qa/check-figures.mjs
+import { readFileSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+
+const url = 'http://localhost:4173/'
+const source = JSON.parse(readFileSync(new URL('../../data/raw/filings.json', import.meta.url), 'utf8'))
+const records = source.filings
+
+/* ---- The expected values, from the source file alone ---- */
+
+const places = { rupees: 0, lakhs: 5, crores: 7 }
+const rupees = (value, unit) => {
+  const [whole, fraction = ''] = String(Math.abs(value)).split('.')
+  return Math.sign(value) * Number(whole + fraction.padEnd(places[unit], '0'))
+}
+const minus = (number) => (number < 0 ? '−' : '')
+const indian = (digits) => (digits.length <= 3 ? digits : `${digits.slice(0, -3).replace(/\B(?=(\d\d)+(?!\d))/g, ',')},${digits.slice(-3)}`)
+const exact = (value) => `${minus(value)}₹${indian(String(Math.abs(value)))}`
+const trim = (number) => String(Number(number.toFixed(2)))
+const short = (value) => {
+  const size = Math.abs(value)
+  const text = size >= 1e7 ? `${trim(size / 1e7)} crore` : size >= 1e5 ? `${trim(size / 1e5)} lakh` : indian(String(size))
+  return `${minus(value)}₹${text}`
+}
+const percent = (ratio) => `${minus(ratio)}${(Math.abs(ratio) * 100).toFixed(1)}%`
+const day = (filed) => {
+  const [y, m, d] = filed.includes('/') ? filed.split('/').reverse() : filed.split('-')
+  return `${Number(d)} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`
+}
+const iso = (filed) => (filed.includes('/') ? filed.split('/').reverse().join('-') : filed)
+
+const accounts = records.filter((r) => r.form === 'Accounts')
+const span = accounts.map((r) => Number(r.financial_year.slice(0, 4)))
+const names = Array.from({ length: Math.max(...span) - Math.min(...span) + 1 }, (_, i) => {
+  const start = Math.min(...span) + i
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`
+})
+const years = names.map((year) => {
+  const versions = accounts.filter((r) => r.financial_year === year)
+  const chosen = versions.find((r) => r.note === 'Revised') ?? versions.sort((a, b) => iso(a.filed).localeCompare(iso(b.filed))).at(-1)
+  if (!chosen) return { year, revenue: null, profit: null, margin: null }
+  const [revenue, profit] = [rupees(chosen.revenue, chosen.unit), rupees(chosen.profit, chosen.unit)]
+  return { year, chosen, revenue, profit, margin: profit / revenue, revised: chosen.note === 'Revised' }
+})
+// Doubtful: revenue at least ten times away from the reported years on both sides.
+const reported = years.filter((y) => y.chosen)
+reported.forEach((y, i) => {
+  const [before, after] = [reported[i - 1], reported[i + 1]]
+  const far = (other) => other && (y.revenue * 10 <= other.revenue || y.revenue >= other.revenue * 10)
+  y.doubtful = !!(far(before) && far(after))
+})
+
+/* ---- The page ---- */
+
+const browser = await chromium.launch({ channel: 'msedge' })
+let problems = 0
+const report = (ok, message) => {
+  if (!ok) problems++
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`)
+}
+const plain = (text) => (text ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim()
+/** Reports every expected piece that the text does not contain. */
+const contains = (text, parts, what) => {
+  const missing = parts.filter((part) => !plain(text).includes(part))
+  report(!missing.length, `${what}${missing.length ? `: missing ${missing.join(' | ')} in "${plain(text).slice(0, 220)}"` : ''}`)
+}
+
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
+const logs = []
+page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+page.on('pageerror', (e) => logs.push(e.message))
+await page.goto(url, { waitUntil: 'networkidle' })
+await page.locator('#money .recharts-surface').nth(2).waitFor()
+const figure = (i) => page.locator('#money figure').nth(i)
+
+// 1. Each year: panel, chart readouts and the spoken sentence.
+for (const y of years) {
+  await page.locator(`input[value="${y.year}"]`).check()
+  await page.waitForFunction((name) => [...document.querySelectorAll('#money [data-readout]')].every((el) => el.textContent.startsWith(name)), y.year)
+  const panel = await page.locator('#money [data-panel]').innerText()
+  const readouts = (await page.locator('#money [data-readout]').allTextContents()).map(plain)
+  const spoken = plain(await page.locator('#money [aria-live="polite"]').textContent())
+  if (!y.chosen) {
+    contains(panel, [y.year, 'No figures', 'Missing information'], `${y.year} panel says there are no figures`)
+    report(!/₹|%/.test(panel), `${y.year} panel shows no amount or percentage`)
+    report(readouts.join('|') === `${y.year}: no accounts|${y.year}: no accounts|${y.year}: no margin`, `${y.year} readouts say there are no accounts (${readouts.join('; ')})`)
+    report(spoken === `${y.year}: no accounts in the data`, `${y.year} is announced as having no accounts`)
+    continue
+  }
+  const { revenue, profit, margin, chosen } = y
+  contains(panel, [
+    `Revenue ${short(revenue)} ${exact(revenue)} Filed as ${chosen.revenue} ${chosen.unit}`,
+    `${profit < 0 ? 'Loss' : 'Profit'} ${short(Math.abs(profit))} ${exact(profit)} Filed as ${chosen.profit} ${chosen.unit}`,
+    `Profit margin (calculated) ${percent(margin)}`,
+    chosen.id,
+  ], `${y.year} panel: revenue, profit, margin, filed values and ${chosen.id}`)
+  const note = y.doubtful ? ', needs verification' : y.revised ? ', revised' : ''
+  const expected = [`${y.year}: ${short(revenue)}${note}`, `${y.year}: ${profit < 0 ? 'loss of ' : ''}${short(Math.abs(profit))}${note}`, `${y.year}: ${percent(margin)}${note}`]
+  report(readouts.join('|') === expected.join('|'), `${y.year} chart readouts (${readouts.join('; ')})`)
+  contains(spoken, [`revenue ${short(revenue)}, ${profit < 0 ? 'loss' : 'profit'} ${short(Math.abs(profit))}`], `${y.year} announcement`)
+}
+
+// 2. The drawn charts: bar heights and dot positions are in proportion to the figures.
+const centre = (box) => box.x + box.width / 2
+for (const [i, measure] of [[0, 'revenue'], [1, 'profit']]) {
+  const columns = await figure(i).locator('rect[data-year]').evaluateAll((list) => list.map((el) => ({ year: el.dataset.year, ...el.getBoundingClientRect().toJSON() })))
+  const bars = await figure(i).locator('.recharts-bar path.recharts-rectangle').evaluateAll((list) => list.map((el) => el.getBoundingClientRect().toJSON()))
+  const zero = await figure(i).locator('.recharts-reference-line line').first().evaluate((el) => el.getBoundingClientRect().y)
+  const placed = bars.map((bar) => ({ bar, y: years.find((v) => v.year === columns.find((c) => centre(bar) >= c.x && centre(bar) < c.x + c.width)?.year) }))
+  report(placed.length === reported.length && placed.every((p) => p.y?.chosen), `${measure} chart draws one bar for each year with accounts, none for the missing year (${placed.length})`)
+  const scale = Math.max(...placed.map((p) => p.bar.height)) / Math.max(...reported.map((y) => Math.abs(y[measure])))
+  const wrong = placed.filter(({ bar, y }) => {
+    const height = Math.max(Math.abs(y[measure]) * scale, 3)
+    const above = bar.y + bar.height / 2 < zero + 1
+    return Math.abs(bar.height - height) > 2 || above !== y[measure] > 0
+  })
+  report(!wrong.length, `${measure} chart: heights follow the figures, losses hang below zero ${wrong.map((p) => `${p.y.year} ${p.bar.height.toFixed(1)}px`).join(', ')}`)
+}
+{
+  const dots = await figure(2).locator('.recharts-line-dots circle').evaluateAll((list) => list.map((el) => ({ x: Number(el.getAttribute('cx')), y: Number(el.getAttribute('cy')) })))
+  const sorted = dots.sort((a, b) => a.x - b.x)
+  report(sorted.length === reported.length, `margin chart has a point for each year with accounts (${sorted.length})`)
+  const [low, high] = [reported.reduce((a, b) => (b.margin < a.margin ? b : a)), reported.reduce((a, b) => (b.margin > a.margin ? b : a))]
+  const [a, b] = [sorted[reported.indexOf(low)], sorted[reported.indexOf(high)]]
+  const slope = (b.y - a.y) / (high.margin - low.margin)
+  report(slope < 0 && sorted.every((dot, i) => Math.abs(a.y + (reported[i].margin - low.margin) * slope - dot.y) < 1.5), 'margin chart: points follow the margins')
+}
+
+// 3. Tooltips name the value, the number as filed and the filing.
+for (const [i, measure] of [[0, 'revenue'], [1, 'profit'], [2, 'margin']]) {
+  const wrong = []
+  for (const y of years) {
+    const column = figure(i).locator(`rect[data-year="${y.year}"]`)
+    await column.scrollIntoViewIfNeeded()
+    await column.hover()
+    const tip = figure(i).locator('.recharts-tooltip-wrapper')
+    await tip.getByText(`Year ${y.year}`).waitFor({ timeout: 3000 }).catch(() => {})
+    const text = plain(await tip.innerText().catch(() => ''))
+    const parts = !y.chosen
+      ? [`Year ${y.year}`, measure === 'margin' ? 'No margin' : 'No accounts in the data']
+      : measure === 'margin'
+        ? [`Year ${y.year}`, percent(y.margin), `${exact(y.profit)} of ${exact(y.revenue)}`, `Filing ${y.chosen.id}`]
+        : [`Year ${y.year}`, short(y[measure]), exact(y[measure]), `Filed as ${y.chosen[measure]} ${y.chosen.unit}`, `Filing ${y.chosen.id}`]
+    if (!parts.every((part) => text.includes(part))) wrong.push(`${y.year}: "${text}"`)
+  }
+  report(!wrong.length, `${measure} tooltips agree with the source for all ${years.length} years ${wrong.slice(0, 2).join(' ')}`)
+}
+await page.mouse.move(0, 0)
+
+// 4. The figures table and the change table.
+await page.locator('#money summary', { hasText: 'View as table' }).click()
+const rows = (await page.locator('#money [role="region"] tbody tr').evaluateAll((list) => list.map((tr) => [...tr.children].map((c) => c.innerText)))).map((r) => r.map(plain))
+report(rows.length === years.length, `the figures table has a row for each of ${years.length} years`)
+for (const [i, y] of years.entries()) {
+  const expected = y.chosen
+    ? [y.year, short(y.revenue), short(y.profit), percent(y.margin), y.chosen.id, y.doubtful ? 'Needs verification' : y.revised ? 'Revised' : '']
+    : [y.year, '—', '—', '—', '—', 'Missing information']
+  const got = (rows[i] ?? []).map((cell) => cell.replace(/^Filing /, '').replace(/—\s*No figure/, '—'))
+  report(got.join('|') === expected.join('|'), `table row ${y.year}: ${got.join(' | ')}`)
+}
+const changes = (await page.locator('table[aria-labelledby="changes-title"] tbody tr').allInnerTexts()).map(plain)
+for (const [i, y] of years.slice(1).entries()) {
+  const before = years[i]
+  const usable = (v) => v.chosen && !v.doubtful
+  const parts = [y.year]
+  if (usable(y) && usable(before)) {
+    const growth = (y.revenue - before.revenue) / before.revenue
+    parts.push(`${growth > 0 ? 'Up' : 'Down'} ${percent(Math.abs(growth))}`)
+    const move = y.profit - before.profit
+    const amount = short(Math.abs(move))
+    parts.push(before.profit <= 0 && y.profit > 0 ? `Loss to profit, up ${amount}` : before.profit >= 0 && y.profit < 0 ? `Profit to loss, down ${amount}` : `${move > 0 ? 'Up' : 'Down'} ${amount}`)
+  } else parts.push('Not compared')
+  const text = changes[i] ?? ''
+  report(parts.every((part) => text.includes(part)) && (parts[1] !== 'Not compared' || !/%|₹/.test(text)), `change to ${y.year}: ${text}`)
+}
+
+// 5. Headline sentences.
+const latest = reported.at(-1)
+const earlier = reported.filter((y) => !y.doubtful).at(-2)
+const losses = reported.filter((y) => y.profit < 0).map((y) => y.year)
+contains(await page.locator('main').innerText(), [
+  `In ${latest.year} it made ${short(latest.profit)} profit on ${short(latest.revenue)} of revenue.`,
+  `About ₹${Math.round(latest.margin * 100)} of every ₹100 was profit.`,
+  `Revenue up ${percent(latest.revenue / earlier.revenue - 1)} over two years, from ${short(earlier.revenue)} in ${earlier.year}.`,
+  `Profit in ${reported.length - losses.length} of ${reported.length} reported years. Losses in ${losses.join(' and ')}.`,
+], 'opening: latest result, margin, direction and profit record')
+
+// 6. The timeline's figures and events.
+const timeline = await page.locator('#events').evaluate((el) => el.textContent)
+for (const y of reported) {
+  const entry = await page.locator(`#event-results-${y.year}`).evaluate((el) => el.textContent)
+  const result = y.profit >= 0 ? `made a profit of ${short(y.profit)}` : `made a loss of ${short(-y.profit)}`
+  contains(entry, [`Revenue was ${short(y.revenue)} and the company ${result}.`], `timeline ${y.year}`)
+}
+const one = (form) => records.find((r) => r.form === form)
+const allotment = one('Share allotment')
+contains(timeline, [
+  `capital of ${short(one('Incorporation').capital_inr)}`,
+  `${indian(String(allotment.shares))} shares were issued. That is about ${short(Math.round(allotment.raised_inr / allotment.shares))} a share (calculated).`,
+  `${short(allotment.raised_inr)} raised by issuing shares`,
+  `A ${short(one('Loan registered').amount_inr)} loan is registered`,
+  `A ${short(one('Loan repaid').amount_inr)} loan is recorded as repaid`,
+], 'timeline: capital, shares and loans')
+const holders = records.filter((r) => r.form === 'Annual return').map((r) => r.shareholders)
+contains(timeline, [`Shareholders go from ${holders[0]} to ${holders.at(-1)}`], 'timeline: shareholders')
+const days = Math.round((Date.parse(iso(one('Loan registered').filed)) - Date.parse(iso(one('Loan repaid').filed))) / 864e5)
+contains(await page.locator('#checks').evaluate((el) => el.textContent), [`${days} days before`, `Revenue is filed as ${short(years.find((y) => y.doubtful).revenue)}`], 'findings: the loan gap in days and the doubtful revenue')
+
+// 7. Record map: a link for every year that has the record, and no other.
+const linked = await page.locator('#checks table:visible a').evaluateAll((list) => list.map((a) => a.getAttribute('href').replace('#filing-', '')))
+const mapped = [...reported.map((y) => y.chosen.id), ...records.filter((r) => r.form === 'Annual return').map((r) => r.id)]
+report(linked.sort().join() === mapped.sort().join(), `record map links exactly the ${mapped.length} filings behind its cells`)
+
+// 8. The filing list: every record, newest first, shown exactly as filed.
+const asFiled = (record) => Object.entries(record).map(([key, value]) => `${key}=${JSON.stringify(value)}`).join(';')
+const fields = (locator) => locator.evaluate((dl) => [...dl.children].map((row) => `${row.querySelector('dt').textContent}=${row.querySelector('dd').textContent}`).join(';'))
+const newest = records.map((record, index) => ({ record, index })).sort((a, b) => iso(b.record.filed).localeCompare(iso(a.record.filed)) || b.index - a.index)
+const buttons = page.locator('#filings li > button')
+report((await buttons.count()) === records.length, `the list has all ${records.length} records`)
+const listProblems = []
+for (const [i, { record, index }] of newest.entries()) {
+  const button = buttons.nth(i)
+  const label = plain(await button.textContent())
+  const expected = [day(record.filed), record.form, record.id, record.financial_year ?? '—']
+  if ((await button.getAttribute('id')) !== `row-${index}` || !expected.every((part) => label.includes(part))) listProblems.push(`row ${index + 1}: "${label}"`)
+  await button.click()
+  const panel = page.locator(`#record-${index}`)
+  if ((await fields(panel.locator('dl').first())) !== asFiled(record)) listProblems.push(`row ${index + 1} fields differ`)
+  if (record.unit) {
+    const text = plain(await panel.innerText())
+    for (const part of [`Revenue in rupees ${exact(rupees(record.revenue, record.unit))}`, `Profit in rupees ${exact(rupees(record.profit, record.unit))}`]) {
+      if (!text.includes(part)) listProblems.push(`row ${index + 1} lacks "${part}"`)
+    }
+  }
+  await button.click()
+}
+report(!listProblems.length, `each row is in order and shows its record as filed, with rupee values ${listProblems.slice(0, 3).join('; ')}`)
+
+// 9. Every source reference on the page opens the records it names.
+await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+const references = page.locator('button[aria-expanded]', { hasText: 'Source filing' })
+const count = await references.count()
+const wrong = []
+for (let i = 0; i < count; i++) {
+  const button = references.nth(i)
+  const id = plain(await button.locator('[translate="no"]').textContent())
+  if ((await button.getAttribute('aria-expanded')) === 'false') await button.click()
+  const shown = await page.locator(`[id="${await button.getAttribute('aria-controls')}"] dl`).all()
+  const matching = records.filter((r) => r.id === id)
+  const got = await Promise.all(shown.map(fields))
+  if (!matching.length || got.join('~') !== matching.map(asFiled).join('~')) wrong.push(id)
+}
+report(count > 0 && !wrong.length, `all ${count} source references open the records they name, as filed ${wrong.slice(0, 4).join(', ')}`)
+const prose = await page.locator('main').evaluate((main) => {
+  const copy = main.cloneNode(true)
+  copy.querySelectorAll('dl, svg').forEach((el) => el.remove())
+  return copy.textContent
+})
+report(!/NaN|undefined|Infinity|\[object|₹0(?![.,\d])/.test(prose), 'no broken or zero-filled value anywhere in the text')
+
+report(logs.length === 0, `console clean ${logs.slice(0, 3).join(' | ')}`)
+await browser.close()
+console.log(problems ? `${problems} problem(s)` : 'all checks passed')
+process.exit(problems ? 1 : 0)

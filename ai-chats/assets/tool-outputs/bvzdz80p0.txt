@@ -1,0 +1,1206 @@
+import { useEffect, useState } from 'react'
+import { Checks } from './components/story/Checks'
+import { Closing } from './components/story/Closing'
+import { Filings } from './components/story/Filings'
+import { Footer } from './components/story/Footer'
+import { Header } from './components/story/Header'
+import { Method } from './components/story/Method'
+import { Money } from './components/story/Money'
+import { Opening } from './components/story/Opening'
+import { Timeline } from './components/story/Timeline'
+import { story } from './data/story'
+
+const initialYear = () => {
+  const requested = new URLSearchParams(window.location.search).get('year')
+  return story.years.some((y) => y.year === requested) ? requested! : (story.latest?.year ?? story.years.at(-1)?.year ?? '')
+}
+
+export function App() {
+  const [year, setYear] = useState(initialYear)
+
+  const selectYear = (next: string) => {
+    setYear(next)
+    const url = new URL(window.location.href)
+    url.searchParams.set('year', next)
+    window.history.replaceState(null, '', url)
+  }
+
+  // Printing should include what is folded away.
+  useEffect(() => {
+    const openAll = () => document.querySelectorAll('details').forEach((details) => (details.open = true))
+    window.addEventListener('beforeprint', openAll)
+    return () => window.removeEventListener('beforeprint', openAll)
+  }, [])
+
+  return (
+    <>
+      <a href="#main" className="sr-only rounded-control bg-page p-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-10">
+        Skip to content
+      </a>
+      <Header />
+      <main id="main">
+        <Opening />
+        <Money selected={year} onSelect={selectYear} />
+        <Timeline />
+        <Checks />
+        <Closing />
+        <Filings />
+        <Method />
+      </main>
+      <Footer />
+    </>
+  )
+}
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { App } from './App'
+import './styles/app.css'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+export const cx = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(' ')
+const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
+const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const rupeesExact = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+
+/** Short form for reading: ₹11.25 crore, ₹18.4 lakh. A space that cannot wrap joins number and unit. */
+export function formatInrShort(rupees: number): string {
+  const size = Math.abs(rupees)
+  const sign = rupees < 0 ? '−' : ''
+  if (size >= 1e7) return `${sign}₹${number.format(size / 1e7)}\u00a0crore`
+  if (size >= 1e5) return `${sign}₹${number.format(size / 1e5)}\u00a0lakh`
+  return `${sign}₹${number.format(size)}`
+}
+
+/** Full figure with Indian digit grouping, for tables and evidence. */
+export function formatInrExact(rupees: number): string {
+  return rupeesExact.format(rupees).replace('-', '−')
+}
+
+export function formatDate(isoDate: string): string {
+  return date.format(new Date(`${isoDate}T00:00:00Z`))
+}
+import { Component, type ReactNode } from 'react'
+import { FiguresTable } from './FiguresTable'
+
+export class ChartBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <div role="alert">
+        <p className="mb-3 text-ink">The chart could not load. Here are the figures.</p>
+        <FiguresTable />
+      </div>
+    )
+  }
+}
+import { story } from '../../data/story'
+import { YearBars } from '../chart/YearBars'
+
+/** Loaded on demand: the charting library is the largest part of the page. */
+export default function Charts({ selected, onSelect }: { selected: string; onSelect: (year: string) => void }) {
+  const data = (key: 'revenue' | 'profit') => story.years.map((y) => ({ year: y.year, value: y[key], flagged: y.status === 'check' }))
+  const shared = { selected, onSelect, syncId: 'years', standalone: false }
+  return (
+    <div className="space-y-6">
+      <YearBars title="Revenue" tone="revenue" data={data('revenue')} {...shared} />
+      <YearBars title="Profit or loss" tone="profit" data={data('profit')} {...shared} />
+    </div>
+  )
+}
+import { ChevronDown } from 'lucide-react'
+import { story } from '../../data/story'
+import type { Issue } from '../../services/narrative/types'
+import { StatusBadge } from '../ui/Badge'
+import { SourceList } from '../ui/SourceRef'
+import { RecordMap } from './RecordMap'
+import { Section } from './Section'
+
+const summaryStyle = 'flex min-h-14 list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden'
+const chevron = <ChevronDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-muted group-open:rotate-180" strokeWidth={1.6} />
+
+function IssueItem({ issue }: { issue: Issue }) {
+  const parts = [
+    ['What we see', issue.see],
+    ['Why it matters', issue.matters],
+    ['What this page does', issue.handling],
+    ['To confirm', issue.confirm],
+  ] as const
+  return (
+    <li className="border-b border-line">
+      <details className="group">
+        <summary className={summaryStyle}>
+          <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-medium text-ink">{issue.title}</span>
+            <StatusBadge status={issue.status} />
+          </span>
+          {chevron}
+        </summary>
+        <dl className="max-w-(--width-reading) space-y-3 pb-4">
+          {parts.map(([term, text]) => (
+            <div key={term}>
+              <dt className="t-small font-semibold text-ink">{term}</dt>
+              <dd className="t-small">{text}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="pb-4">
+          <SourceList ids={issue.sources} />
+        </div>
+      </details>
+    </li>
+  )
+}
+
+export function Checks() {
+  return (
+    <Section id="checks" title="Check before relying on this" tinted intro="Some records disagree or are missing. Nothing has been corrected or filled in.">
+      <RecordMap />
+      <ul className="mt-8 border-t border-line">
+        {story.issues.map((issue) => (
+          <IssueItem key={issue.id} issue={issue} />
+        ))}
+        <li className="border-b border-line">
+          <details className="group">
+            <summary className={summaryStyle}>
+              <span className="font-medium text-ink">Smaller notes ({story.notes.length})</span>
+              {chevron}
+            </summary>
+            <ul className="max-w-(--width-reading) space-y-4 pb-4">
+              {story.notes.map((note) => (
+                <li key={note.title}>
+                  <p className="t-small font-semibold text-ink">{note.title}</p>
+                  <p className="t-small mb-2">{note.text}</p>
+                  <SourceList ids={note.sources} showDate={false} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </Section>
+  )
+}
+import { story } from '../../data/story'
+import { KeepYears } from '../ui/KeepYears'
+import { Section } from './Section'
+
+const Points = ({ items }: { items: string[] }) => (
+  <ul className="mt-2 list-disc space-y-2 pl-5 marker:text-muted">
+    {items.map((item) => (
+      <li key={item}>
+        <KeepYears text={item} />
+      </li>
+    ))}
+  </ul>
+)
+
+export function Closing() {
+  const { facts, reading, checkFirst } = story.closing
+  return (
+    <Section id="summing-up" title="Summing up" width="reading">
+      <h3 className="t-subtitle">What the filings show</h3>
+      <Points items={facts} />
+
+      <h3 className="t-subtitle mt-8">Our reading</h3>
+      {reading.map((line) => (
+        <p key={line} className="mt-2">
+          <KeepYears text={line} />
+        </p>
+      ))}
+
+      {checkFirst.length > 0 && (
+        <>
+          <h3 className="t-subtitle mt-8">Before relying on the trend, check</h3>
+          <Points items={checkFirst} />
+          <p className="mt-3">
+            <a href="#checks" className="hit-area t-small font-medium" onClick={() => requestAnimationFrame(() => document.getElementById('checks-title')?.focus())}>
+              See the detail
+            </a>
+          </p>
+        </>
+      )}
+    </Section>
+  )
+}
+import { story } from '../../data/story'
+import type { YearView } from '../../services/narrative/types'
+import { formatInrShort } from '../../lib/format'
+
+const statusWords: Record<YearView['status'], string> = { asFiled: '', check: 'Needs checking', revised: 'Revised', missing: 'Not in the data' }
+const money = (value: number | null) => (value === null ? '—' : formatInrShort(value))
+
+export function FiguresTable() {
+  return (
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Revenue and profit table">
+      <table className="t-small w-full border-collapse">
+        <thead>
+          <tr className="border-b border-line-input text-muted">
+            {['Year', 'Revenue', 'Profit or loss', 'Filing', 'Note'].map((heading, i) => (
+              <th key={heading} scope="col" className={`py-2 pr-3 font-medium last:pr-0 ${i === 1 || i === 2 ? 'text-right' : 'text-left'}`}>
+                {heading}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {story.years.map((year) => (
+            <tr key={year.year} className="border-b border-line align-top">
+              <th scope="row" className="py-2 pr-3 text-left font-normal whitespace-nowrap">{year.year}</th>
+              <td className="t-num py-2 pr-3 text-right text-ink">{money(year.revenue)}</td>
+              <td className="t-num py-2 pr-3 text-right text-ink">{money(year.profit)}</td>
+              <td className="py-2 pr-3 font-mono text-xs">{year.filing ? <a href={`#filing-${year.filing}`}>{year.filing}</a> : '—'}</td>
+              <td className="py-2">{statusWords[year.status]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+import { ChevronDown } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { filingRows, inRupees } from '../../data/filings'
+import { story } from '../../data/story'
+import { cx } from '../../lib/cx'
+import { formatDate } from '../../lib/format'
+import { Select } from '../ui/Fields'
+import { RawFields } from '../ui/RawFields'
+import { Section } from './Section'
+
+const ALL = 'All types'
+const types = [ALL, ...new Set(filingRows.map((row) => row.form))]
+const newestFirst = [...filingRows].sort((a, b) => b.filedOn.localeCompare(a.filedOn) || b.index - a.index)
+
+const columns = 'md:grid-cols-[7rem_minmax(0,1fr)_5rem_4rem_minmax(0,11rem)_1rem]'
+
+export function Filings() {
+  const [type, setType] = useState(ALL)
+  const [open, setOpen] = useState<ReadonlySet<number>>(new Set())
+  const [target, setTarget] = useState<{ index: number; at: number } | null>(null)
+
+  // A link to #filing-ID, from anywhere on the page or from the address bar, opens that record.
+  useEffect(() => {
+    const show = (hash: string) => {
+      const matches = filingRows.filter((row) => `#filing-${row.id}` === hash)
+      if (!matches.length) return
+      setType(ALL)
+      setOpen((current) => new Set([...current, ...matches.map((row) => row.index)]))
+      setTarget({ index: matches.at(-1)!.index, at: Date.now() })
+    }
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element).closest?.('a[href^="#filing-"]')
+      if (link) show(link.getAttribute('href')!)
+    }
+    const onHash = () => show(window.location.hash)
+    onHash()
+    document.addEventListener('click', onClick)
+    window.addEventListener('hashchange', onHash)
+    return () => {
+      document.removeEventListener('click', onClick)
+      window.removeEventListener('hashchange', onHash)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!target) return
+    const row = document.getElementById(`row-${target.index}`)
+    row?.scrollIntoView({ block: 'center' })
+    row?.focus({ preventScroll: true })
+  }, [target])
+
+  const shown = newestFirst.filter((row) => type === ALL || row.form === type)
+
+  const toggle = (index: number) =>
+    setOpen((current) => {
+      const next = new Set(current)
+      if (!next.delete(index)) next.add(index)
+      return next
+    })
+
+  return (
+    <Section id="filings" title="All filings" intro="Every record in the source file, newest first, including the repeated and replaced ones.">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="w-full max-w-64 print:hidden">
+          <Select label="Filing type" name="type" value={type} onChange={(event) => setType(event.target.value)} options={types} />
+        </div>
+        <p role="status" className="t-caption">
+          Showing {shown.length} of {filingRows.length} records
+        </p>
+      </div>
+
+      <div aria-hidden="true" className={cx('t-caption mt-4 hidden gap-3 border-b border-line-input pb-2 md:grid', columns)}>
+        <span>Filed</span>
+        <span>Form</span>
+        <span>Year</span>
+        <span>Filing</span>
+        <span>Note</span>
+      </div>
+      <ul className="mt-4 border-t border-line md:mt-0 md:border-t-0">
+        {shown.map((row) => {
+          const expanded = open.has(row.index)
+          return (
+            <li key={row.index} className="border-b border-line">
+              <button
+                type="button"
+                id={`row-${row.index}`}
+                aria-expanded={expanded}
+                aria-controls={`record-${row.index}`}
+                onClick={() => toggle(row.index)}
+                className={cx('t-small grid min-h-12 w-full scroll-mt-4 grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-2 text-left hover:bg-surface', columns)}
+              >
+                <span className="t-num order-3 text-muted md:order-none md:text-body">{formatDate(row.filedOn)}</span>
+                <span className="order-1 font-medium text-ink md:order-none">{row.form}</span>
+                <span className="t-num order-4 text-right text-muted md:order-none md:text-left md:text-body">{row.financialYear ?? '—'}</span>
+                <span className="order-2 text-right font-mono text-xs md:order-none md:text-left" translate="no">{row.id}</span>
+                <span className="order-5 col-span-2 text-check md:order-none md:col-span-1">{story.filingNotes.get(row.index) ?? ''}</span>
+                <ChevronDown aria-hidden="true" className={cx('order-2 col-start-3 row-start-1 size-4 text-muted md:order-none md:col-start-auto md:row-start-auto', expanded && 'rotate-180')} strokeWidth={1.6} />
+              </button>
+              <div id={`record-${row.index}`} hidden={!expanded} className="pb-4">
+                <div className="rounded-field bg-surface p-3">
+                  <p className="t-small font-semibold text-ink">As filed</p>
+                  <RawFields record={row.raw} />
+                  {inRupees(row) && <p className="t-caption mt-2">In rupees (calculated): {inRupees(row)}</p>}
+                </div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
+  )
+}
+import { fictionalNote } from '../../data/filings'
+
+export function Footer() {
+  return (
+    <footer className="bg-footer text-footer-text">
+      <div className="container-story py-10">
+        <p className="t-subtitle text-footer-strong!">{fictionalNote}</p>
+        <p className="t-small mt-2 max-w-(--width-reading)">
+          This is a take-home project built for FileSure’s hiring process. It is not an official FileSure page and should not be used for any decision about a real company.
+        </p>
+        <p className="t-small mt-4">
+          <a href="https://careers.filesure.in/public/data/filings.json" className="hit-area text-footer-strong! underline">
+            Source data (JSON)
+          </a>
+        </p>
+      </div>
+    </footer>
+  )
+}
+export function Header() {
+  return (
+    <header className="border-b border-line">
+      <div className="container-page flex h-15 items-center gap-3">
+        <img src="/filesure-logo.png" alt="FileSure" width={164} height={24} className="h-6 w-auto" />
+        <span aria-hidden="true" className="h-5 w-px bg-line" />
+        <span className="t-small font-medium text-ink">Company story</span>
+      </div>
+    </header>
+  )
+}
+import { Section } from './Section'
+
+const rules = [
+  ['Money', 'Accounts are filed in rupees, lakhs or crores. We convert each to rupees and keep the original beside it. 1 lakh is ₹1,00,000 and 1 crore is ₹1,00,00,000.'],
+  ['Years', 'A financial year is taken to run from April to March. The data does not say so.'],
+  ['Revisions', 'When accounts are revised we use the newer figures and keep the older ones visible.'],
+  ['Repeats', 'A filing listed twice is counted once. Both rows stay in the list.'],
+  ['Growth', 'We do not give one-year growth across a missing year or a figure that needs checking.'],
+  ['Profit', 'The data does not say whether profit is before or after tax.'],
+  ['Dates', '“Filed” is when a record reached the register, not when the event happened.'],
+]
+
+export function Method() {
+  return (
+    <Section id="method" title="How we read these filings" width="reading">
+      <dl className="divide-y divide-line">
+        {rules.map(([term, text]) => (
+          <div key={term} className="grid gap-x-6 py-3 first:pt-0 sm:grid-cols-[6rem_minmax(0,1fr)]">
+            <dt className="t-small font-semibold text-ink">{term}</dt>
+            <dd className="t-small">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  )
+}
+import { lazy, Suspense } from 'react'
+import { story } from '../../data/story'
+import { formatInrShort } from '../../lib/format'
+import { ChartBoundary } from './ChartBoundary'
+import { FiguresTable } from './FiguresTable'
+import { Section } from './Section'
+import { YearPanel } from './YearPanel'
+import { YearPicker } from './YearPicker'
+
+const Charts = lazy(() => import('./Charts'))
+
+function ChartPlaceholder() {
+  return (
+    <div role="status" className="space-y-6">
+      <span className="sr-only">Loading charts…</span>
+      {[0, 1].map((i) => (
+        <div key={i} className="h-72 rounded-field bg-surface md:h-80" />
+      ))}
+    </div>
+  )
+}
+
+export function Money({ selected, onSelect }: { selected: string; onSelect: (year: string) => void }) {
+  const year = story.years.find((y) => y.year === selected) ?? story.years.at(-1)
+  if (!year) return null
+  const spoken =
+    year.revenue === null || year.profit === null
+      ? `${year.year}: no accounts in the data`
+      : `${year.year}: revenue ${formatInrShort(year.revenue)}, ${year.profit < 0 ? 'loss' : 'profit'} ${formatInrShort(Math.abs(year.profit))}`
+
+  return (
+    <Section id="money" title="Revenue and profit" intro={story.headline.moneyIntro}>
+      <p aria-live="polite" className="sr-only">
+        {spoken}
+      </p>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
+        <div className="min-w-0 space-y-4">
+          <ChartBoundary>
+            <Suspense fallback={<ChartPlaceholder />}>
+              <Charts selected={selected} onSelect={onSelect} />
+            </Suspense>
+          </ChartBoundary>
+          <YearPicker value={selected} onChange={onSelect} />
+        </div>
+        <YearPanel year={year} />
+      </div>
+      <details className="mt-6">
+        <summary className="hit-area t-small inline-block font-medium text-action hover:underline">View as table</summary>
+        <div className="mt-3">
+          <FiguresTable />
+        </div>
+      </details>
+    </Section>
+  )
+}
+import { CircleHelp, IndianRupee, TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { companyName } from '../../data/filings'
+import { story } from '../../data/story'
+import { formatDate, formatInrShort } from '../../lib/format'
+import { Badge } from '../ui/Badge'
+import { SourceList, SourceRef } from '../ui/SourceRef'
+
+function Answer({ icon: Icon, label, text, children }: { icon: LucideIcon; label: string; text: string; children?: ReactNode }) {
+  return (
+    <div className="min-w-0 py-4 md:py-0">
+      <dt className="flex items-center gap-2 text-sm text-muted">
+        <Icon aria-hidden="true" className="size-4" strokeWidth={1.6} />
+        {label}
+      </dt>
+      <dd className="mt-2">
+        <p className="text-ink">{text}</p>
+        {children && <div className="mt-3">{children}</div>}
+      </dd>
+    </div>
+  )
+}
+
+export function Opening() {
+  const { headline, latest } = story
+  const { revenue, profit, filing, year } = latest ?? { revenue: null, profit: null, filing: null, year: '' }
+
+  return (
+    <>
+      <div className="container-story pt-8 md:pt-16">
+        <h1 className="t-title" translate="no">{companyName}</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+          {headline.incorporated && <span>Incorporated {formatDate(headline.incorporated)}</span>}
+          <Badge>Fictional company and figures</Badge>
+        </div>
+
+        {revenue !== null && profit !== null && (
+          <>
+            <p className="t-display mt-8 max-w-3xl md:mt-10">
+              In {year} it {profit >= 0 ? 'made' : 'lost'} <span className="whitespace-nowrap">{formatInrShort(Math.abs(profit))}</span>
+              {profit >= 0 ? ' profit on ' : ' on '}
+              <span className="whitespace-nowrap">{formatInrShort(revenue)}</span> of revenue.
+            </p>
+            <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2">
+              {profit > 0 && headline.marginPerHundred !== null && <p className="t-lead">About ₹{headline.marginPerHundred} of every ₹100 was profit.</p>}
+              {filing && <SourceRef id={filing} />}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="container-story py-8 md:py-12">
+        <h2 className="sr-only">At a glance</h2>
+        <dl className="grid divide-y divide-line border-t border-line pt-2 md:grid-cols-3 md:gap-8 md:divide-y-0 md:pt-6">
+          <Answer icon={headline.rising ? TrendingUp : TrendingDown} label="Direction" text={headline.direction ?? 'There are not two comparable years to show a direction.'}>
+            <SourceList ids={headline.directionSources} showDate={false} />
+          </Answer>
+          <Answer icon={IndianRupee} label="Profit record" text={headline.profitRecord}>
+            <a href="#money" className="hit-area text-sm font-medium">
+              See year by year
+            </a>
+          </Answer>
+          <Answer icon={CircleHelp} label="The records" text={headline.records}>
+            <a href="#checks" className="hit-area text-sm font-medium" onClick={() => requestAnimationFrame(() => document.getElementById('checks-title')?.focus())}>
+              See what needs checking
+            </a>
+          </Answer>
+        </dl>
+      </div>
+    </>
+  )
+}
+import { CircleHelp, FilePenLine, Minus, Square, type LucideIcon } from 'lucide-react'
+import { story } from '../../data/story'
+import type { MapState } from '../../services/narrative/types'
+import { cx } from '../../lib/cx'
+
+const states: Record<MapState, { icon: LucideIcon; word: string; style: string }> = {
+  filed: { icon: Square, word: 'Filed', style: 'bg-action-soft text-action [&_svg]:fill-current' },
+  revised: { icon: FilePenLine, word: 'Revised', style: 'bg-action-soft text-action' },
+  check: { icon: CircleHelp, word: 'Needs checking', style: 'bg-check-soft text-check' },
+  absent: { icon: Minus, word: 'Not in the data', style: 'text-muted' },
+}
+
+const { recordMap, years } = story
+
+type Cell = (typeof recordMap)[number]['cells'][number]
+
+function Mark({ cell, label }: { cell: Cell; label: string }) {
+  const { icon: Icon, word, style } = states[cell.state]
+  const box = cx('mx-auto flex size-11 items-center justify-center rounded-control', style)
+  const icon = <Icon aria-hidden="true" className="size-4" strokeWidth={1.8} />
+  return cell.filing ? (
+    <a href={`#filing-${cell.filing}`} className={cx(box, 'hover:outline-1 hover:outline-action')} title={`${word}: ${cell.filing}`}>
+      {icon}
+      <span className="sr-only">
+        {label} {cell.year}: {word}, filing {cell.filing}
+      </span>
+    </a>
+  ) : (
+    <span className={box} title={word}>
+      {icon}
+      <span className="sr-only">{word}</span>
+    </span>
+  )
+}
+
+export function RecordMap() {
+  return (
+    <figure>
+      <figcaption className="t-subtitle">Which years have records</figcaption>
+
+      {/* Wide screens: years across. Phones: years down, so nothing scrolls sideways. */}
+      <table className="mt-3 hidden w-full table-fixed border-collapse md:table">
+        <thead>
+          <tr>
+            <td className="w-32" />
+            {years.map((y) => (
+              <th key={y.year} scope="col" className="t-caption pb-1 font-normal">{y.year}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {recordMap.map((row) => (
+            <tr key={row.label}>
+              <th scope="row" className="t-small text-left font-medium text-ink">{row.label}</th>
+              {row.cells.map((cell) => (
+                <td key={cell.year} className="p-0.5">
+                  <Mark cell={cell} label={row.label} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <table className="mt-3 w-full border-collapse md:hidden">
+        <thead>
+          <tr>
+            <th scope="col" className="t-caption text-left font-normal">Year</th>
+            {recordMap.map((row) => (
+              <th key={row.label} scope="col" className="t-caption font-normal">{row.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {years.map((y, i) => (
+            <tr key={y.year}>
+              <th scope="row" className="t-small t-num text-left font-normal">{y.year}</th>
+              {recordMap.map((row) => (
+                <td key={row.label} className="p-0.5">
+                  <Mark cell={row.cells[i]!} label={row.label} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <ul className="t-caption mt-3 flex flex-wrap gap-x-4 gap-y-1" aria-label="Key">
+        {Object.values(states).map(({ icon: Icon, word, style }) => (
+          <li key={word} className="flex items-center gap-1.5">
+            <span className={cx('flex size-5 items-center justify-center rounded-control', style)}>
+              <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.8} />
+            </span>
+            {word}
+          </li>
+        ))}
+      </ul>
+    </figure>
+  )
+}
+import type { ReactNode } from 'react'
+import { cx } from '../../lib/cx'
+
+export function Section({
+  id,
+  title,
+  intro,
+  width = 'story',
+  tinted = false,
+  children,
+}: {
+  id: string
+  title: string
+  intro?: ReactNode
+  width?: 'reading' | 'story'
+  tinted?: boolean
+  children: ReactNode
+}) {
+  return (
+    <section aria-labelledby={`${id}-title`} id={id} className={cx('border-t border-line py-(--section-gap)', tinted && 'bg-surface')}>
+      <div className={width === 'reading' ? 'container-reading' : 'container-story'}>
+        <h2 id={`${id}-title`} tabIndex={-1} className="t-headline scroll-mt-4">
+          {title}
+        </h2>
+        {intro && <p className="mt-2 max-w-(--width-reading)">{intro}</p>}
+        <div className="mt-6">{children}</div>
+      </div>
+    </section>
+  )
+}
+import { Building2, ChevronDown, CircleDashed, Coins, FilePenLine, IndianRupee, Landmark, Users, type LucideIcon } from 'lucide-react'
+import { useRef } from 'react'
+import { story } from '../../data/story'
+import type { Category, Chapter, EventKind, StoryEvent } from '../../services/narrative/types'
+import { cx } from '../../lib/cx'
+import { StatusBadge } from '../ui/Badge'
+import { Button } from '../ui/Button'
+import { KeepYears } from '../ui/KeepYears'
+import { SourceList } from '../ui/SourceRef'
+import { Section } from './Section'
+
+const icons: Record<EventKind, LucideIcon> = {
+  start: Building2,
+  results: IndianRupee,
+  shares: Coins,
+  loan: Landmark,
+  directors: Users,
+  shareholders: Users,
+  revision: FilePenLine,
+  gap: CircleDashed,
+}
+
+/* Word, colour and fill differ, so the four kinds never depend on colour alone. */
+const categories: Record<Category, { word: string; marker: string }> = {
+  milestone: { word: 'Milestone', marker: 'border-ink bg-ink text-page' },
+  financial: { word: 'Money', marker: 'border-revenue bg-page text-revenue' },
+  corporate: { word: 'People and ownership', marker: 'border-line-input bg-surface-strong text-body' },
+  concern: { word: 'Check this', marker: 'border-flag bg-check-soft text-check border-dashed' },
+}
+
+function Marker({ category, icon: Icon }: { category: Category; icon: LucideIcon }) {
+  return (
+    <span className={cx('relative flex size-8 shrink-0 items-center justify-center rounded-pill border', categories[category].marker)}>
+      <Icon aria-hidden="true" className="size-4" strokeWidth={1.7} />
+    </span>
+  )
+}
+
+function Entry({ event, anchor }: { event: StoryEvent; anchor?: string }) {
+  return (
+    <li id={anchor} className="relative flex scroll-mt-4 gap-3 pb-2 before:absolute before:top-8 before:bottom-0 before:left-4 before:w-px before:bg-line last:before:hidden sm:gap-4">
+      <span className="mt-2">
+        <Marker category={event.category} icon={icons[event.kind]} />
+      </span>
+      <details className="group min-w-0 flex-1">
+        <summary className="flex list-none items-start gap-3 rounded-field px-2 py-2 transition-colors duration-(--motion-hover) hover:bg-surface [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 flex-1">
+            <span className="t-caption block">
+              {categories[event.category].word}. {event.when}
+            </span>
+            <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-semibold text-ink">{event.title}</span>
+              {event.status && <StatusBadge status={event.status} />}
+            </span>
+            <span className="t-small mt-1 block">{event.what}</span>
+          </span>
+          <ChevronDown aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted group-open:rotate-180" strokeWidth={1.6} />
+        </summary>
+        <div className="reveal space-y-3 px-2 pt-1 pb-4">
+          <div>
+            <p className="t-small font-semibold text-ink">Why it matters</p>
+            <p className="t-small">{event.why}</p>
+          </div>
+          {event.context && (
+            <div>
+              <p className="t-small font-semibold text-ink">{event.kind === 'results' ? 'The year in figures' : 'Same year'}</p>
+              <p className="t-small">{event.context}</p>
+            </div>
+          )}
+          <SourceList ids={event.sources} />
+        </div>
+      </details>
+    </li>
+  )
+}
+
+function ChapterBlock({ chapter, anchors }: { chapter: Chapter; anchors: ReadonlyMap<string, string> }) {
+  return (
+    <section aria-labelledby={`${chapter.id}-title`} id={chapter.id} className="mt-10 scroll-mt-4">
+      <h3 id={`${chapter.id}-title`} className="t-title">
+        {chapter.title}
+      </h3>
+      <p className="t-small mt-1 text-muted">
+        <span className="t-num">{chapter.period}.</span> <KeepYears text={chapter.intro} />
+      </p>
+      <ol className="mt-4">
+        {chapter.events.map((event) => (
+          <Entry key={event.key} event={event} anchor={anchors.get(event.key)} />
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+// The first entry of each year is where "events this year" links land.
+const anchors = new Map<string, string>()
+const seen = new Set<string>()
+for (const event of story.chapters.flatMap((chapter) => chapter.events)) {
+  if (!seen.has(event.year)) anchors.set(event.key, `events-${event.year}`)
+  seen.add(event.year)
+}
+
+export function Timeline() {
+  const list = useRef<HTMLDivElement>(null)
+  const setAll = (open: boolean) => list.current?.querySelectorAll('details').forEach((details) => (details.open = open))
+
+  return (
+    <Section id="events" title="The story, year by year" width="reading">
+      <div className="space-y-3">
+        {story.opening.map((paragraph) => (
+          <p key={paragraph} className="t-lead">
+            <KeepYears text={paragraph} />
+          </p>
+        ))}
+      </div>
+      <p className="t-small mt-4 text-muted">
+        Each entry’s first lines are what the filings say. “Why it matters” is our explanation. A year’s results appear at the end of that year; everything else on the date it was filed.
+      </p>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <nav aria-label="Chapters" className="flex flex-wrap gap-x-4 gap-y-2">
+          {story.chapters.map((chapter) => (
+            <a key={chapter.id} href={`#${chapter.id}`} className="hit-area t-small font-medium">
+              {chapter.title}
+            </a>
+          ))}
+        </nav>
+        <div className="flex gap-2">
+          <Button variant="ghost" onClick={() => setAll(true)}>
+            Open all
+          </Button>
+          <Button variant="ghost" onClick={() => setAll(false)}>
+            Close all
+          </Button>
+        </div>
+      </div>
+
+      <div ref={list}>
+        {story.chapters.map((chapter) => (
+          <ChapterBlock key={chapter.id} chapter={chapter} anchors={anchors} />
+        ))}
+      </div>
+    </Section>
+  )
+}
+import { story } from '../../data/story'
+import type { YearView } from '../../services/narrative/types'
+import { formatInrExact, formatInrShort } from '../../lib/format'
+import { StatusBadge } from '../ui/Badge'
+import { Card } from '../ui/Card'
+import { SourceRef } from '../ui/SourceRef'
+
+export function YearPanel({ year }: { year: YearView }) {
+  const { revenue, profit, filing, status, original } = year
+  const eventCount = story.chapters.flatMap((chapter) => chapter.events).filter((event) => event.year === year.year).length
+  const margin = revenue && profit !== null ? (profit / revenue) * 100 : null
+
+  return (
+    <Card className="lg:min-h-[28rem]">
+      <h3 className="t-title">{year.year}</h3>
+      <p className="t-caption">Year ending March {Number(year.year.slice(0, 4)) + 1}</p>
+      {status !== 'asFiled' && (
+        <div className="mt-2">
+          <StatusBadge status={status} />
+        </div>
+      )}
+
+      {revenue !== null && profit !== null ? (
+        <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-1">
+          <div>
+            <dt className="t-small text-muted">Revenue</dt>
+            <dd className="t-title t-num">{formatInrShort(revenue)}</dd>
+          </div>
+          <div>
+            <dt className="t-small text-muted">{profit < 0 ? 'Loss' : 'Profit'}</dt>
+            <dd className={profit < 0 ? 't-title t-num text-loss!' : 't-title t-num'}>{formatInrShort(Math.abs(profit))}</dd>
+          </div>
+          {margin !== null && (
+            <div>
+              <dt className="t-small text-muted">Profit margin (calculated)</dt>
+              <dd className="t-subtitle t-num">{margin.toFixed(1).replace('-', '−')}%</dd>
+            </div>
+          )}
+        </dl>
+      ) : (
+        <p className="t-title mt-4 text-muted!">No figures</p>
+      )}
+
+      <p className="t-small mt-4 text-ink">{year.sentence}</p>
+
+      {original && original.revenue !== null && original.profit !== null && revenue !== null && profit !== null && (
+        <details className="mt-3">
+          <summary className="hit-area t-small inline-block font-medium text-action">What changed</summary>
+          <p className="t-small mt-2">
+            First filed: revenue {formatInrExact(original.revenue)}, profit {formatInrExact(original.profit)}. Revised: revenue {formatInrExact(revenue)}, profit{' '}
+            {formatInrExact(profit)}.
+          </p>
+          <div className="mt-2">
+            <SourceRef id={original.filing} />
+          </div>
+        </details>
+      )}
+
+      <div className="mt-4 flex flex-col items-start gap-3">
+        {/* Keyed so an open record closes when the year changes. */}
+        {filing && <SourceRef key={filing} id={filing} />}
+        {eventCount > 0 && (
+          <a href={`#events-${year.year}`} className="hit-area t-small font-medium">
+            {eventCount === 1 ? '1 event this year' : `${eventCount} events this year`}
+          </a>
+        )}
+      </div>
+    </Card>
+  )
+}
+import { story } from '../../data/story'
+import { cx } from '../../lib/cx'
+
+export function YearPicker({ value, onChange }: { value: string; onChange: (year: string) => void }) {
+  return (
+    <fieldset className="print:hidden">
+      <legend className="t-small font-semibold text-ink">Choose a year</legend>
+      <div className="mt-2 grid grid-cols-5 gap-1 md:grid-cols-9">
+        {story.years.map((year) => (
+          <label
+            key={year.year}
+            className={cx(
+              'relative flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center rounded-control border text-sm leading-tight',
+              'transition-colors duration-(--motion-hover) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand',
+              year.year === value ? 'border-action bg-action-soft font-semibold text-action' : 'border-line text-body hover:border-line-input hover:bg-surface',
+              year.status === 'missing' && 'border-dashed',
+            )}
+          >
+            <input type="radio" name="year" value={year.year} checked={year.year === value} onChange={() => onChange(year.year)} className="absolute inset-0 cursor-pointer opacity-0" />
+            <span className="t-num">FY{year.year.slice(5)}</span>
+            {year.status === 'check' && (
+              <span className="text-xs font-semibold text-check">
+                <span aria-hidden="true">check</span>
+                <span className="sr-only">needs checking</span>
+              </span>
+            )}
+            {year.status === 'missing' && (
+              <span className="text-xs text-muted">
+                <span aria-hidden="true">n/a</span>
+                <span className="sr-only">no accounts</span>
+              </span>
+            )}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+import { ChevronDown, FileText } from 'lucide-react'
+import { useId, useState } from 'react'
+import { inRupees, rowsFor } from '../../data/filings'
+import { cx } from '../../lib/cx'
+import { formatDate } from '../../lib/format'
+import { RawFields } from './RawFields'
+
+/** The filing reference attached to a figure. Opens the original record in place. */
+export function SourceRef({ id, showDate = true }: { id: string; showDate?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  const rows = rowsFor(id)
+  const first = rows.at(-1)
+
+  if (!first) return <span className="t-caption">Filing {id} not found</span>
+
+  return (
+    <div className={cx('min-w-0', open && 'w-full')}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex min-h-7 items-center gap-1.5 rounded-control border border-line bg-page px-2 text-xs text-muted transition-colors duration-(--motion-hover) hover:border-action-soft-line hover:bg-action-soft hover:text-action pointer-coarse:min-h-11"
+      >
+        <FileText aria-hidden="true" className="size-3.5" strokeWidth={1.6} />
+        <span className="sr-only">Source filing</span>
+        <span className="font-mono font-medium" translate="no">
+          {id}
+        </span>
+        {showDate && <span>filed {formatDate(first.filedOn)}</span>}
+        <ChevronDown aria-hidden="true" className={cx('size-3.5', open && 'rotate-180')} strokeWidth={1.6} />
+      </button>
+      <div id={panelId} hidden={!open} className="mt-2 space-y-3 rounded-field border border-line bg-page p-3 text-left">
+        {rows.length > 1 && <p className="t-caption">This ID appears {rows.length} times in the data, with the same figures.</p>}
+        {rows.map((row) => (
+          <div key={row.index}>
+            <p className="t-small font-semibold text-ink">{row.form}, as filed</p>
+            <RawFields record={row.raw} />
+            {inRupees(row) && <p className="t-caption mt-2">In rupees (calculated): {inRupees(row)}</p>}
+          </div>
+        ))}
+        <a href={`#filing-${id}`} className="hit-area t-small inline-block font-medium">
+          Show in all filings
+        </a>
+      </div>
+    </div>
+  )
+}
+
+export function SourceList({ ids, showDate }: { ids: readonly string[]; showDate?: boolean }) {
+  if (!ids.length) return null
+  return (
+    <div className="flex flex-wrap items-start gap-2">
+      {ids.map((id) => (
+        <SourceRef key={id} id={id} showDate={showDate} />
+      ))}
+    </div>
+  )
+}
+/** A filing record exactly as it appears in the source file. */
+export function RawFields({ record }: { record: object }) {
+  return (
+    <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
+      {Object.entries(record).map(([key, value]) => (
+        <div key={key} className="col-span-2 grid grid-cols-subgrid">
+          <dt className="font-mono text-muted" translate="no">
+            {key}
+          </dt>
+          <dd className="font-mono break-words text-ink">{JSON.stringify(value)}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+import { useState } from 'react'
+import { Bar, BarChart, CartesianGrid, Rectangle, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, usePlotArea, XAxis, YAxis, ZIndexLayer, type BarShapeProps } from 'recharts'
+import { formatInrShort } from '../../lib/format'
+import { chart } from './chartTheme'
+
+export type BarDatum = { year: string; value: number | null; flagged?: boolean }
+
+const shortYear = (year: string) => `FY${year.slice(5)}`
+// Plotted in crore so the axis gets round steps; labels still format the exact rupee value.
+const axisLabel = (crore: number) => String(crore).replace('-', '−')
+
+function describe(value: number | null, flagged?: boolean) {
+  if (value === null) return 'No accounts in the data'
+  return `${formatInrShort(value)}${flagged ? ', needs checking' : ''}`
+}
+
+/*
+ * A full-height click target for each year. Recharts' own click state is empty when nothing was
+ * hovered first, which is what a tap on a phone does.
+ */
+function YearColumns({ years, onSelect }: { years: string[]; onSelect: (year: string) => void }) {
+  const plot = usePlotArea()
+  if (!plot) return null
+  const width = plot.width / years.length
+  return (
+    <ZIndexLayer zIndex={2000}>
+      {years.map((year, i) => (
+        <rect key={year} data-year={year} x={plot.x + i * width} y={plot.y} width={width} height={plot.height + 24} fill="transparent" onClick={() => onSelect(year)} />
+      ))}
+    </ZIndexLayer>
+  )
+}
+
+/** One measure per chart, one y-axis, in ₹ crore. A missing year keeps its slot and says so. */
+type Props = {
+  data: BarDatum[]
+  title: string
+  tone: 'revenue' | 'profit'
+  /** Highlights a year and lets a tap on any column choose it. */
+  selected?: string
+  onSelect?: (year: string) => void
+  /** Charts that share an id highlight the same year on hover. */
+  syncId?: string
+  /** Off when the page supplies its own notes and table. */
+  standalone?: boolean
+}
+
+// Tooltips are for pointers that hover; on touch a tap selects the year instead.
+const canHover = () => window.matchMedia('(hover: hover)').matches
+
+export function YearBars({ data, title, tone, selected, onSelect, syncId, standalone = true }: Props) {
+  // Below this plot width "FY17" labels touch each other, so they shorten to "’17".
+  const [narrow, setNarrow] = useState(false)
+  const plotted = data.map((point) => ({ ...point, crore: point.value === null ? null : point.value / 1e7 }))
+
+  const shape = ({ x, y, width, height, payload }: BarShapeProps) => {
+    const { value, flagged } = payload as BarDatum
+    if (value === null) return <g />
+    const fill = flagged ? 'url(#flag-hatch)' : value < 0 ? chart.loss : chart[tone]
+    // Recharts gives losses a negative height; normalise so corners round away from the zero line.
+    const top = Math.min(y, y + height)
+    const size = Math.max(Math.abs(height), 3)
+    const r = Math.min(chart.barRadius, size)
+    const barTop = value >= 0 && Math.abs(height) < 3 ? top + Math.abs(height) - size : top
+    return (
+      <g>
+        <Rectangle x={x} y={barTop} width={width} height={size} fill={fill} radius={value < 0 ? [0, 0, r, r] : [r, r, 0, 0]} />
+        {flagged && (
+          // A doubtful value can be too small to see, so it gets a marker above it.
+          <g aria-hidden="true">
+            <circle cx={x + width / 2} cy={barTop - 12} r={8} fill="var(--color-check-soft)" stroke={chart.flag} strokeWidth={1.5} />
+            <text x={x + width / 2} y={barTop - 8} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--color-check)">
+              ?
+            </text>
+          </g>
+        )}
+      </g>
+    )
+  }
+
+  return (
+    <figure className="min-w-0">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="t-subtitle">{title}</span>
+        <span className="t-caption">₹ crore, years ending March</span>
+      </figcaption>
+      <div className="mt-3 h-56 md:h-64">
+        <ResponsiveContainer width="100%" height="100%" onResize={(width) => setNarrow(width < 340)}>
+          <BarChart
+            data={plotted}
+            syncId={syncId}
+            accessibilityLayer={!onSelect}
+            style={onSelect && { cursor: 'pointer' }}
+            margin={{ top: 8, right: 0, bottom: 0, left: 0 }} title={`${title} by financial year`}>
+            <defs>
+              <pattern id="flag-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="6" fill="var(--color-check-soft)" />
+                <rect width="3" height="6" fill={chart.flag} />
+              </pattern>
+            </defs>
+            <CartesianGrid vertical={false} stroke={chart.grid} />
+            {selected && <ReferenceArea x1={selected} x2={selected} fill="var(--color-action-soft)" />}
+            <XAxis dataKey="year" tickFormatter={(year: string) => (narrow ? `’${year.slice(5)}` : shortYear(year))} tick={chart.axis} tickLine={false} axisLine={false} interval={0} />
+            <YAxis niceTicks="snap125" tickFormatter={axisLabel} tick={chart.axis} tickLine={false} axisLine={false} width={40} />
+            {data
+              .filter((point) => point.value === null)
+              .map((point) => (
+                <ReferenceArea
+                  key={point.year}
+                  x1={point.year}
+                  x2={point.year}
+                  fill="var(--color-surface)"
+                  stroke="var(--color-line-input)"
+                  strokeDasharray="4 3"
+                  label={{ value: 'n/a', fill: 'var(--color-text-muted)', fontSize: 12 }}
+                />
+              ))}
+            <ReferenceLine y={0} stroke="var(--color-line-input)" />
+            {canHover() && <Tooltip
+              cursor={{ fill: 'var(--color-surface-strong)' }}
+              content={({ active, payload }) => {
+                const point = payload?.[0]?.payload as BarDatum | undefined
+                if (!active || !point) return null
+                return (
+                  <div className="rounded-control border border-line bg-page px-3 py-2 text-xs shadow-pop">
+                    <p className="text-muted">Year {point.year}</p>
+                    <p className="t-num font-semibold text-ink">{describe(point.value, point.flagged)}</p>
+                  </div>
+                )
+              }}
+            />}
+            <Bar dataKey="crore" maxBarSize={chart.maxBarSize} shape={shape} isAnimationActive={false} />
+            {onSelect && <YearColumns years={data.map((point) => point.year)} onSelect={onSelect} />}
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      {/* Exceptions are written out, so they never depend on colour, hatching or hovering. */}
+      {standalone && <>
+      <ul className="t-caption mt-2 space-y-1">
+        {data
+          .filter((point) => point.value === null || point.flagged || (point.value ?? 0) < 0)
+          .map((point) => (
+            <li key={point.year}>
+              <span className="font-medium text-ink">{shortYear(point.year)}:</span> {describe(point.value, point.flagged)}
+              {(point.value ?? 0) < 0 && ' (loss)'}
+            </li>
+          ))}
+      </ul>
+      <details className="mt-3">
+        <summary className="hit-area t-small inline-block font-medium text-action hover:underline">View as table</summary>
+        <table className="t-small mt-2 w-full border-collapse">
+          <caption className="sr-only">{title} by financial year</caption>
+          <thead>
+            <tr className="border-b border-line text-left text-muted">
+              <th scope="col" className="py-1 font-medium">Year</th>
+              <th scope="col" className="py-1 text-right font-medium">{title}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((point) => (
+              <tr key={point.year} className="border-b border-line">
+                <th scope="row" className="py-1 text-left font-normal">{point.year}</th>
+                <td className="t-num py-1 text-right text-ink">{describe(point.value, point.flagged)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+      </>}
+    </figure>
+  )
+}
+/* One place for chart styling, so every chart follows the same rules (docs/DESIGN_SYSTEM.md, "Charts"). */
+export const chart = {
+  revenue: 'var(--color-revenue)',
+  profit: 'var(--color-profit)',
+  loss: 'var(--color-loss)',
+  flag: 'var(--color-flag)',
+  grid: 'var(--color-line)',
+  axis: { fill: 'var(--color-text-muted)', fontSize: 12 },
+  label: { fill: 'var(--color-text)', fontSize: 12, fontWeight: 500 },
+  maxBarSize: 36,
+  barRadius: 4,
+} as const
