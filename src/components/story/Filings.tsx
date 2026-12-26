@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { filingRows } from '../../data/filings'
 import { story } from '../../data/story'
 import { cx } from '../../lib/cx'
+import { decodeHash, opensElsewhere } from '../../lib/links'
 import { Select } from '../ui/Fields'
 import { FilingDetail } from './FilingDetail'
 import { Section } from './Section'
@@ -21,21 +22,24 @@ export function Filings() {
 
   // A link to #filing-ID or #row-N, from anywhere on the page or the address bar, opens that record.
   useEffect(() => {
-    const show = (hash: string) => {
+    const show = (address: string) => {
+      const hash = decodeHash(address)
       const wanted = /^#(?:filing|row)-(.+)$/.exec(hash)?.[1]
       if (!wanted) return
       const matches = filingRows.filter((row) => `#filing-${row.id}` === hash || `#row-${row.index}` === hash)
       setUnknown(matches.length ? null : wanted)
-      if (!matches.length) return document.getElementById('filings')?.scrollIntoView()
+      // The message says every record is listed, so no filter may be left on.
       setType(ALL)
+      if (!matches.length) return document.getElementById('filings')?.scrollIntoView()
       setOpen((current) => new Set([...current, ...matches.map((row) => row.index)]))
       setTarget({ index: matches.at(-1)!.index, at: Date.now() })
     }
     const onClick = (event: MouseEvent) => {
+      if (opensElsewhere(event)) return
       const href = (event.target as Element).closest?.('a[href^="#filing-"], a[href^="#row-"]')?.getAttribute('href')
       // A new address is handled on hashchange, after the browser has saved where the reader was.
       // Scrolling before that would break the Back button.
-      if (href && href === window.location.hash) show(href)
+      if (href && decodeHash(href) === decodeHash(window.location.hash)) show(href)
     }
     const onHash = () => show(window.location.hash)
     onHash()
@@ -67,7 +71,10 @@ export function Filings() {
     <Section id="filings" title="All filings" intro="Every record in the supplied file, newest first, including repeated and replaced ones. These are the records as supplied, not the original filed documents.">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="w-full max-w-64 print:hidden">
-          <Select label="Filing type" name="type" value={type} onChange={(event) => setType(event.target.value)} options={types} />
+          <Select label="Filing type" name="type" value={type} onChange={(event) => {
+            setType(event.target.value)
+            setUnknown(null)
+          }} options={types} />
         </div>
         <p role="status" className="t-caption">
           Showing {shown.length} of {filingRows.length} records
@@ -75,7 +82,7 @@ export function Filings() {
       </div>
 
       {unknown && (
-        <p role="alert" className="t-small mt-3 text-ink">
+        <p role="alert" className="t-small mt-3 wrap-anywhere text-ink">
           There is no filing “{unknown}” in the supplied data. All records are listed below.
         </p>
       )}
@@ -99,13 +106,13 @@ export function Filings() {
                 aria-expanded={expanded}
                 aria-controls={`record-${row.index}`}
                 onClick={() => toggle(row.index)}
-                className={cx('t-small grid min-h-12 w-full scroll-mt-4 grid-cols-[minmax(0,1fr)_fit-content(45%)_1rem] items-center gap-x-3 py-2 text-left hover:bg-surface', columns)}
+                className={cx('t-small grid min-h-12 w-full scroll-mt-4 grid-cols-[minmax(0,1fr)_fit-content(40%)_1rem] items-center gap-x-3 py-2 text-left hover:bg-surface', columns)}
               >
                 <span className="t-num order-3 text-muted md:order-none md:text-body">
                   <span className="sr-only">Filed </span>
                   {row.filedLabel}
                 </span>
-                <span className="order-1 font-medium text-ink md:order-none">{row.form}</span>
+                <span className="order-1 min-w-0 font-medium wrap-break-word text-ink md:order-none">{row.form}</span>
                 <span className="t-num order-4 text-right text-muted md:order-none md:text-left md:text-body">
                   {row.financialYear ? (
                     <>

@@ -17,7 +17,7 @@ const load = async (width = 1280, height = 800, query = '') => {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024, isMobile: width < 700, reducedMotion: 'reduce' })
   const page = await context.newPage()
   await page.goto(url + query, { waitUntil: 'networkidle' })
-  await page.locator('#money .recharts-surface').nth(2).waitFor()
+  await page.locator('[data-charts-gate]').scrollIntoViewIfNeeded(); await page.locator('#money .recharts-surface').nth(2).waitFor()
   await page.evaluate(() => document.fonts.ready)
   return page
 }
@@ -119,6 +119,8 @@ for (const year of ['2024-25', '2020-21', '2023-24']) {
   report((await live.textContent()).includes('needs verification'), 'choosing a doubtful year announces that it needs verification')
   await page.locator('input[value="2021-22"]').check()
   report((await live.textContent()).includes('revised accounts'), 'choosing the revised year announces that it is revised')
+  // The charts redraw a moment after the year panel, so wait for them before reading.
+  await page.locator('#money [data-readout]', { hasText: '2021-22' }).nth(2).waitFor({ timeout: 5000 }).catch(() => {})
   report((await page.locator('#money [data-readout]').allTextContents()).every((text) => text.includes('revised')), 'each chart says in words that the year is revised')
 
   const source = page.locator('#money [data-panel]').getByRole('button', { name: /^Source filing S1171/ })
@@ -213,6 +215,46 @@ for (const [width, height, opened] of [[1280, 800, false], [1280, 800, true], [3
   await page.emulateMedia({ forcedColors: 'active' })
   const [chosen, other] = await page.evaluate(() => ['2024-25', '2019-20'].map((y) => parseFloat(getComputedStyle(document.querySelector(`input[value="${y}"]`).closest('label')).borderTopWidth)))
   report(chosen > other, `forced colours: the chosen year still stands out (${chosen}px against ${other}px border)`)
+  await close(page)
+}
+
+// 7. Charts: each is one named image. Its drawing is hidden, so Recharts' layers are not announced as
+// unnamed groups, and a click on a column does not move keyboard focus into the chart.
+{
+  const page = await load()
+  const cdp = await page.context().newCDPSession(page)
+  const nodes = (await cdp.send('Accessibility.getFullAXTree')).nodes.filter((n) => !n.ignored)
+  // Native <details> disclosures are exposed as unnamed groups; each has a named summary. Anything else is a layer.
+  const unnamed = []
+  for (const n of nodes.filter((n) => n.role?.value === 'group' && !(n.name?.value ?? '').trim())) {
+    const { node } = await cdp.send('DOM.describeNode', { backendNodeId: n.backendDOMNodeId })
+    if (node.nodeName !== 'DETAILS') unnamed.push(node.nodeName)
+  }
+  report(unnamed.length === 0, `no unnamed group other than a native disclosure (${unnamed.length} found)`)
+  const charts = nodes.filter((n) => ['image', 'img'].includes(n.role?.value) && /chart by financial year/.test(n.name?.value ?? '')).length
+  report(charts === 3, `each chart is one named image (${charts} of 3)`)
+  await page.locator('#money rect[data-year="2022-23"]').first().click()
+  const inChart = await page.evaluate(() => !!document.activeElement?.closest('#money figure'))
+  report(!inChart, 'a click on a chart column leaves focus off the chart')
+  await close(page)
+}
+
+// 8. The change table is a scrolling region, named and reachable by keyboard, only when it overflows.
+for (const [width, height, standard] of [[1280, 800, 16], [390, 844, 16], [390, 844, 32]]) {
+  const page = await load(width, height)
+  if (standard !== 16) await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard, fixed: Math.round((standard * 13) / 16) } })
+  await page.waitForTimeout(300)
+  const box = page.locator('table[aria-labelledby="changes-title"]').locator('xpath=..')
+  const label = `${width}px, text ${(standard / 16) * 100}%`
+  if (await box.evaluate((el) => el.scrollWidth > el.clientWidth)) {
+    report((await box.getAttribute('role')) === 'region' && (await box.getAttribute('tabindex')) === '0', `${label}: the overflowing change table is a focusable region`)
+    await box.focus()
+    await page.keyboard.press('ArrowRight')
+    await page.waitForTimeout(300)
+    report((await box.evaluate((el) => el.scrollLeft)) > 0, `${label}: arrow keys scroll it`)
+  } else {
+    report((await box.getAttribute('role')) === null, `${label}: a change table that fits is not a region`)
+  }
   await close(page)
 }
 

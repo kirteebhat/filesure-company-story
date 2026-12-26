@@ -77,7 +77,7 @@ export function RecordMap() {
         <tbody>
           {years.map((y, i) => (
             <tr key={y.year}>
-              <th scope="row" className="t-small t-num text-left font-normal">{y.year}</th>
+              <th scope="row" className="t-small t-num text-left font-normal min-[12rem]:whitespace-nowrap">{y.year}</th>
               {recordMap.map((row) => (
                 <td key={row.label} className="p-0.5">
                   <Mark cell={row.cells[i]!} label={row.label} />

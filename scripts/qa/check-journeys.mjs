@@ -23,7 +23,10 @@ async function journeys(name, options) {
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
     page.on('pageerror', (e) => logs.push(e.message))
     await page.goto(target, { waitUntil: 'networkidle' })
-    await page.locator('#money .recharts-surface').nth(2).waitFor()
+    // The chart area is scrolled into view so its code loads on a phone, then the reader's place (including a #hash target) is restored.
+    const place = await page.evaluate(() => window.scrollY)
+    await page.locator('[data-charts-gate]').scrollIntoViewIfNeeded(); await page.locator('#money .recharts-surface').nth(2).waitFor()
+    await page.evaluate((y) => window.scrollTo(0, y), place)
     return page
   }
   const check = (ok, message) => report(ok, `${name}: ${message}`)
@@ -233,6 +236,29 @@ async function journeys(name, options) {
     await page.close()
   }
 
+  // Ctrl, Shift and middle clicks open a new tab and leave this one where it was.
+  if (!phone) {
+    for (const how of ['Control', 'Shift', 'middle']) {
+      page = await open()
+      await press(finding(page, 'missing-year').locator('summary'))
+      const toCharts = finding(page, 'missing-year').getByRole('link', { name: /See 2020.21 in the charts/ })
+      const startYear = await panel(page)
+      const popup = context.waitForEvent('page', { timeout: 5000 }).catch(() => null)
+      await toCharts.click(how === 'middle' ? { button: 'middle' } : { modifiers: [how] })
+      const opened = await popup
+      await settle(page)
+      check((await panel(page)) === startYear && !new URL(page.url()).searchParams.has('year'), `${how}-click leaves this tab on ${startYear}`)
+      check(opened !== null, `${how}-click opens a new tab`)
+      if (opened) {
+        await opened.waitForLoadState('networkidle')
+        const shown = await opened.locator('#money [data-panel] h3').first().textContent({ timeout: 10000 }).catch(() => '')
+        check(shown === '2020-21', `and that tab shows 2020-21 (${shown})`)
+        await opened.close()
+      }
+      await page.close()
+    }
+  }
+
   // 9. Information that is not there.
   page = await open(`${url}#filing-S9999`)
   await settle(page)
@@ -240,9 +266,35 @@ async function journeys(name, options) {
   check(await onScreen(page.locator('#filings [role="alert"]')), 'and takes the reader to the list')
   await page.close()
 
+  // A filter chosen before an unknown link must not hide records under a message that says all are listed.
+  page = await open(`${url}#filing-S9999`)
+  await settle(page)
+  await page.getByLabel('Filing type').selectOption({ index: 1 })
+  check((await page.locator('#filings [role="alert"]').count()) === 0, 'choosing a filing type clears the "no filing" message')
+  await page.evaluate(() => (location.hash = '#filing-S9998'))
+  await settle(page)
+  const [shownCount, totalCount] = (await page.locator('#filings p[role="status"]').first().innerText()).match(/\d+/g).map(Number)
+  check((await page.getByLabel('Filing type').inputValue()) === 'All types' && shownCount === totalCount, `another unknown link lists every record again (${shownCount} of ${totalCount})`)
+  await page.close()
+
+  // Browsers encode some characters in an address; the record must still be found.
+  page = await open(`${url}#filing-S%31204`)
+  await settle(page)
+  check((await openRecords(page).count()) === 1 && (await focusedText(page)).includes('S1204'), 'an encoded filing address opens its record')
+  await page.close()
+
+  // A very long ID in the address must wrap, not widen the page.
+  page = await open(`${url}#filing-${'S'.repeat(200)}`)
+  await settle(page)
+  await noSideScroll(page, 'a 200-character filing ID in the address')
+  check((await page.locator('#filings [role="alert"]').count()) === 1, 'and it is still reported as not in the data')
+  await page.close()
+
   const broken = await context.newPage()
   await broken.route('**/Charts-*.js', (route) => route.abort())
   await broken.goto(url, { waitUntil: 'networkidle' })
+  await broken.locator('[data-charts-gate]').scrollIntoViewIfNeeded()
+  await broken.getByText('The chart could not load. Here are the figures.').waitFor({ timeout: 15000 }).catch(() => {})
   check(await broken.getByText('The chart could not load. Here are the figures.').isVisible(), 'a chart that cannot load leaves a table')
   await broken.close()
 

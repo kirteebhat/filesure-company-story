@@ -3,8 +3,11 @@ import type { ReactNode } from 'react'
 import { companyName } from '../../data/filings'
 import { story } from '../../data/story'
 import { cx } from '../../lib/cx'
-import { formatDate, formatInrShort } from '../../lib/format'
+import { formatDate } from '../../lib/format'
+import { opensElsewhere } from '../../lib/links'
+import { Amount } from '../ui/Amount'
 import { Badge } from '../ui/Badge'
+import { KeepYears } from '../ui/KeepYears'
 import { SourceList, SourceRef } from '../ui/SourceRef'
 
 function Answer({ icon: Icon, label, text, className, children }: { icon: LucideIcon; label: string; text: string; className?: string; children?: ReactNode }) {
@@ -15,7 +18,9 @@ function Answer({ icon: Icon, label, text, className, children }: { icon: Lucide
         {label}
       </dt>
       <dd className="mt-2">
-        <p className="text-ink">{text}</p>
+        <p className="text-ink">
+          <KeepYears text={text} />
+        </p>
         {children && <div className="mt-3">{children}</div>}
       </dd>
     </div>
@@ -25,7 +30,13 @@ function Answer({ icon: Icon, label, text, className, children }: { icon: Lucide
 /* Rendered in two places, one for each layout; the other is hidden, also from screen readers. */
 function ChecksLink() {
   return (
-    <a href="#checks" className="hit-area text-sm font-medium" onClick={() => requestAnimationFrame(() => document.getElementById('checks-title')?.focus())}>
+    <a
+      href="#checks"
+      className="hit-area text-sm font-medium"
+      onClick={(event) => {
+        if (!opensElsewhere(event)) requestAnimationFrame(() => document.getElementById('checks-title')?.focus())
+      }}
+    >
       See what needs verification
     </a>
   )
@@ -47,9 +58,9 @@ export function Opening() {
         {revenue !== null && profit !== null && (
           <>
             <p className="t-display mt-8 max-w-3xl md:mt-10">
-              In {year} it {profit >= 0 ? 'made' : 'lost'} <span className="whitespace-nowrap">{formatInrShort(Math.abs(profit))}</span>
+              In <span className="whitespace-nowrap max-[10.3rem]:whitespace-normal">{year}</span> it {profit >= 0 ? 'made' : 'lost'} <Amount rupees={Math.abs(profit)} />
               {profit >= 0 ? ' profit on ' : ' on '}
-              <span className="whitespace-nowrap">{formatInrShort(revenue)}</span> of revenue.
+              <Amount rupees={revenue} /> of revenue.
             </p>
             <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2">
               {profit > 0 && headline.marginPerHundred !== null && <p className="t-lead">About ₹{headline.marginPerHundred} of every ₹100 was profit.</p>}
@@ -62,7 +73,9 @@ export function Opening() {
         <div className="mt-4 flex items-start gap-2 md:hidden">
           <CircleHelp aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted" strokeWidth={1.6} />
           <div className="min-w-0">
-            <p className="text-ink">{headline.records}</p>
+            <p className="text-ink">
+              <KeepYears text={headline.records} />
+            </p>
             <ChecksLink />
           </div>
         </div>

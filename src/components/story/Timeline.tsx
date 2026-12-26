@@ -38,21 +38,26 @@ function Marker({ category, icon: Icon }: { category: Category; icon: LucideIcon
 
 function Entry({ event, anchor }: { event: StoryEvent; anchor?: string }) {
   return (
-    <li id={anchor} data-event={event.key} className="relative flex scroll-mt-4 gap-3 pb-2 before:absolute before:top-8 before:bottom-0 before:left-4 before:w-px before:bg-line last:before:hidden sm:gap-4">
-      <span className="mt-2">
+    <li id={anchor} data-event={event.key} className="relative flex scroll-mt-4 gap-3 pb-2 before:absolute before:top-8 before:bottom-0 before:left-4 before:w-px before:bg-line last:before:hidden max-[11rem]:before:hidden sm:gap-4">
+      {/* Very large text on a narrow phone needs the whole width; the category is also written in words. */}
+      <span className="mt-2 max-[11rem]:hidden">
         <Marker category={event.category} icon={icons[event.kind]} />
       </span>
       <details id={`event-${event.key}`} className="group min-w-0 flex-1 scroll-mt-4">
         <summary className="flex list-none items-start gap-3 rounded-field px-2 py-2 transition-colors duration-(--motion-hover) hover:bg-surface [&::-webkit-details-marker]:hidden">
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 wrap-anywhere">
             <span className="t-caption block">
-              {categories[event.category].word}. {event.when}
+              {categories[event.category].word}. <KeepYears text={event.when} />
             </span>
             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-semibold text-ink">{event.title}</span>
+              <span className="font-semibold text-ink">
+                <KeepYears text={event.title} />
+              </span>
               {event.status && <StatusBadge status={event.status} />}
             </span>
-            <span className="t-small mt-1 block">{event.what}</span>
+            <span className="t-small mt-1 block">
+              <KeepYears text={event.what} />
+            </span>
           </span>
           <ChevronDown aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted group-open:rotate-180" strokeWidth={1.6} />
         </summary>
@@ -60,12 +65,16 @@ function Entry({ event, anchor }: { event: StoryEvent; anchor?: string }) {
           <dl className="space-y-3">
             <div>
               <dt className="t-small font-semibold text-ink">Why it matters</dt>
-              <dd className="t-small">{event.why}</dd>
+              <dd className="t-small">
+                <KeepYears text={event.why} />
+              </dd>
             </div>
             {event.context && (
               <div>
                 <dt className="t-small font-semibold text-ink">{event.kind === 'results' ? 'The year in figures' : 'Same year'}</dt>
-                <dd className="t-small">{event.context}</dd>
+                <dd className="t-small">
+                  <KeepYears text={event.context} />
+                </dd>
               </div>
             )}
           </dl>
@@ -83,7 +92,9 @@ function ChapterBlock({ chapter, anchors }: { chapter: Chapter; anchors: Readonl
         {chapter.title}
       </h3>
       <p className="t-small mt-1 text-muted">
-        <span className="t-num">{chapter.period}.</span> <KeepYears text={chapter.intro} />
+        <span className="t-num">
+          <KeepYears text={chapter.period} />.
+        </span> <KeepYears text={chapter.intro} />
       </p>
       <div className="mt-2">
         <SourceList ids={chapter.sources} showDate={false} />
@@ -139,7 +150,7 @@ export function Timeline() {
             </a>
           ))}
         </nav>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="ghost" onClick={() => setAll(true)}>
             Open all<span className="sr-only"> entries</span>
           </Button>

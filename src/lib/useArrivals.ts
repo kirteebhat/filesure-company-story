@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { opensElsewhere } from './links'
 
 /*
  * Makes in-page links, direct links and the Back button arrive somewhere useful: folded content is
@@ -21,11 +22,33 @@ export function useArrivals(selectYear: (year: string) => void) {
       if (scroll) target.scrollIntoView()
       if (details) requestAnimationFrame(() => details.querySelector('summary')?.focus({ preventScroll: true }))
     }
+    /*
+     * A new tab takes its address from this one. The year is put there just long enough for the
+     * browser to read it, then taken back, so this page does not change.
+     */
+    // Two lends before the first is taken back must still restore the address as it was before either.
+    let beforeLend: string | null = null
+    const lendYear = (year: string) => {
+      beforeLend ??= window.location.href
+      const lent = new URL(window.location.href)
+      lent.searchParams.set('year', year)
+      window.history.replaceState(window.history.state, '', lent)
+      window.setTimeout(() => {
+        if (beforeLend !== null && window.location.href === lent.href) {
+          window.history.replaceState(window.history.state, '', beforeLend)
+          beforeLend = null
+        }
+      })
+    }
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.<HTMLElement>('a[href^="#"]')
       if (!link) return
       const href = link.getAttribute('href')!
       const year = link.getAttribute('data-year')
+      if (opensElsewhere(event)) {
+        if (year) lendYear(year)
+        return
+      }
       if (year) selectYear(year)
       if (href !== window.location.hash) window.history.replaceState({ from: origins.push(link) - 1 }, '')
       reveal(href)
@@ -42,12 +65,16 @@ export function useArrivals(selectYear: (year: string) => void) {
       if (returnedTo !== window.location.hash) reveal(window.location.hash)
       returnedTo = null
     }
+    // A middle click does not fire "click".
+    const onAuxClick = (event: MouseEvent) => event.button === 1 && onClick(event)
     reveal(window.location.hash, true)
     document.addEventListener('click', onClick)
+    document.addEventListener('auxclick', onAuxClick)
     window.addEventListener('popstate', onPop)
     window.addEventListener('hashchange', onHash)
     return () => {
       document.removeEventListener('click', onClick)
+      document.removeEventListener('auxclick', onAuxClick)
       window.removeEventListener('popstate', onPop)
       window.removeEventListener('hashchange', onHash)
     }

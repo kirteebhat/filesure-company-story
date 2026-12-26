@@ -33,7 +33,7 @@ export function FiguresTable() {
             <tr key={year.year} className="border-b border-line align-top">
               <th scope="row" className="py-2 pr-3 text-left font-normal whitespace-nowrap">{year.year}</th>
               <td className="t-num py-2 pr-3 text-right text-ink">{money(year.revenue)}</td>
-              <td className="t-num py-2 pr-3 text-right text-ink">{money(year.profit)}</td>
+              <td className="t-num py-2 pr-3 text-right whitespace-nowrap text-ink">{money(year.profit)}</td>
               <td className="t-num py-2 pr-3 text-right text-ink">{year.margin === null ? none : formatPercent(year.margin)}</td>
               <td className="py-2 pr-3 font-mono text-xs">{year.filing ? (
                   <a href={`#filing-${year.filing}`} className="hit-area">

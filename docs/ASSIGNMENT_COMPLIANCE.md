@@ -2,6 +2,8 @@
 
 Checked 25 December 2026 against the first commit.
 
+Update, 26 December 2026: since that check a README has been written, Lighthouse has been run, and the page has been checked in Firefox and WebKit. Still outstanding: the brief, deployment, a real phone and a screen reader. The tables below are the original check.
+
 ## The brief has not been reviewed
 
 https://careers.filesure.in/project returns **401: "Open your link again. Use the link in your email to get back to your application."** It needs the applicant's personal link. No attempt was made to get around it.
@@ -68,7 +70,7 @@ Optional: year and filing links (O1) done; print view (O4) partly built and unte
 
 ## 5. Documents that were out of date
 
-A review found no secrets, and these differences between documents and build:
+A review found these differences between the documents and the build:
 
 - `ACCEPTANCE_CRITERIA.md` said "nothing is built" at that commit. Corrected after Phase 11; current state is recorded there.
 - `INTERACTION_SPECIFICATION.md` differs from the page in a few details (the 2023-24 marker in the year picker, printing, the label for unreadable records).

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { Bar, BarChart, CartesianGrid, Rectangle, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, usePlotArea, XAxis, YAxis, ZIndexLayer, type BarShapeProps } from 'recharts'
 import { formatInrShort } from '../../lib/format'
+import { KeepYears } from '../ui/KeepYears'
 import { chart } from './chartTheme'
 
 export type BarDatum = {
@@ -39,6 +40,12 @@ export const statusNote = ({ flagged, revised }: BarDatum) => (flagged ? ', need
  * keyboard is the year picker's job.
  */
 export const asImage = (title: string) => ({ role: 'img', 'aria-label': `${title} chart by financial year. The same figures are under “View as table”.` })
+
+/*
+ * The drawing inside that image. A click could focus one of its layers, so browsers list them all as
+ * unnamed groups. Nothing in it takes the keyboard, so it is hidden from screen readers and takes no focus.
+ */
+export const drawing = { className: 'h-full', 'aria-hidden': true, onMouseDown: (event: MouseEvent) => event.preventDefault() }
 
 /*
  * A full-height click target for each year. Recharts' own click state is empty when nothing was
@@ -123,68 +130,76 @@ export function YearBars({ data, title, tone, selected, onSelect, syncId, standa
         <span className="t-subtitle">{title}</span>
         <span className="t-caption">₹ crore, years ending March</span>
       </figcaption>
-      {summary && <p className="t-small mt-1">{summary}</p>}
+      {summary && (
+        <p className="t-small mt-1">
+          <KeepYears text={summary} />
+        </p>
+      )}
       {/* Answers a tap straight away, wherever the year panel happens to be. */}
       {chosen && (
         <p className="t-small t-num mt-1 font-semibold text-ink" data-readout>
-          {chosen.year}: {chosen.value === null ? 'no accounts' : `${chosen.value < 0 ? 'loss of ' : ''}${formatInrShort(Math.abs(chosen.value))}`}
+          <KeepYears text={chosen.year} />: {chosen.value === null ? 'no accounts' : `${chosen.value < 0 ? 'loss of ' : ''}${formatInrShort(Math.abs(chosen.value))}`}
           {statusNote(chosen)}
         </p>
       )}
       <div className="mt-3 h-56 md:h-64" {...(onSelect && asImage(title))}>
-        <ResponsiveContainer width="100%" height="100%" onResize={(width) => setNarrow(width < 340)}>
-          <BarChart
-            data={plotted}
-            syncId={syncId}
-            accessibilityLayer={!onSelect}
-            style={onSelect && { cursor: 'pointer' }}
-            margin={{ top: 22, right: 0, bottom: 0, left: 0 }} title={`${title} by financial year`}>
-            <defs>
-              <pattern id="flag-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="6" height="6" fill="var(--color-check-soft)" />
-                <rect width="3" height="6" fill={chart.flag} />
-              </pattern>
-            </defs>
-            <CartesianGrid vertical={false} stroke={chart.grid} />
-            {selected && <ReferenceArea x1={selected} x2={selected} fill="var(--color-action-soft)" />}
-            <XAxis dataKey="year" tickFormatter={(year: string) => (narrow ? `’${year.slice(5)}` : shortYear(year))} tick={chart.axis} tickLine={false} axisLine={false} interval={0} />
-            <YAxis niceTicks="snap125" tickFormatter={axisLabel} tick={chart.axis} tickLine={false} axisLine={false} width={axisWidth(plotted.map((point) => point.crore))} />
-            {data
-              .filter((point) => point.value === null)
-              .map((point) => (
-                <ReferenceArea
-                  key={point.year}
-                  x1={point.year}
-                  x2={point.year}
-                  fill="var(--color-surface)"
-                  stroke="var(--color-line-input)"
-                  strokeDasharray="4 3"
-                  label={{ value: 'n/a', fill: 'var(--color-text-muted)', fontSize: 12 }}
-                />
-              ))}
-            <ReferenceLine y={0} stroke="var(--color-line-input)" />
-            {canHover() && <Tooltip
-              cursor={{ fill: 'var(--color-surface-strong)' }}
-              content={({ active, payload }) => {
-                const point = payload?.[0]?.payload as BarDatum | undefined
-                if (!active || !point) return null
-                return (
-                  <div className="rounded-control border border-line bg-page px-3 py-2 text-xs shadow-pop">
-                    <p className="text-muted">Year {point.year}</p>
-                    <p className="t-num font-semibold text-ink">{describe(point.value, point.flagged)}</p>
-                    {point.detail?.map((line) => (
-                      <p key={line} className="t-num text-muted">
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                )
-              }}
-            />}
-            <Bar dataKey="crore" maxBarSize={chart.maxBarSize} shape={shape} isAnimationActive={false} />
-            {onSelect && <YearColumns years={data.map((point) => point.year)} onSelect={onSelect} />}
-          </BarChart>
-        </ResponsiveContainer>
+        <div {...(onSelect ? drawing : { className: 'h-full' })}>
+          <ResponsiveContainer width="100%" height="100%" onResize={(width) => setNarrow(width < 340)}>
+            <BarChart
+              data={plotted}
+              syncId={syncId}
+              accessibilityLayer={!onSelect}
+              style={onSelect && { cursor: 'pointer' }}
+              margin={{ top: 22, right: 0, bottom: 0, left: 0 }} title={`${title} by financial year`}>
+              <defs>
+                <pattern id="flag-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="6" height="6" fill="var(--color-check-soft)" />
+                  <rect width="3" height="6" fill={chart.flag} />
+                </pattern>
+              </defs>
+              <CartesianGrid vertical={false} stroke={chart.grid} />
+              {selected && <ReferenceArea x1={selected} x2={selected} fill="var(--color-action-soft)" />}
+              <XAxis dataKey="year" tickFormatter={(year: string) => (narrow ? `’${year.slice(5)}` : shortYear(year))} tick={chart.axis} tickLine={false} axisLine={false} interval={0} />
+              <YAxis niceTicks="snap125" tickFormatter={axisLabel} tick={chart.axis} tickLine={false} axisLine={false} width={axisWidth(plotted.map((point) => point.crore))} />
+              {data
+                .filter((point) => point.value === null)
+                .map((point) => (
+                  <ReferenceArea
+                    key={point.year}
+                    x1={point.year}
+                    x2={point.year}
+                    fill="var(--color-surface)"
+                    stroke="var(--color-line-input)"
+                    strokeDasharray="4 3"
+                    label={{ value: 'n/a', fill: 'var(--color-text-muted)', fontSize: 12 }}
+                  />
+                ))}
+              <ReferenceLine y={0} stroke="var(--color-line-input)" />
+              {canHover() && <Tooltip
+                // The missing year has no value, and still needs to say so.
+                filterNull={false}
+                cursor={{ fill: 'var(--color-surface-strong)' }}
+                content={({ active, payload }) => {
+                  const point = payload?.[0]?.payload as BarDatum | undefined
+                  if (!active || !point) return null
+                  return (
+                    <div className="rounded-control border border-line bg-page px-3 py-2 text-xs shadow-pop">
+                      <p className="text-muted">Year {point.year}</p>
+                      <p className="t-num font-semibold text-ink">{describe(point.value, point.flagged)}</p>
+                      {point.detail?.map((line) => (
+                        <p key={line} className="t-num text-muted">
+                          {line}
+                        </p>
+                      ))}
+                    </div>
+                  )
+                }}
+              />}
+              <Bar dataKey="crore" maxBarSize={chart.maxBarSize} shape={shape} isAnimationActive={false} />
+              {onSelect && <YearColumns years={data.map((point) => point.year)} onSelect={onSelect} />}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
       {/* Exceptions are written out, so they never depend on colour, hatching or hovering. */}
       {standalone && <>

@@ -53,13 +53,52 @@ Technical
 | 10 | Data quality, anomaly detection and source traceability | Approved; committed |
 | 11 | Full application integration | Approved; committed |
 | 12 | Responsive design and accessibility | Approved; committed locally. Real phone check: Not yet done. Windows Narrator check: Not yet done |
-| 13-15 | Titles not yet provided | Not started |
+| 13 | Quality assurance, usability and regression testing | Approved; committed locally |
+| 14 | Final polish, performance and deployment preparation | Approved; committed locally with final corrections. Not pushed, not deployed |
+| 15 | Titles not yet provided | Not started; Phase 15 on hold |
 
 ## Assignment compliance (25 Dec 2026)
 
 - docs/ASSIGNMENT_COMPLIANCE.md
 - The brief still returns 401, so the comparison uses the public job posting and this project's own requirements
-- Missing for submission: brief review, deployment, README, device and screen reader testing
+- Missing for submission: brief review, deployment, device and screen reader testing
+
+## Phase 14 output
+
+Preparation for deployment. Nothing is deployed, pushed or made public.
+
+- Chart code loads when the chart area nears the screen (`src/lib/useNearView.ts`, `src/components/story/Money.tsx`). The figures, year panel and table are not affected. Mobile script evaluation roughly halved and unused code fell from 88 KiB to 37 KiB. Mobile performance median 83 to 84 (80 to 85 in the final five runs)
+- Largest paint on a simulated phone is 2.3s in all five final runs, under the 2.5s target
+- Tried and reverted: `content-visibility` on the sections below the figures. Performance rose to 93–95, but accessibility fell to 97 (Lighthouse `target-size`); not kept
+- Added: Open Graph and Twitter summary tags; `public/robots.txt` (valid, allows crawling; the page stays `noindex`)
+- Browser checks scroll the chart area into view before they wait for the charts (same assertions); the journeys helper restores the reader's place, including a `#hash` target
+- New documents: `README.md`, `docs/DEPLOYMENT.md`, `docs/SECURITY_AND_PRIVACY_AUDIT.md`, `docs/PERFORMANCE_REPORT.md`, `docs/FINAL_QA_CHECKLIST.md`
+- Security and privacy audit: no secrets, personal identifiers, personal email addresses or local paths found; no finding is open (docs/SECURITY_AND_PRIVACY_AUDIT.md)
+- Hosting: Vercel, approved. `vercel.json` added (build settings and three headers), checked against the published schema but not run on Vercel. Node pinned to 24 in `package.json`, because the host now defaults to a newer version than the one tested
+- `noindex` stays: the page is shared by direct link
+
+## Phase 13 output
+
+No new features, no redesign, no new dependencies. The data file, the calculations and the classifications are unchanged.
+
+Fixed
+- A loss could be split from its minus sign at the end of a line, so it read as a profit: the 2019-20 loss in the figures table, at every phone width
+- Ctrl, Shift or middle click on an in-page link also changed the current tab, or opened the wrong year in the new one
+- A link to an unknown filing left a wrong or stale message when the list was filtered
+- A very long filing address or ID widened the page; a filing ID with a space or accent would not have opened from its own link (no ID in this file is affected)
+- With 150 to 200% browser text on a phone, the page scrolled sideways by up to 140px and some text collided
+- Years such as 2020-21 could break at the hyphen across two lines
+- The missing year had no chart tooltip
+- Unnamed drawing layers inside the charts were exposed to assistive technology, and clicking a chart moved focus into it
+- The change table could not be scrolled by keyboard when large text made it overflow
+- check-story.mjs could read a value before the page had updated (fault in the test)
+
+Added
+- scripts/qa/check-figures.mjs: compares every figure on the page and the height of every bar with figures worked out separately from the raw file
+- tests/unit/links.test.ts, and new assertions in the journey, responsive and accessibility checks
+- src/components/ui/Amount.tsx, src/lib/links.ts
+
+First checks in Firefox, WebKit and Lighthouse. Details and limits: docs/RESPONSIVE_AND_ACCESSIBILITY.md
 
 ## Phase 12 output
 
@@ -195,10 +234,19 @@ After review (approved)
 
 - Brief not read. Deadline unknown (job posting: 72-hour window, about 3 hours of work).
 - filesure.in company page, About page and navigation not seen.
-- Not deployed; no README.
+- Not deployed.
+- Lighthouse mobile performance on the final build was 80 to 85 with the computer running slowly and 94 to 96 later (target 90). The lower range is accepted. Largest paint is 2.2 to 2.3s in all ten runs. See docs/PERFORMANCE_REPORT.md.
+- Two WebKit journey runs stopped early while other browsers were running. The stop itself was not reproduced and its cause is not established (docs/RESPONSIVE_AND_ACCESSIBILITY.md, "WebKit runs that stopped early").
+- `check-journeys.mjs` timed out once waiting for a chart, while other browsers were running. It has passed every time since; the cause was not reproduced.
 - Phase 12 manual checks: real phone, Not yet done; Windows Narrator, Not yet done. Manual accessibility verification is incomplete and no WCAG conformance is claimed (docs/RESPONSIVE_AND_ACCESSIBILITY.md, sections 8 and 9).
 
 ## Testing results
+
+Phase 14 final corrections (26 Dec 2026, same page build as below): typecheck and lint clean; build succeeded; 158 unit tests passed; coverage 85% statements, 86% branches, 85% lines; audit verifier 74/74; npm audit found no vulnerabilities; data file SHA-256 unchanged. Edge: journeys 151, responsive 105, story 77, figures 73, accessibility 52, preview 37 (development server); all passed. Firefox: journeys 150 of 151, figures 72 of 73. WebKit: journeys 148 of 150, figures 65 of 73. These failures are the same ones, from the test tools, as before. Lighthouse: mobile performance 94 to 96, desktop 100; accessibility and best practices 100; SEO 66 (deliberate noindex). Screenshots viewed: first screen and financial section at 390, 768 and 1280px. Real phone check: Not yet done. Windows Narrator check: Not yet done.
+
+Phase 14 (26 Dec 2026, final build): typecheck and lint clean; build succeeded; 158 unit tests passed; coverage of loaded files 85% statements, 86% branches, 85% lines; audit verifier 74/74; npm audit found no vulnerabilities; data file SHA-256 unchanged (ba2e47f2…dadff1c). Browser checks in Edge: responsive 105, journeys 151, story 77, accessibility 52, figures 73, preview 37 (development server); all passed. Firefox: figures 72 of 73 and journeys 150 of 151 (the one failure is Playwright's own console warning; figures failure is the stroke measurement, both as in Phase 13). WebKit: figures 65 of 73 (the table text issue) and journeys 148 of 150 on the completed run (middle-click, as in Phase 13). Two other WebKit runs stopped early during a click in the desktop "everything open" step (not reproduced in the completed runs; cause not established). Lighthouse 13.9.1, final build, Edge: mobile performance 80–85, accessibility, best practices 100, SEO 66 (deliberate noindex); desktop performance 99–100. Real phone check: Not yet done. Windows Narrator check: Not yet done.
+
+Phase 13 (26 Dec 2026): typecheck and lint clean; 158 unit tests passed; coverage of loaded files 86% statements, lines and branches (88% before; code that only runs in a browser was added); build succeeded; audit verifier 74/74; npm audit found no vulnerabilities; data file SHA-256 unchanged. Browser checks passed in Edge: figures 73, responsive 105, accessibility 52, journeys 151, story 77 (production build), preview 37 (development server). Before the fixes one check failed (story, 76 of 77, the test fault above). The new assertions fail on the Phase 12 build. Lighthouse (final build): accessibility 100 and best practices 100 on desktop and mobile; performance 97 to 100 on desktop and 77 to 86 on mobile; SEO 58 (deliberate noindex). Real phone check: Not yet done. Windows Narrator check: Not yet done.
 
 Phase 12 pre-commit (25 Dec 2026): typecheck and lint clean; 156 unit tests passed; build succeeded; audit verifier 74/74; data file unchanged. Browser checks not re-run (only documents changed since the run below). Real phone check: Not yet done. Windows Narrator check: Not yet done.
 

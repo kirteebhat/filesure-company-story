@@ -85,16 +85,17 @@ The year panel once calculated margin itself (risk R3); since Phase 9 it shows t
 
 | Kind | What it covers | How to run |
 |---|---|---|
-| Unit (156) | parsing, rules, summary against an independent Python calculation, narrative, findings and record links, charts, evidence views, every field of every record damaged in turn, the whole page drawn to HTML with unusable data, format, colour contrast | `npm test` |
-| Coverage | of the files the tests load: 88% lines, 88% branches | `npx vitest run --coverage` |
+| Unit (158) | parsing, rules, summary against an independent Python calculation, narrative, findings and record links, charts, evidence views, every field of every record damaged in turn, the whole page drawn to HTML with unusable data, format, colour contrast | `npm test` |
+| Coverage | of the files the tests load: 86% lines, 86% branches | `npx vitest run --coverage` |
 | Browser: page | layout at six widths, axe, touch targets, keyboard, timeline, charts, findings, chart failure | build, `npm run preview`, then `node scripts/qa/check-story.mjs` |
-| Browser: journeys | nine visitor journeys on a desktop and a phone size, Back and Forward, direct links, missing sources, the first screen at 320, 360, 375 and 390px, the preview page absent from the build | build, `npm run preview`, then `node scripts/qa/check-journeys.mjs` |
-| Browser: responsive | every agreed width, zoom sizes, text spacing, long values, tap areas, pinned panel | build, `npm run preview`, then `node scripts/qa/check-responsive.mjs` |
-| Browser: accessibility | axe, contrast, structure, names and states, keyboard, motion, forced colours | build, `npm run preview`, then `node scripts/qa/check-accessibility.mjs` |
+| Browser: figures | every figure shown for every year, the tables, the tooltips and the height of every bar, against figures worked out separately from the raw file | build, `npm run preview`, then `node scripts/qa/check-figures.mjs` |
+| Browser: journeys | nine visitor journeys on a desktop and a phone size, Back and Forward, direct links, links opened in a new tab or window, missing sources, the first screen at 320, 360, 375 and 390px, the preview page absent from the build | build, `npm run preview`, then `node scripts/qa/check-journeys.mjs` |
+| Browser: responsive | every agreed width, zoom sizes, text spacing, 200% text, long values, minus signs kept with their amounts, tap areas, pinned panel | build, `npm run preview`, then `node scripts/qa/check-responsive.mjs` |
+| Browser: accessibility | axe, contrast, structure, unnamed groups, names and states, keyboard, motion, forced colours | build, `npm run preview`, then `node scripts/qa/check-accessibility.mjs` |
 | Browser: design system | the preview page | `npm run dev`, then `node scripts/qa/check-preview.mjs` |
 | Audit | dataset findings (74 checks) | `python scripts/audit/verify.py` |
 
-Unit coverage now includes the page components, which are drawn to HTML but not operated; their interactions are exercised only by the browser checks, which are run by hand and assert facts of the real dataset. Not tested at all: Firefox, Safari, real devices, a screen reader, Lighthouse, printing.
+Unit coverage now includes the page components, which are drawn to HTML but not operated; their interactions are exercised only by the browser checks, which are run by hand and assert facts of the real dataset. Firefox, WebKit and Lighthouse were run once by hand in Phase 13 and are not part of these scripts. Not tested at all: Safari itself, real devices, a screen reader, printing.
 
 ## 9. Responsive design and accessibility
 
@@ -114,7 +115,7 @@ Unit coverage now includes the page components, which are drawn to HTML but not 
 - Gzipped JavaScript: about 98 kB for the page, plus 127 kB for charts. The charts are a separate download, but the page asks for them as soon as it draws.
 - No environment variables or secrets. The page is `noindex`.
 - `npm audit` reports no vulnerabilities.
-- **Not deployed, and no deployment configuration.** Asset paths start at `/`, so hosting under a sub-folder needs Vite's `base` set and the two image paths changed.
+- **Not deployed.** `vercel.json` holds the build settings and three response headers for Vercel ([DEPLOYMENT.md](DEPLOYMENT.md)); `package.json` pins Node 24. Asset paths start at `/`, so hosting under a sub-folder needs Vite's `base` set and the two image paths changed.
 - Developed on Node 24.19; no version is pinned in `package.json`.
 
 ### Performance, measured
@@ -127,7 +128,7 @@ Headless Edge on the development machine, then with the processor slowed four ti
 | Year chosen to year panel repaint | 35 ms | 109 ms |
 | Year chosen to charts repaint | 152 ms | 848 ms |
 
-Before Phase 11 everything repainted at once. Layout shift while loading was 0.003 or less at desktop and phone widths. No load-time or Lighthouse measurement has been made, and none on a real phone.
+Before Phase 11 everything repainted at once. Layout shift while loading was 0.003 or less at desktop and phone widths. Lighthouse (Phase 13): performance 97 to 100 on desktop, 77 to 86 on a simulated phone, below the target of 90. Phase 14: charts load as their area nears the screen, which roughly halved script evaluation on a phone; mobile performance was 80 to 85 in one set of runs and 94 to 96 in another, against a target of 90 (see [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md)). Nothing was measured on a real phone.
 
 ## 11. Risks
 
@@ -148,7 +149,6 @@ Found while fixing: a loan registration with an unreadable date stopped the whol
 ### Optional
 
 - Component interaction tests, and an npm script that builds, serves and runs the browser checks.
-- A README and a deployment target.
-- Pin the Node version.
+- A deployment.
 - Ship only the Latin font subsets (others download only if needed, so the gain is in build size).
 - Some sentences are shaped around this company's history ("much more business", "The way there was not straight"). Fine for one company; would need review to serve many.

@@ -1,6 +1,7 @@
 import { lazy, memo, Suspense, useDeferredValue } from 'react'
 import { story } from '../../data/story'
 import { formatInrShort } from '../../lib/format'
+import { useNearView } from '../../lib/useNearView'
 import { KeepYears } from '../ui/KeepYears'
 import { SourceList } from '../ui/SourceRef'
 import { Changes } from './Changes'
@@ -13,19 +14,29 @@ import { YearPicker } from './YearPicker'
 // Redrawing three charts is the slow part of choosing a year, so it follows the year panel.
 const Charts = memo(lazy(() => import('./Charts')))
 
+// The same three frames as the charts, so the page does not move when they arrive.
+function ChartFrames() {
+  return (
+    <div aria-hidden="true" className="space-y-8">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="h-84 rounded-field bg-surface" />
+      ))}
+    </div>
+  )
+}
+
 function ChartPlaceholder() {
   return (
-    <div role="status" className="space-y-6">
+    <div role="status">
       <span className="sr-only">Loading charts…</span>
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="h-72 rounded-field bg-surface md:h-80" />
-      ))}
+      <ChartFrames />
     </div>
   )
 }
 
 export function Money({ selected, onSelect }: { selected: string; onSelect: (year: string) => void }) {
   const charted = useDeferredValue(selected)
+  const { ref: chartArea, near } = useNearView<HTMLDivElement>('700px 0px')
   const year = story.years.find((y) => y.year === selected) ?? story.years.at(-1)
   if (!year) {
     return (
@@ -35,6 +46,7 @@ export function Money({ selected, onSelect }: { selected: string; onSelect: (yea
     )
   }
   const latestLabel = story.years.at(-1)!.year
+  // The charts' code is fetched only as the chart area nears the screen. The figures above it do not wait.
   const spoken =
     year.revenue === null || year.profit === null
       ? `${year.year}: no accounts in the data`
@@ -66,15 +78,21 @@ export function Money({ selected, onSelect }: { selected: string; onSelect: (yea
         <div className="min-w-0 space-y-6">
           <YearPicker value={selected} onChange={onSelect} />
           <p className="t-caption">
-            {story.charts.unitsNote} On the charts, “?” needs verification, “R” is revised, “n/a” is not in the data and a hollow shape is a loss. FY{latestLabel.slice(5)} means {latestLabel}.
+            {story.charts.unitsNote} On the charts, “?” needs verification, “R” is revised, “n/a” is not in the data and a hollow shape is a loss. FY{latestLabel.slice(5)} means <KeepYears text={latestLabel} />.
           </p>
-          <ChartBoundary>
-            <Suspense fallback={<ChartPlaceholder />}>
-              <Charts selected={charted} onSelect={onSelect} />
-            </Suspense>
-          </ChartBoundary>
+          <div ref={chartArea} data-charts-gate>
+            <ChartBoundary>
+              {near ? (
+                <Suspense fallback={<ChartPlaceholder />}>
+                  <Charts selected={charted} onSelect={onSelect} />
+                </Suspense>
+              ) : (
+                <ChartFrames />
+              )}
+            </ChartBoundary>
+          </div>
         </div>
-        <div className="lg:sticky lg:top-4" data-panel>
+        <div className="min-w-0 lg:sticky lg:top-4" data-panel>
           {/* Keyed so a panel that had been scrolled starts again from the top. */}
           <YearPanel key={year.year} year={year} />
         </div>

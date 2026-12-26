@@ -1,4 +1,5 @@
 import { story } from '../../data/story'
+import { opensElsewhere } from '../../lib/links'
 import { KeepYears } from '../ui/KeepYears'
 import { SourceList } from '../ui/SourceRef'
 import { Section } from './Section'
@@ -41,7 +42,13 @@ export function Closing() {
           <h3 className="t-subtitle mt-8">Before relying on the trend, check</h3>
           <Points items={checkFirst} />
           <p className="mt-3">
-            <a href="#checks" className="hit-area t-small font-medium" onClick={() => requestAnimationFrame(() => document.getElementById('checks-title')?.focus())}>
+            <a
+              href="#checks"
+              className="hit-area t-small font-medium"
+              onClick={(event) => {
+                if (!opensElsewhere(event)) requestAnimationFrame(() => document.getElementById('checks-title')?.focus())
+              }}
+            >
               See the detail<span className="sr-only"> of what needs verification</span>
             </a>
           </p>

@@ -20,7 +20,7 @@ const load = async (width, height, query = '') => {
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
   page.on('pageerror', (e) => logs.push(e.message))
   await page.goto(url + query, { waitUntil: 'networkidle' })
-  await page.locator('#money .recharts-surface').nth(2).waitFor()
+  await page.locator('[data-charts-gate]').scrollIntoViewIfNeeded(); await page.locator('#money .recharts-surface').nth(2).waitFor()
   await page.evaluate(() => document.fonts.ready)
   return { page, logs, context }
 }
@@ -96,6 +96,29 @@ const tapTargets = (page) =>
     return { small: small.slice(0, 4), covered: covered.slice(0, 4) }
   })
 
+/* A minus sign left at the end of a line, away from its amount: the loss would read as a profit. */
+const strayMinus = (page) =>
+  page.evaluate(() => {
+    const stray = []
+    let signs = 0
+    const box = (node, at) => {
+      const range = document.createRange()
+      range.setStart(node, at)
+      range.setEnd(node, at + 1)
+      return range.getBoundingClientRect()
+    }
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (texts.nextNode()) {
+      const node = texts.currentNode
+      for (const { index } of node.data.matchAll(/−(?=.)/g)) {
+        if (node.parentElement.closest('svg, .sr-only') || !box(node, index).width) continue
+        signs++
+        if (box(node, index + 1).top > box(node, index).top + 3) stray.push(node.data.slice(index, index + 12))
+      }
+    }
+    return { signs, stray }
+  })
+
 const sizes = [
   [320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080],
   // Phones on their side, then what 1280×1024 becomes at 200% and 400% browser zoom.
@@ -111,6 +134,8 @@ for (const [width, height] of sizes) {
   report(closed <= 0 && open <= 0 && !past.length, `${label}: nothing wider than the screen, closed (${closed}px) or all open (${open}px) ${past.join('; ')}`)
   report(!cut.length, `${label}: no text cut off or spilling ${cut.join('; ')}`)
   report(!chart.length, `${label}: chart labels clear of each other ${chart.slice(0, 3).join('; ')}`)
+  const { signs, stray } = await strayMinus(page)
+  report(signs > 0 && !stray.length, `${label}: all ${signs} minus signs stay with their amounts ${stray.slice(0, 3).join('; ')}`)
   if (width < 1024) {
     const { small, covered } = await tapTargets(page)
     report(!small.length, `${label}: tap targets 44px both ways ${small.join('; ')}`)
@@ -139,9 +164,25 @@ for (const [width, height] of [[320, 568], [1280, 800]]) {
     const long = 'S1234567890123456789012345678901234567890'
     document.querySelector('#filings button[aria-expanded] span[translate="no"]').textContent = long
     document.querySelector('#filings dd').textContent = long + long
+    document.querySelector('#money [data-panel] button span[translate="no"]').textContent = long + long
   })
   const over = await sideways(page)
   report(over <= 0, `320px: a very long ID and value wrap (${over}px sideways)`)
+  await context.close()
+}
+
+// Very large browser text (200%) must not widen a phone's page, whether closed or open.
+for (const [width, height] of [[320, 568], [390, 844]]) {
+  const { page, context } = await load(width, height)
+  await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } })
+  await page.waitForTimeout(300)
+  const closed = await sideways(page)
+  await openAll(page)
+  const [open, cut] = [await sideways(page), await cutOrSpilling(page)]
+  report(closed <= 0 && open <= 0, `${width}px at 200% text: nothing wider than the screen (${closed}px closed, ${open}px all open)`)
+  report(!cut.length, `${width}px at 200% text: no text cut off or spilling ${cut.join('; ')}`)
+  const { signs, stray } = await strayMinus(page)
+  report(signs > 0 && !stray.length, `${width}px at 200% text: all ${signs} minus signs stay with their amounts ${stray.slice(0, 3).join('; ')}`)
   await context.close()
 }
 

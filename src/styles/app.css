@@ -14,6 +14,8 @@
     }
   }
   body {
+    /* Only a word too long for its line, such as a very long filing ID, is ever broken. */
+    overflow-wrap: break-word;
     background: var(--color-page);
     color: var(--color-text-body);
     font-family: var(--font-sans);

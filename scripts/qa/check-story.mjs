@@ -20,7 +20,7 @@ const watch = (page) => {
 }
 const ready = async (page, target = url) => {
   await page.goto(target, { waitUntil: 'networkidle' })
-  await page.locator('#money .recharts-surface').nth(1).waitFor()
+  await page.locator('[data-charts-gate]').scrollIntoViewIfNeeded(); await page.locator('#money .recharts-surface').nth(1).waitFor()
 }
 
 for (const [width, height, touch] of [[360, 740, true], [390, 844, true], [768, 1024, true], [1024, 768, false], [1280, 720, false], [1920, 1080, false]]) {
@@ -140,6 +140,8 @@ report((await page.locator('#money figure').count()) === 3, 'three charts are dr
 report((await page.locator('#money figure').nth(2).locator('path.recharts-line-curve').getAttribute('d')).match(/M/g).length === 2, 'the margin line breaks at the missing year')
 report((await page.locator('#money figure').nth(2).locator('path.recharts-line-curve').getAttribute('d')).length > 0, 'the margin line is drawn')
 await page.getByRole('radio', { name: /FY20/ }).check()
+// The charts redraw a moment after the year panel, so wait for them before reading.
+await page.locator('#money [data-readout]', { hasText: '2019-20' }).nth(2).waitFor({ timeout: 5000 }).catch(() => {})
 const readouts = await page.locator('#money [data-readout]').allTextContents()
 report(readouts.length === 3 && readouts[1].includes('loss of') && readouts[2].includes('−'), `the chosen year reads out on each chart (${readouts.join(' | ')})`)
 await page.locator('#money rect[data-year="2023-24"]').nth(2).click({ position: { x: 8, y: 12 } })

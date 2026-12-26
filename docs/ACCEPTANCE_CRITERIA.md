@@ -70,11 +70,11 @@ As of 25 December 2026. "Browser checks" are the scripts in `scripts/qa`, run by
 | U2 | Met in Edge | Tab reaches every control with a visible outline; tap areas are 44×44px at touch sizes. No physical device |
 | U3 | Met for design tokens | Contrast is unit-tested; axe reports no violations |
 | U4 | Met | Charts have a table; status uses words or icons as well as colour |
-| U5 | Partly | axe reports no violations for WCAG 2.2 A and AA; Lighthouse not run |
-| U6 | Not measured | Layout shift was 0.003 or less in headless Edge; no Lighthouse run |
+| U5 | Partly | axe reports no violations for WCAG 2.2 A and AA; Lighthouse accessibility 100. Lighthouse mobile performance on the final build: 80 to 85 in one set of five runs, with the computer running slowly, and 94 to 96 in a later set (target 90). The target is **not met in every set**; the lower range is accepted for the submission |
+| U6 | Met in Lighthouse lab runs | Mobile LCP 2.2 to 2.3s in all ten final-build runs, under 2.5s; CLS 0.001. Simulated phone, not a real one |
 | U7 | Met in Edge | No console errors or warnings in browser checks; reduced-motion rule in place |
 | U8 | Met | Unit-tested formatting |
 | R1 | Met | Results in [PROJECT_PROGRESS.md](../PROJECT_PROGRESS.md) |
-| R2 | Not met | Not deployed |
-| R3 | Not met | No README |
+| R2 | Not met | Not deployed. Vercel configuration is ready |
+| R3 | Met | `README.md`, written in Phase 14 |
 | R4 | Met | Stated in the opening and footer |

@@ -17,7 +17,9 @@
 | Filing type filter | All | no |
 | Open disclosures | closed | no |
 
-An unknown year in the address is ignored and the latest year used. An unknown filing gets a message above the filing list.
+An unknown year in the address is ignored and the latest year used. An unknown filing gets a message above the filing list, which then shows all types; changing the filter clears the message.
+
+Ctrl, Shift, Alt, Cmd and middle clicks on in-page links are left to the browser. The current tab does not change.
 
 ## Components
 

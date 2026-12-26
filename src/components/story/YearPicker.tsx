@@ -3,9 +3,9 @@ import { cx } from '../../lib/cx'
 
 export function YearPicker({ value, onChange }: { value: string; onChange: (year: string) => void }) {
   return (
-    <fieldset className="print:hidden">
+    <fieldset className="min-w-0 print:hidden">
       <legend className="t-small font-semibold text-ink">Choose a year</legend>
-      <div className="mt-2 grid grid-cols-5 gap-1 md:grid-cols-9">
+      <div className="mt-2 grid grid-cols-5 gap-1 max-[14rem]:grid-cols-3 md:grid-cols-9">
         {story.years.map((year) => (
           <label
             key={year.year}

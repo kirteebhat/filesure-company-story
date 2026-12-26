@@ -1,8 +1,10 @@
 import { story } from '../../data/story'
 import type { YearView } from '../../services/narrative/types'
-import { formatInrExact, formatInrShort, formatPercent } from '../../lib/format'
+import { formatInrExact, formatPercent } from '../../lib/format'
+import { Amount } from '../ui/Amount'
 import { StatusBadge } from '../ui/Badge'
 import { Card } from '../ui/Card'
+import { KeepYears } from '../ui/KeepYears'
 import { SourceRef } from '../ui/SourceRef'
 
 export function YearPanel({ year }: { year: YearView }) {
@@ -25,13 +27,17 @@ export function YearPanel({ year }: { year: YearView }) {
         <dl className="mt-4 flex flex-wrap gap-4 *:flex-[1_1_7rem] lg:grid lg:grid-cols-1">
           <div>
             <dt className="t-small text-muted">Revenue</dt>
-            <dd className="t-title t-num">{formatInrShort(revenue)}</dd>
+            <dd className="t-title t-num">
+              <Amount rupees={revenue} />
+            </dd>
             <dd className="t-small t-num">{formatInrExact(revenue)}</dd>
             {filedAs(asFiled?.revenue)}
           </div>
           <div>
             <dt className="t-small text-muted">{profit < 0 ? 'Loss' : 'Profit'}</dt>
-            <dd className={profit < 0 ? 't-title t-num text-loss!' : 't-title t-num'}>{formatInrShort(Math.abs(profit))}</dd>
+            <dd className={profit < 0 ? 't-title t-num text-loss!' : 't-title t-num'}>
+              <Amount rupees={Math.abs(profit)} />
+            </dd>
             <dd className="t-small t-num">{formatInrExact(profit)}</dd>
             {filedAs(asFiled?.profit)}
           </div>
@@ -44,7 +50,9 @@ export function YearPanel({ year }: { year: YearView }) {
         <p className="t-title mt-4 text-muted!">No figures</p>
       )}
 
-      <p className="t-small mt-4 text-ink">{year.sentence}</p>
+      <p className="t-small mt-4 text-ink">
+        <KeepYears text={year.sentence} />
+      </p>
 
       {original && original.revenue !== null && original.profit !== null && revenue !== null && profit !== null && (
         <details className="mt-3">

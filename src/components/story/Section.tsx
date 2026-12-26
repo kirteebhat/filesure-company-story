@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cx } from '../../lib/cx'
+import { KeepYears } from '../ui/KeepYears'
 
 export function Section({
   id,
@@ -22,7 +23,7 @@ export function Section({
         <h2 id={`${id}-title`} tabIndex={-1} className="t-headline scroll-mt-4">
           {title}
         </h2>
-        {intro && <p className="mt-2 max-w-(--width-reading)">{intro}</p>}
+        {intro && <p className="mt-2 max-w-(--width-reading)">{typeof intro === 'string' ? <KeepYears text={intro} /> : intro}</p>}
         <div className="mt-6">{children}</div>
       </div>
     </section>
