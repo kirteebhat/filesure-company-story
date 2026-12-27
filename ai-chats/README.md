@@ -8,9 +8,11 @@ The AI conversations behind this project, as Markdown files: one Claude Code con
 
 [INDEX.md](INDEX.md) lists every file in reading order.
 
-- **Claude Code, main conversation:** read the [32 parts](INDEX.md#claude-code-main-conversation) in order. The same conversation is also [one 7.4 MB file](claude-code-main-conversation.md), which GitHub may not display; download it instead.
+- **Claude Code, main conversation:** read the [32 parts](INDEX.md#claude-code-main-conversation) in order. The same conversation is also [one 7.4 MB file](claude-code-main-conversation.md), which is too large for GitHub to display; download it instead.
 - **Claude Code helpers:** [five short conversations](INDEX.md#claude-code-helpers) for separate checks. Claude started them; the author did not type in them.
 - **ChatGPT:** [five exports](INDEX.md#chatgpt), each continuing from the one before.
+
+**Larger files appear as plain text.** GitHub formats the ChatGPT files and the smaller Claude Code files. Those above about 200 KB (17 of the 32 parts and three of the five helpers) open as plain Markdown text: all the words are there, but without formatting, and screenshots are not shown in place. They are in [assets/screenshots](assets/screenshots). The index gives each file's size.
 
 In the Claude Code files, each message has a numbered heading that says who it is from. **User** means typed or pasted by the author. Tool calls and their results appear where they happened. In the ChatGPT files, **You** marks the author's messages.
 

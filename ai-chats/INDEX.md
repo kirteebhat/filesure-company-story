@@ -2,6 +2,8 @@
 
 These are privacy-redacted copies, not the unedited originals. [README.md](README.md) explains what was redacted, what was left out and what is missing.
 
+GitHub shows files above about 200 KB as plain Markdown text rather than a formatted page.
+
 ## Claude Code: main conversation
 
 The project was built in one Claude Code conversation. Read the parts in order. Phase numbers are the ones used at the time; Phase 3, an audit, was run after Phase 8. Times are India time.
@@ -41,7 +43,7 @@ The project was built in one Claude Code conversation. Read the parts in order. 
 | 31 | [Share-link request](claude-code-main/31-share-link-request.md) | 26th, 23:36 to 27th, 15:34 | 44 KB |
 | 32 | [Export of the original conversations](claude-code-main/32-original-chat-export.md) | 27th, 15:36 to 15:42 | 90 KB |
 
-The same conversation in one file: [claude-code-main-conversation.md](claude-code-main-conversation.md), 7.4 MB.
+The same conversation in one file: [claude-code-main-conversation.md](claude-code-main-conversation.md), 7.4 MB. GitHub does not display it; download it to read it.
 
 ## Claude Code: helpers
 
