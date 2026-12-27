@@ -1,10 +1,10 @@
 # Claude Code main conversation: phase 06 high fidelity ui
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
-> Part 5 of 19, in the original order.
+> Reading part 5. It is the same text as [the complete file](../claude-code-main-conversation.md), split so that GitHub can display it.
 
 ---
 
@@ -87,13 +87,13 @@ Phase 6 starting. The data layer still doesn't exist, so instead of mock numbers
 
 *2026-12-25 14:55:31 IST · saved record 574 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0143]`
+Tool call: **Bash** · call `[TOOL CALL 0070]`
 
 `command`:
 
 <!-- copy line=574 part=0 field="input:command" bytes=18116 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && mkdir -p src/data src/components/story && cat > src/data/filings.ts <<'EOF'
+cd "[PROJECT FOLDER]" && mkdir -p src/data src/components/story && cat > src/data/filings.ts <<'EOF'
 import raw from '../../data/raw/filings.json'
 import { formatInrExact } from '../lib/format'
 
@@ -474,7 +474,7 @@ PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && np
 
 *2026-12-25 14:55:43 IST · saved record 580*
 
-Tool: **Bash** · call `[TOOL_CALL_0143]`
+Tool: **Bash** · call `[TOOL CALL 0070]`
 
 <!-- copy line=580 part=0.0 field="result" bytes=195 fenced=1 -->
 ```text
@@ -512,13 +512,13 @@ The view data matches the raw file. Now the page itself.
 
 *2026-12-25 14:56:50 IST · saved record 585 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0144]`
+Tool call: **Bash** · call `[TOOL CALL 0071]`
 
 `command`:
 
 <!-- copy line=585 part=0 field="input:command" bytes=35262 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > src/components/story/Section.tsx <<'EOF'
+cd "[PROJECT FOLDER]" && cat > src/components/story/Section.tsx <<'EOF'
 import type { ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 
@@ -1399,7 +1399,7 @@ PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && np
 
 *2026-12-25 14:57:15 IST · saved record 591*
 
-Tool: **Bash** · call `[TOOL_CALL_0144]`
+Tool: **Bash** · call `[TOOL CALL 0071]`
 
 <!-- copy line=591 part=0.0 field="result" bytes=745 fenced=1 -->
 ```text
@@ -1453,13 +1453,13 @@ The build succeeds, and the charting library now loads separately at about 119 k
 
 *2026-12-25 14:57:31 IST · saved record 596 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0145]`
+Tool call: **Bash** · call `[TOOL CALL 0072]`
 
 `command`:
 
 <!-- copy line=596 part=0 field="input:command" bytes=6894 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > scripts/qa/check-story.mjs <<'EOF'
+cd "[PROJECT FOLDER]" && cat > scripts/qa/check-story.mjs <<'EOF'
 // Browser checks for the company story page, using the installed Microsoft Edge.
 // Start the server first: npm run build && npm run preview
 // Run: node scripts/qa/check-story.mjs [screenshotDir]
@@ -1597,12 +1597,12 @@ echo ok
 
 *2026-12-25 14:57:31 IST · saved record 597 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0146]`
+Tool call: **Bash** · call `[TOOL CALL 0073]`
 
 <!-- copy line=597 part=0 field="input-rest" bytes=170 fenced=1 -->
 ```json
 {
- "command": "cd \"[PROJECT_FOLDER]\" && npm run preview -- --port 4173 --strictPort",
+ "command": "cd \"[PROJECT FOLDER]\" && npm run preview -- --port 4173 --strictPort",
  "description": "Serve the production build locally",
  "run_in_background": true
 }
@@ -1614,13 +1614,13 @@ Tool call: **Bash** · call `[TOOL_CALL_0146]`
 
 *2026-12-25 14:57:32 IST · saved record 598 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0147]`
+Tool call: **Bash** · call `[TOOL CALL 0074]`
 
 `command`:
 
-<!-- copy line=598 part=0 field="input:command" bytes=281 fenced=1 -->
+<!-- copy line=598 part=0 field="input:command" bytes=271 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && mkdir -p "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6" && sleep 3 && node scripts/qa/check-story.mjs "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6"
+cd "[PROJECT FOLDER]" && mkdir -p "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6" && sleep 3 && node scripts/qa/check-story.mjs "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6"
 ```
 
 <!-- copy line=598 part=0 field="input-rest" bytes=71 fenced=1 -->
@@ -1637,7 +1637,7 @@ cd "[PROJECT_FOLDER]" && mkdir -p "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp
 
 *2026-12-25 14:57:33 IST · saved record 605*
 
-Tool: **Bash** · call `[TOOL_CALL_0145]`
+Tool: **Bash** · call `[TOOL CALL 0072]`
 
 <!-- copy line=605 part=0.0 field="result" bytes=2 fenced=1 -->
 ```text
@@ -1650,12 +1650,12 @@ ok
 
 *2026-12-25 14:57:33 IST · saved record 606*
 
-Tool: **Bash** · call `[TOOL_CALL_0146]`
+Tool: **Bash** · call `[TOOL CALL 0073]`
 
 <!-- copy line=606 part=0.0 field="result" bytes=559 fenced=1 -->
 ```text
-Command running in background with ID: b20r6kvwh. Output is being written to: [LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\34598175a137b54c\[SESSION_IDENTIFIER_REDACTED]\tasks\b20r6kvwh.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
-Session cwd remains [PROJECT_FOLDER]; directory changes made by the backgrounded command do not apply to subsequent commands.
+Command running in background with ID: b20r6kvwh. Output is being written to: [PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\[SESSION ID REDACTED]\[SESSION ID REDACTED]\tasks\b20r6kvwh.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains [PROJECT FOLDER]; directory changes made by the backgrounded command do not apply to subsequent commands.
 ```
 
 ---
@@ -1664,7 +1664,7 @@ Session cwd remains [PROJECT_FOLDER]; directory changes made by the backgrounded
 
 *2026-12-25 14:58:17 IST · saved record 608*
 
-Tool: **Bash** · call `[TOOL_CALL_0147]` · **reported an error**
+Tool: **Bash** · call `[TOOL CALL 0074]` · **reported an error**
 
 <!-- copy line=608 part=0.0 field="result" bytes=2156 fenced=1 -->
 ```text
@@ -1743,14 +1743,14 @@ Two real failures: tapping a chart column doesn't select the year, and the "See 
 
 *2026-12-25 14:58:23 IST · saved record 613 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0148]`
+Tool call: **Bash** · call `[TOOL CALL 0075]`
 
 `command`:
 
-<!-- copy line=613 part=0 field="input:command" bytes=1156 fenced=1 -->
+<!-- copy line=613 part=0 field="input:command" bytes=1146 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6/dbg.mjs" <<'EOF'
-import { chromium } from 'file:///[PROJECT_FOLDER]/node_modules/playwright-core/index.mjs'
+cd "[PROJECT FOLDER]" && cat > "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6/dbg.mjs" <<'EOF'
+import { chromium } from 'file:///[PROJECT FOLDER]/node_modules/playwright-core/index.mjs'
 const b = await chromium.launch({ channel: 'msedge' })
 const p = await b.newPage({ viewport: { width: 1280, height: 800 } })
 await p.goto('http://localhost:4173/', { waitUntil: 'networkidle' })
@@ -1764,7 +1764,7 @@ await p.waitForTimeout(300)
 console.log('after click:', await p.locator('#money h3').textContent())
 await b.close()
 EOF
-node "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6/dbg.mjs"
+node "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6/dbg.mjs"
 ```
 
 <!-- copy line=613 part=0 field="input-rest" bytes=77 fenced=1 -->
@@ -1781,7 +1781,7 @@ node "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER
 
 *2026-12-25 14:58:26 IST · saved record 614*
 
-Tool: **Bash** · call `[TOOL_CALL_0148]`
+Tool: **Bash** · call `[TOOL CALL 0075]`
 
 <!-- copy line=614 part=0.0 field="result" bytes=173 fenced=1 -->
 ```text
@@ -1808,13 +1808,13 @@ after click: 2024-25
 
 *2026-12-25 14:58:30 IST · saved record 618 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0149]`
+Tool call: **Bash** · call `[TOOL CALL 0076]`
 
 `command`:
 
-<!-- copy line=618 part=0 field="input:command" bytes=680 fenced=1 -->
+<!-- copy line=618 part=0 field="input:command" bytes=670 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && sed -i "s|onClick={onSelect \&\& ((state) => typeof state.activeLabel === 'string' \&\& onSelect(state.activeLabel))}|onClick={onSelect \&\& ((state) => { console.log('STATE', JSON.stringify(state)); if (typeof state.activeLabel === 'string') onSelect(state.activeLabel) })}|" src/components/chart/YearBars.tsx && npm run build >/dev/null 2>&1; sed -i "s|await p.goto|p.on('console', (m) => console.log(m.text()))\nawait p.goto|" "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6/dbg.mjs" && node "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6/dbg.mjs"
+cd "[PROJECT FOLDER]" && sed -i "s|onClick={onSelect \&\& ((state) => typeof state.activeLabel === 'string' \&\& onSelect(state.activeLabel))}|onClick={onSelect \&\& ((state) => { console.log('STATE', JSON.stringify(state)); if (typeof state.activeLabel === 'string') onSelect(state.activeLabel) })}|" src/components/chart/YearBars.tsx && npm run build >/dev/null 2>&1; sed -i "s|await p.goto|p.on('console', (m) => console.log(m.text()))\nawait p.goto|" "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6/dbg.mjs" && node "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6/dbg.mjs"
 ```
 
 <!-- copy line=618 part=0 field="input-rest" bytes=67 fenced=1 -->
@@ -1831,7 +1831,7 @@ cd "[PROJECT_FOLDER]" && sed -i "s|onClick={onSelect \&\& ((state) => typeof sta
 
 *2026-12-25 14:58:41 IST · saved record 624*
 
-Tool: **Bash** · call `[TOOL_CALL_0149]`
+Tool: **Bash** · call `[TOOL CALL 0076]`
 
 <!-- copy line=624 part=0.0 field="result" bytes=250 fenced=1 -->
 ```text
@@ -1874,13 +1874,13 @@ Recharts gives no active column on a click without prior hover, as on touch, so 
 
 *2026-12-25 14:58:49 IST · saved record 629 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0150]`
+Tool call: **Bash** · call `[TOOL CALL 0077]`
 
 `command`:
 
 <!-- copy line=629 part=0 field="input:command" bytes=157 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && node -e "const r=require('recharts');console.log(['usePlotArea','ZIndexLayer','useXAxisScale'].map(k=>k+':'+typeof r[k]).join(' '))"
+cd "[PROJECT FOLDER]" && node -e "const r=require('recharts');console.log(['usePlotArea','ZIndexLayer','useXAxisScale'].map(k=>k+':'+typeof r[k]).join(' '))"
 ```
 
 <!-- copy line=629 part=0 field="input-rest" bytes=61 fenced=1 -->
@@ -1896,7 +1896,7 @@ cd "[PROJECT_FOLDER]" && node -e "const r=require('recharts');console.log(['useP
 
 *2026-12-25 14:58:50 IST · saved record 630*
 
-Tool: **Bash** · call `[TOOL_CALL_0150]`
+Tool: **Bash** · call `[TOOL CALL 0077]`
 
 <!-- copy line=630 part=0.0 field="result" bytes=64 fenced=1 -->
 ```text
@@ -1909,13 +1909,13 @@ usePlotArea:function ZIndexLayer:function useXAxisScale:function
 
 *2026-12-25 14:58:58 IST · saved record 633 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0151]`
+Tool call: **Bash** · call `[TOOL CALL 0078]`
 
 `command`:
 
-<!-- copy line=633 part=0 field="input:command" bytes=3072 fenced=1 -->
+<!-- copy line=633 part=0 field="input:command" bytes=3067 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > patch.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > patch.py <<'EOF'
 def sub(path, old, new):
     t = open(path, encoding='utf-8').read()
     assert t.count(old) == 1, (path, old)
@@ -1959,7 +1959,7 @@ report((await phone.locator('#money h3').textContent()) === '2018-19', 'phone: t
 
 // Failure state:""")
 EOF
-PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && npm run lint && npm run build 2>&1 | grep -E 'error|built' && node scripts/qa/check-story.mjs "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6" | grep -E 'FAIL|passed|problem|phone|column|focus'
+PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && npm run lint && npm run build 2>&1 | grep -E 'error|built' && node scripts/qa/check-story.mjs "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6" | grep -E 'FAIL|passed|problem|phone|column|focus'
 ```
 
 <!-- copy line=633 part=0 field="input-rest" bytes=85 fenced=1 -->
@@ -1976,7 +1976,7 @@ PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && np
 
 *2026-12-25 14:59:56 IST · saved record 634*
 
-Tool: **Bash** · call `[TOOL_CALL_0151]`
+Tool: **Bash** · call `[TOOL CALL 0078]`
 
 <!-- copy line=634 part=0.0 field="result" bytes=376 fenced=1 -->
 ```text
@@ -2025,13 +2025,13 @@ The phone tap works now, and the desktop failure is likely a test issue from cli
 
 *2026-12-25 15:00:02 IST · saved record 644 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0152]`
+Tool call: **Bash** · call `[TOOL CALL 0079]`
 
 `command`:
 
-<!-- copy line=644 part=0 field="input:command" bytes=697 fenced=1 -->
+<!-- copy line=644 part=0 field="input:command" bytes=692 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > patch.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > patch.py <<'EOF'
 p = 'scripts/qa/check-story.mjs'
 t = open(p, encoding='utf-8').read()
 a = t.index("const chartBox = await page.locator")
@@ -2039,7 +2039,7 @@ b = t.index("report((await panel.textContent()) === '2019-20'")
 t = t[:a] + "// Near the top of the column, well above the bar itself.\nawait page.locator('#money rect[data-year=\"2019-20\"]').first().click({ position: { x: 8, y: 12 } })\n" + t[b:]
 open(p, 'w', encoding='utf-8', newline='\n').write(t)
 EOF
-PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && node scripts/qa/check-story.mjs "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6" | grep -E 'FAIL|passed|problem'
+PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && node scripts/qa/check-story.mjs "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6" | grep -E 'FAIL|passed|problem'
 ```
 
 <!-- copy line=644 part=0 field="input-rest" bytes=85 fenced=1 -->
@@ -2056,7 +2056,7 @@ PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && node scripts/qa/check-s
 
 *2026-12-25 15:00:50 IST · saved record 645*
 
-Tool: **Bash** · call `[TOOL_CALL_0152]`
+Tool: **Bash** · call `[TOOL CALL 0079]`
 
 <!-- copy line=645 part=0.0 field="result" bytes=17 fenced=1 -->
 ```text
@@ -2069,12 +2069,12 @@ all checks passed
 
 *2026-12-25 15:00:51 IST · saved record 647 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0153]`
+Tool call: **Read** · call `[TOOL CALL 0080]`
 
-<!-- copy line=647 part=0 field="input-rest" bytes=142 fenced=1 -->
+<!-- copy line=647 part=0 field="input-rest" bytes=137 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\p6\\story-1280.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\p6\\story-1280.png"
 }
 ```
 
@@ -2084,7 +2084,7 @@ Tool call: **Read** · call `[TOOL_CALL_0153]`
 
 *2026-12-25 15:00:51 IST · saved record 648*
 
-Tool: **Read** · call `[TOOL_CALL_0153]`
+Tool: **Read** · call `[TOOL CALL 0080]`
 
 <!-- image line=648 part=0.0 file=main-record-00648-0-0.png sha256=1b564d848811a2a94c886f87ff2e2441a0ccfc69da0ec69e5bf6b4e4ba0a95b5 -->
 ![Screenshot seen by Claude, record 648](../assets/screenshots/main-record-00648-0-0.png)
@@ -2106,12 +2106,12 @@ Tool: **Read** · call `[TOOL_CALL_0153]`
 
 *2026-12-25 15:00:52 IST · saved record 650 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0154]`
+Tool call: **Read** · call `[TOOL CALL 0081]`
 
-<!-- copy line=650 part=0 field="input-rest" bytes=141 fenced=1 -->
+<!-- copy line=650 part=0 field="input-rest" bytes=136 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\p6\\story-390.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\p6\\story-390.png"
 }
 ```
 
@@ -2121,7 +2121,7 @@ Tool call: **Read** · call `[TOOL_CALL_0154]`
 
 *2026-12-25 15:00:52 IST · saved record 651*
 
-Tool: **Read** · call `[TOOL_CALL_0154]`
+Tool: **Read** · call `[TOOL CALL 0081]`
 
 <!-- image line=651 part=0.0 file=main-record-00651-0-0.png sha256=a4fbb64a7852c197ed8c1d818cc67cbc87faaa1310455139fe2b9d96011f40da -->
 ![Screenshot seen by Claude, record 651](../assets/screenshots/main-record-00651-0-0.png)
@@ -2167,13 +2167,13 @@ Both layouts look fine, but I found four issues: the native disclosure triangle 
 
 *2026-12-25 15:01:09 IST · saved record 669 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0155]`
+Tool call: **Bash** · call `[TOOL CALL 0082]`
 
 `command`:
 
-<!-- copy line=669 part=0 field="input:command" bytes=3489 fenced=1 -->
+<!-- copy line=669 part=0 field="input:command" bytes=3469 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > patch.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > patch.py <<'EOF'
 def sub(path, old, new):
     t = open(path, encoding='utf-8').read()
     assert t.count(old) == 1, (path, old)
@@ -2195,9 +2195,9 @@ sub('src/components/story/Opening.tsx', '<h1 className="t-title">', '<h1 classNa
 p = 'docs/INTERACTION_SPECIFICATION.md'
 sub(p, "Selected year: full strength with its label bold; others slightly lighter but still 3:1. No tooltip stays open on touch.", "Selected year: a lavender band behind its column; bars keep full strength. No tooltip on touch screens.")
 EOF
-PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && npm run lint && npm test 2>&1 | tail -5 && npm run build 2>&1 | grep -E 'error|\.js |built' && node scripts/qa/check-story.mjs "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6" | grep -cE '^ok' && node scripts/qa/check-story.mjs | grep -E 'FAIL|passed|problem'; node scripts/qa/check-preview.mjs | grep -E 'FAIL|passed|problem'
-cat > "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6/open.mjs" <<'EOF'
-import { chromium } from 'file:///[PROJECT_FOLDER]/node_modules/playwright-core/index.mjs'
+PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && npm run lint && npm test 2>&1 | tail -5 && npm run build 2>&1 | grep -E 'error|\.js |built' && node scripts/qa/check-story.mjs "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6" | grep -cE '^ok' && node scripts/qa/check-story.mjs | grep -E 'FAIL|passed|problem'; node scripts/qa/check-preview.mjs | grep -E 'FAIL|passed|problem'
+cat > "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6/open.mjs" <<'EOF'
+import { chromium } from 'file:///[PROJECT FOLDER]/node_modules/playwright-core/index.mjs'
 const out = process.argv[2]
 const b = await chromium.launch({ channel: 'msedge' })
 const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -2211,7 +2211,7 @@ await p.locator('#checks details').first().scrollIntoViewIfNeeded()
 await p.screenshot({ path: `${out}/open-issue.png` })
 await b.close()
 EOF
-node "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6/open.mjs" "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p6"
+node "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6/open.mjs" "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p6"
 ```
 
 <!-- copy line=669 part=0 field="input-rest" bytes=98 fenced=1 -->
@@ -2228,7 +2228,7 @@ node "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER
 
 *2026-12-25 15:03:13 IST · saved record 670*
 
-Tool: **Bash** · call `[TOOL_CALL_0155]`
+Tool: **Bash** · call `[TOOL CALL 0082]`
 
 <!-- copy line=670 part=0.0 field="result" bytes=782 fenced=1 -->
 ```text
@@ -2261,12 +2261,12 @@ all checks passed
 
 *2026-12-25 15:03:14 IST · saved record 674 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0156]`
+Tool call: **Read** · call `[TOOL CALL 0083]`
 
-<!-- copy line=674 part=0 field="input-rest" bytes=147 fenced=1 -->
+<!-- copy line=674 part=0 field="input-rest" bytes=142 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\p6\\story-fold-1024.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\p6\\story-fold-1024.png"
 }
 ```
 
@@ -2276,7 +2276,7 @@ Tool call: **Read** · call `[TOOL_CALL_0156]`
 
 *2026-12-25 15:03:14 IST · saved record 675*
 
-Tool: **Read** · call `[TOOL_CALL_0156]`
+Tool: **Read** · call `[TOOL CALL 0083]`
 
 <!-- image line=675 part=0.0 file=main-record-00675-0-0.png sha256=67ebe78496b2387eb4966c35203a6be6206ca83771100b36ee8ebc9f52ea7219 -->
 ![Screenshot seen by Claude, record 675](../assets/screenshots/main-record-00675-0-0.png)
@@ -2287,12 +2287,12 @@ Tool: **Read** · call `[TOOL_CALL_0156]`
 
 *2026-12-25 15:03:15 IST · saved record 676 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0157]`
+Tool call: **Read** · call `[TOOL CALL 0084]`
 
-<!-- copy line=676 part=0 field="input-rest" bytes=143 fenced=1 -->
+<!-- copy line=676 part=0 field="input-rest" bytes=138 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\p6\\open-events.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\p6\\open-events.png"
 }
 ```
 
@@ -2302,7 +2302,7 @@ Tool call: **Read** · call `[TOOL_CALL_0157]`
 
 *2026-12-25 15:03:15 IST · saved record 677*
 
-Tool: **Read** · call `[TOOL_CALL_0157]`
+Tool: **Read** · call `[TOOL CALL 0084]`
 
 <!-- image line=677 part=0.0 file=main-record-00677-0-0.png sha256=3f07deedbda936ea1144e971d6837dff96d01390a61b4d1a026ce3756742bf34 -->
 ![Screenshot seen by Claude, record 677](../assets/screenshots/main-record-00677-0-0.png)
@@ -2313,12 +2313,12 @@ Tool: **Read** · call `[TOOL_CALL_0157]`
 
 *2026-12-25 15:03:15 IST · saved record 678 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0158]`
+Tool call: **Read** · call `[TOOL CALL 0085]`
 
-<!-- copy line=678 part=0 field="input-rest" bytes=142 fenced=1 -->
+<!-- copy line=678 part=0 field="input-rest" bytes=137 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\p6\\open-issue.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\p6\\open-issue.png"
 }
 ```
 
@@ -2328,7 +2328,7 @@ Tool call: **Read** · call `[TOOL_CALL_0158]`
 
 *2026-12-25 15:03:15 IST · saved record 679*
 
-Tool: **Read** · call `[TOOL_CALL_0158]`
+Tool: **Read** · call `[TOOL CALL 0085]`
 
 <!-- image line=679 part=0.0 file=main-record-00679-0-0.png sha256=76d1e7f01037125bf1039e2d704580900ce6ef975a8223bc056a312056940688 -->
 ![Screenshot seen by Claude, record 679](../assets/screenshots/main-record-00679-0-0.png)
@@ -2357,13 +2357,13 @@ These all read well. One last detail: the key shows "Filed" as an empty square w
 
 *2026-12-25 15:03:23 IST · saved record 696 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0159]`
+Tool call: **Bash** · call `[TOOL CALL 0086]`
 
 `command`:
 
 <!-- copy line=696 part=0 field="input:command" bytes=2047 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > patch.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > patch.py <<'EOF'
 def sub(path, old, new):
     t = open(path, encoding='utf-8').read()
     assert t.count(old) == 1, (path, old)
@@ -2406,7 +2406,7 @@ PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && np
 
 *2026-12-25 15:05:17 IST · saved record 697*
 
-Tool: **Bash** · call `[TOOL_CALL_0159]`
+Tool: **Bash** · call `[TOOL CALL 0086]`
 
 <!-- copy line=697 part=0.0 field="result" bytes=347 fenced=1 -->
 ```text
@@ -2443,13 +2443,13 @@ all checks passed
 
 *2026-12-25 15:05:20 IST · saved record 701 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0160]`
+Tool call: **Bash** · call `[TOOL CALL 0087]`
 
 `command`:
 
 <!-- copy line=701 part=0 field="input:command" bytes=496 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat >> PROJECT_PROGRESS.md <<'EOF'
+cd "[PROJECT FOLDER]" && cat >> PROJECT_PROGRESS.md <<'EOF'
 
 Phase 6 (25 Dec 2026): typecheck and lint clean; 34 unit tests passed; build succeeded; story-page and preview browser checks passed in Edge (360 to 1920px: overflow, axe, touch targets, console; year selection by button, keyboard, click and tap; filing filter and deep links; chart-failure fallback). Audit verifier 74/74. Not tested: Firefox, Safari, real devices, screen reader, Lighthouse, printing.
 EOF
@@ -2469,7 +2469,7 @@ tail -5 PROJECT_PROGRESS.md
 
 *2026-12-25 15:05:20 IST · saved record 702 · model claude-sonnet-5-6*
 
-Tool call: **TaskStop** · call `[TOOL_CALL_0161]`
+Tool call: **TaskStop** · call `[TOOL CALL 0088]`
 
 <!-- copy line=702 part=0 field="input-rest" bytes=27 fenced=1 -->
 ```json
@@ -2484,7 +2484,7 @@ Tool call: **TaskStop** · call `[TOOL_CALL_0161]`
 
 *2026-12-25 15:05:22 IST · saved record 704*
 
-Tool: **Bash** · call `[TOOL_CALL_0160]`
+Tool: **Bash** · call `[TOOL CALL 0087]`
 
 <!-- copy line=704 part=0.0 field="result" bytes=1025 fenced=1 -->
 ```text
@@ -2501,11 +2501,11 @@ Phase 6 (25 Dec 2026): typecheck and lint clean; 34 unit tests passed; build suc
 
 *2026-12-25 15:05:22 IST · saved record 705*
 
-Tool: **TaskStop** · call `[TOOL_CALL_0161]`
+Tool: **TaskStop** · call `[TOOL CALL 0088]`
 
 <!-- copy line=705 part=0.0 field="result" bytes=253 fenced=1 -->
 ```text
-{"message":"Successfully stopped task: b20r6kvwh (cd \"[PROJECT_FOLDER]\" && npm run preview -- --port 4173 --strictPort)","task_id":"b20r6kvwh","task_type":"local_bash","command":"cd \"[PROJECT_FOLDER]\" && npm run preview -- --port 4173 --strictPort"}
+{"message":"Successfully stopped task: b20r6kvwh (cd \"[PROJECT FOLDER]\" && npm run preview -- --port 4173 --strictPort)","task_id":"b20r6kvwh","task_type":"local_bash","command":"cd \"[PROJECT FOLDER]\" && npm run preview -- --port 4173 --strictPort"}
 ```
 
 ---

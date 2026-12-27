@@ -1,10 +1,10 @@
 # Claude Code main conversation: phase 09 financial charts
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
-> Part 9 of 19, in the original order.
+> Reading part 9. It is the same text as [the complete file](../claude-code-main-conversation.md), split so that GitHub can display it.
 
 ---
 
@@ -152,13 +152,13 @@ Starting Phase 9. It reaches the year panel's margin calculation (R3 from the au
 
 *2026-12-25 15:32:29 IST · saved record 1100 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0208]`
+Tool call: **Bash** · call `[TOOL CALL 0135]`
 
 `command`:
 
 <!-- copy line=1100 part=0 field="input:command" bytes=577 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && sed -n 72,200p scripts/qa/check-story.mjs; cat src/components/ui/Badge.tsx src/components/ui/Card.tsx; cat tests/unit/builders.ts; sed -n 1,60p tests/unit/narrative.test.ts; sed -n 105,160p tests/unit/narrative.test.ts; grep -n '"unit"' data/raw/filings.json | head; python -c "
+cd "[PROJECT FOLDER]" && sed -n 72,200p scripts/qa/check-story.mjs; cat src/components/ui/Badge.tsx src/components/ui/Card.tsx; cat tests/unit/builders.ts; sed -n 1,60p tests/unit/narrative.test.ts; sed -n 105,160p tests/unit/narrative.test.ts; grep -n '"unit"' data/raw/filings.json | head; python -c "
 import json;d=json.load(open('data/raw/filings.json',encoding='utf-8'))
 for f in d['filings']:
   if f['form']=='Accounts': print(f['id'],f['financial_year'],f['unit'],f['revenue'],f['profit'],f.get('note',''))"; grep -n "revenue\|profit\|loss\|flag\b" src/styles/tokens.css
@@ -177,7 +177,7 @@ for f in d['filings']:
 
 *2026-12-25 15:32:30 IST · saved record 1106*
 
-Tool: **Bash** · call `[TOOL_CALL_0208]`
+Tool: **Bash** · call `[TOOL CALL 0135]`
 
 <!-- copy line=1106 part=0.0 field="result" bytes=13348 fenced=1 -->
 ```text
@@ -484,13 +484,13 @@ The calculation engine already gives growth, margin and status, so I'm only addi
 
 *2026-12-25 15:34:01 IST · saved record 1111 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0209]`
+Tool call: **Bash** · call `[TOOL CALL 0136]`
 
 `command`:
 
 <!-- copy line=1111 part=0 field="input:command" bytes=33006 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > /tmp/p9.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > /tmp/p9.py <<'EOF'
 from pathlib import Path
 def edit(path, old, new, count=1):
     p=Path(path); s=p.read_text(encoding='utf-8'); assert s.count(old)==count,(path,old,s.count(old)); p.write_text(s.replace(old,new),encoding='utf-8',newline='\n')
@@ -1087,7 +1087,7 @@ python /tmp/p9.py && npm run typecheck 2>&1 | tail -20; npm run lint 2>&1 | tail
 
 *2026-12-25 15:34:22 IST · saved record 1117*
 
-Tool: **Bash** · call `[TOOL_CALL_0209]`
+Tool: **Bash** · call `[TOOL CALL 0136]`
 
 <!-- copy line=1117 part=0.0 field="result" bytes=279 fenced=1 -->
 ```text
@@ -1099,7 +1099,7 @@ Tool: **Bash** · call `[TOOL_CALL_0209]`
 > eslint .
 
 
- RUN  v5.1.2 [PROJECT_FOLDER]
+ RUN  v5.1.2 [PROJECT FOLDER]
 
 
  Test Files  7 passed (7)
@@ -1132,12 +1132,12 @@ Typecheck, lint and 120 tests pass. Next, the build, then the browser checks and
 
 *2026-12-25 15:34:25 IST · saved record 1122 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0210]`
+Tool call: **Bash** · call `[TOOL CALL 0137]`
 
 <!-- copy line=1122 part=0 field="input-rest" bytes=157 fenced=1 -->
 ```json
 {
- "command": "cd \"[PROJECT_FOLDER]\" && npm run build 2>&1 | grep -E \"app-|YearBars|Charts-|built|rror\"",
+ "command": "cd \"[PROJECT FOLDER]\" && npm run build 2>&1 | grep -E \"app-|YearBars|Charts-|built|rror\"",
  "description": "Build the production bundle"
 }
 ```
@@ -1148,12 +1148,12 @@ Tool call: **Bash** · call `[TOOL_CALL_0210]`
 
 *2026-12-25 15:34:25 IST · saved record 1123 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0211]`
+Tool call: **Bash** · call `[TOOL CALL 0138]`
 
 <!-- copy line=1123 part=0 field="input-rest" bytes=167 fenced=1 -->
 ```json
 {
- "command": "cd \"[PROJECT_FOLDER]\" && npx vite preview --port 4173 --strictPort",
+ "command": "cd \"[PROJECT FOLDER]\" && npx vite preview --port 4173 --strictPort",
  "description": "Serve the built page on port 4173",
  "run_in_background": true
 }
@@ -1165,7 +1165,7 @@ Tool call: **Bash** · call `[TOOL_CALL_0211]`
 
 *2026-12-25 15:34:35 IST · saved record 1125*
 
-Tool: **Bash** · call `[TOOL_CALL_0210]`
+Tool: **Bash** · call `[TOOL CALL 0137]`
 
 <!-- copy line=1125 part=0.0 field="result" bytes=404 fenced=1 -->
 ```text
@@ -1182,12 +1182,12 @@ dist/assets/YearBars-BWRsXEyb.js                                429.09 kB │ gz
 
 *2026-12-25 15:34:35 IST · saved record 1126*
 
-Tool: **Bash** · call `[TOOL_CALL_0211]`
+Tool: **Bash** · call `[TOOL CALL 0138]`
 
 <!-- copy line=1126 part=0.0 field="result" bytes=559 fenced=1 -->
 ```text
-Command running in background with ID: biweaqix3. Output is being written to: [LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\34598175a137b54c\[SESSION_IDENTIFIER_REDACTED]\tasks\biweaqix3.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
-Session cwd remains [PROJECT_FOLDER]; directory changes made by the backgrounded command do not apply to subsequent commands.
+Command running in background with ID: biweaqix3. Output is being written to: [PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\[SESSION ID REDACTED]\[SESSION ID REDACTED]\tasks\biweaqix3.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains [PROJECT FOLDER]; directory changes made by the backgrounded command do not apply to subsequent commands.
 ```
 
 ---
@@ -1196,13 +1196,13 @@ Session cwd remains [PROJECT_FOLDER]; directory changes made by the backgrounded
 
 *2026-12-25 15:34:39 IST · saved record 1129 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0212]`
+Tool call: **Bash** · call `[TOOL CALL 0139]`
 
 `command`:
 
-<!-- copy line=1129 part=0 field="input:command" bytes=1035 fenced=1 -->
+<!-- copy line=1129 part=0 field="input:command" bytes=1030 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && S="[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p9"; mkdir -p "$S"
+cd "[PROJECT FOLDER]" && S="[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p9"; mkdir -p "$S"
 node scripts/qa/check-story.mjs 2>&1; node scripts/qa/check-preview.mjs 2>&1 | tail -6
 cat > scripts/qa/_shot.mjs <<'EOF'
 import { chromium } from 'playwright-core'
@@ -1237,7 +1237,7 @@ node scripts/qa/_shot.mjs "$S"; rm scripts/qa/_shot.mjs; ls "$S"
 
 *2026-12-25 15:36:17 IST · saved record 1130*
 
-Tool: **Bash** · call `[TOOL_CALL_0212]`
+Tool: **Bash** · call `[TOOL CALL 0139]`
 
 <!-- copy line=1130 part=0.0 field="result" bytes=3425 fenced=1 -->
 ```text
@@ -1293,7 +1293,7 @@ locator.click: Error: strict mode violation: locator('#money').getByRole('button
 Call log:
 [2m  - waiting for locator('#money').getByRole('button', { name: /S1266/ })[22m
 
-    at [PROJECT_FOLDER]\scripts\qa\check-story.mjs:93:69 {
+    at [PROJECT FOLDER]\scripts\qa\check-story.mjs:93:69 {
   log: [
     "  - waiting for locator('#money').getByRole('button', { name: /S1266/ })"
   ]
@@ -1335,13 +1335,13 @@ The first story-page failure is in the check script: the new notes add a second 
 
 *2026-12-25 15:36:20 IST · saved record 1140 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0213]`
+Tool call: **Bash** · call `[TOOL CALL 0140]`
 
 `command`:
 
 <!-- copy line=1140 part=0 field="input:command" bytes=510 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && sed -i "s/page.locator('#money').getByRole('button', { name: \/S1266\/ })/page.locator('#money [data-panel]').getByRole('button', { name: \/S1266\/ })/; s/page.locator('#money').getByRole('link', { name: 'Show in all filings' })/page.locator('#money [data-panel]').getByRole('link', { name: 'Show in all filings' })/" scripts/qa/check-story.mjs; node scripts/qa/check-story.mjs 2>&1 | grep -v "^ok"; echo ---preview; node scripts/qa/check-preview.mjs 2>&1 | grep -v "^ok" | cut -c1-600
+cd "[PROJECT FOLDER]" && sed -i "s/page.locator('#money').getByRole('button', { name: \/S1266\/ })/page.locator('#money [data-panel]').getByRole('button', { name: \/S1266\/ })/; s/page.locator('#money').getByRole('link', { name: 'Show in all filings' })/page.locator('#money [data-panel]').getByRole('link', { name: 'Show in all filings' })/" scripts/qa/check-story.mjs; node scripts/qa/check-story.mjs 2>&1 | grep -v "^ok"; echo ---preview; node scripts/qa/check-preview.mjs 2>&1 | grep -v "^ok" | cut -c1-600
 ```
 
 <!-- copy line=1140 part=0 field="input-rest" bytes=92 fenced=1 -->
@@ -1357,12 +1357,12 @@ cd "[PROJECT_FOLDER]" && sed -i "s/page.locator('#money').getByRole('button', { 
 
 *2026-12-25 15:36:21 IST · saved record 1141 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0214]`
+Tool call: **Read** · call `[TOOL CALL 0141]`
 
-<!-- copy line=1141 part=0 field="input-rest" bytes=142 fenced=1 -->
+<!-- copy line=1141 part=0 field="input-rest" bytes=137 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\p9\\money-1280.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\p9\\money-1280.png"
 }
 ```
 
@@ -1372,12 +1372,12 @@ Tool call: **Read** · call `[TOOL_CALL_0214]`
 
 *2026-12-25 15:36:21 IST · saved record 1142 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0215]`
+Tool call: **Read** · call `[TOOL CALL 0142]`
 
-<!-- copy line=1142 part=0 field="input-rest" bytes=141 fenced=1 -->
+<!-- copy line=1142 part=0 field="input-rest" bytes=136 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\p9\\money-390.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\p9\\money-390.png"
 }
 ```
 
@@ -1387,7 +1387,7 @@ Tool call: **Read** · call `[TOOL_CALL_0215]`
 
 *2026-12-25 15:38:01 IST · saved record 1143*
 
-Tool: **Bash** · call `[TOOL_CALL_0213]`
+Tool: **Bash** · call `[TOOL CALL 0140]`
 
 <!-- copy line=1143 part=0.0 field="result" bytes=254 fenced=1 -->
 ```text
@@ -1408,7 +1408,7 @@ FAIL 1920px: no clipped axis labels
 
 *2026-12-25 15:38:01 IST · saved record 1144*
 
-Tool: **Read** · call `[TOOL_CALL_0214]`
+Tool: **Read** · call `[TOOL CALL 0141]`
 
 <!-- image line=1144 part=0.0 file=main-record-01144-0-0.png sha256=d9f2e5073f40eeb1151d6c8362da8dcbf55a660c4675da97411c73f26b423f53 -->
 ![Screenshot seen by Claude, record 1144](../assets/screenshots/main-record-01144-0-0.png)
@@ -1419,7 +1419,7 @@ Tool: **Read** · call `[TOOL_CALL_0214]`
 
 *2026-12-25 15:38:01 IST · saved record 1145*
 
-Tool: **Read** · call `[TOOL_CALL_0215]`
+Tool: **Read** · call `[TOOL CALL 0142]`
 
 <!-- image line=1145 part=0.0 file=main-record-01145-0-0.png sha256=6380e55814488554d4157937cdaec70a949be7f15760e5a545b4ea24ac791f8a -->
 ![Screenshot seen by Claude, record 1145](../assets/screenshots/main-record-01145-0-0.png)
@@ -1459,13 +1459,13 @@ The charts render correctly at both widths. Now the preview page's clipped-label
 
 *2026-12-25 15:38:07 IST · saved record 1156 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0216]`
+Tool call: **Bash** · call `[TOOL CALL 0143]`
 
 `command`:
 
 <!-- copy line=1156 part=0 field="input:command" bytes=994 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && grep -n -B14 -A4 "clipped axis" scripts/qa/check-preview.mjs
+cd "[PROJECT FOLDER]" && grep -n -B14 -A4 "clipped axis" scripts/qa/check-preview.mjs
 cat > scripts/qa/_p.mjs <<'EOF'
 import { chromium } from 'playwright-core'
 const browser = await chromium.launch({ channel: 'msedge' })
@@ -1494,12 +1494,12 @@ node scripts/qa/_p.mjs
 
 *2026-12-25 15:38:08 IST · saved record 1157 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0217]`
+Tool call: **Read** · call `[TOOL CALL 0144]`
 
-<!-- copy line=1157 part=0 field="input-rest" bytes=139 fenced=1 -->
+<!-- copy line=1157 part=0 field="input-rest" bytes=134 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\p9\\tooltip.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\p9\\tooltip.png"
 }
 ```
 
@@ -1509,7 +1509,7 @@ Tool call: **Read** · call `[TOOL_CALL_0217]`
 
 *2026-12-25 15:38:13 IST · saved record 1158*
 
-Tool: **Bash** · call `[TOOL_CALL_0216]`
+Tool: **Bash** · call `[TOOL CALL 0143]`
 
 <!-- copy line=1158 part=0.0 field="result" bytes=1257 fenced=1 -->
 ```text
@@ -1542,7 +1542,7 @@ story []
 
 *2026-12-25 15:38:14 IST · saved record 1159*
 
-Tool: **Read** · call `[TOOL_CALL_0217]`
+Tool: **Read** · call `[TOOL CALL 0144]`
 
 <!-- image line=1159 part=0.0 file=main-record-01159-0-0.png sha256=290e92ae932901d8c6c966b0299e726654afef313529a701a771e5bd78130b04 -->
 ![Screenshot seen by Claude, record 1159](../assets/screenshots/main-record-01159-0-0.png)
@@ -1577,13 +1577,13 @@ The preview page's axis label "20" is clipped by 2.4px because the chart library
 
 *2026-12-25 15:38:25 IST · saved record 1169 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0218]`
+Tool call: **Bash** · call `[TOOL CALL 0145]`
 
 `command`:
 
 <!-- copy line=1169 part=0 field="input:command" bytes=2205 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > /tmp/w.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > /tmp/w.py <<'EOF'
 from pathlib import Path
 def edit(path, old, new):
     p=Path(path); s=p.read_text(encoding='utf-8'); assert s.count(old)==1,(path,old); p.write_text(s.replace(old,new),encoding='utf-8',newline='\n')
@@ -1627,7 +1627,7 @@ node scripts/qa/_p.mjs; rm scripts/qa/_p.mjs; python scripts/audit/verify.py | t
 
 *2026-12-25 15:40:25 IST · saved record 1170*
 
-Tool: **Bash** · call `[TOOL_CALL_0218]`
+Tool: **Bash** · call `[TOOL CALL 0145]`
 
 <!-- copy line=1170 part=0.0 field="result" bytes=1361 fenced=1 -->
 ```text
@@ -1655,8 +1655,8 @@ Tool: **Bash** · call `[TOOL_CALL_0218]`
 68
 all checks passed
 --- preview
-Command did not complete within its 120s timeout and was moved to the background (ID: bks9qjxi6). Output is being written to: [LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\34598175a137b54c\[SESSION_IDENTIFIER_REDACTED]\tasks\bks9qjxi6.output. You will be notified when it completes. It is running now: do not start a second copy while it runs. To check interim output, use Read on that file path.
-Session cwd remains [PROJECT_FOLDER]; directory changes made by the backgrounded command do not apply to subsequent commands.
+Command did not complete within its 120s timeout and was moved to the background (ID: bks9qjxi6). Output is being written to: [PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\[SESSION ID REDACTED]\[SESSION ID REDACTED]\tasks\bks9qjxi6.output. You will be notified when it completes. It is running now: do not start a second copy while it runs. To check interim output, use Read on that file path.
+Session cwd remains [PROJECT FOLDER]; directory changes made by the backgrounded command do not apply to subsequent commands.
 ```
 
 ---
@@ -1683,13 +1683,13 @@ The preview check is taking much longer than usual. Looking at its output so far
 
 *2026-12-25 15:40:28 IST · saved record 1174 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0219]`
+Tool call: **Read** · call `[TOOL CALL 0146]`
 
 `file_path`:
 
 <!-- copy line=1174 part=0 field="input:file_path" bytes=122 fenced=1 -->
 ```text
-[LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\34598175a137b54c\[SESSION_IDENTIFIER_REDACTED]\tasks\bks9qjxi6.output
+[PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\[SESSION ID REDACTED]\[SESSION ID REDACTED]\tasks\bks9qjxi6.output
 ```
 
 <!-- copy line=1174 part=0 field="input-rest" bytes=2 fenced=1 -->
@@ -1703,7 +1703,7 @@ Tool call: **Read** · call `[TOOL_CALL_0219]`
 
 *2026-12-25 15:40:28 IST · saved record 1175*
 
-Tool: **Read** · call `[TOOL_CALL_0219]`
+Tool: **Read** · call `[TOOL CALL 0146]`
 
 <!-- copy line=1175 part=0.0 field="result" bytes=898 fenced=1 -->
 ```text
@@ -1740,7 +1740,7 @@ Tool: **Read** · call `[TOOL_CALL_0219]`
 
 *2026-12-25 15:40:28 IST · saved record 1176 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0220]`
+Tool call: **Bash** · call `[TOOL CALL 0147]`
 
 <!-- copy line=1176 part=0 field="input-rest" bytes=114 fenced=1 -->
 ```json
@@ -1756,7 +1756,7 @@ Tool call: **Bash** · call `[TOOL_CALL_0220]`
 
 *2026-12-25 15:40:29 IST · saved record 1182*
 
-Tool: **Bash** · call `[TOOL_CALL_0220]`
+Tool: **Bash** · call `[TOOL CALL 0147]`
 
 <!-- copy line=1182 part=0.0 field="result" bytes=1127 fenced=1 -->
 ```text
@@ -1816,13 +1816,13 @@ The clipping check now passes at all six widths; the script is still finishing i
 
 *2026-12-25 15:40:39 IST · saved record 1190 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0221]`
+Tool call: **Bash** · call `[TOOL CALL 0148]`
 
 `command`:
 
 <!-- copy line=1190 part=0 field="input:command" bytes=2509 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > /tmp/d.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > /tmp/d.py <<'EOF'
 from pathlib import Path
 def edit(path, old, new):
     p=Path(path); s=p.read_text(encoding='utf-8'); assert s.count(old)==1,(path,old); p.write_text(s.replace(old,new),encoding='utf-8',newline='\n')
@@ -1869,7 +1869,7 @@ python /tmp/d.py && echo done
 
 *2026-12-25 15:40:40 IST · saved record 1191*
 
-Tool: **Bash** · call `[TOOL_CALL_0221]`
+Tool: **Bash** · call `[TOOL CALL 0148]`
 
 <!-- copy line=1191 part=0.0 field="result" bytes=4 fenced=1 -->
 ```text
@@ -1886,8 +1886,8 @@ done
 ```text
 <task-notification>
 <task-id>bks9qjxi6</task-id>
-<tool-use-id>[TOOL_CALL_0218]</tool-use-id>
-<output-file>[LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\34598175a137b54c\[SESSION_IDENTIFIER_REDACTED]\tasks\bks9qjxi6.output</output-file>
+<tool-use-id>[TOOL CALL 0145]</tool-use-id>
+<output-file>[PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\[SESSION ID REDACTED]\[SESSION ID REDACTED]\tasks\bks9qjxi6.output</output-file>
 <status>completed</status>
 <summary>Background command "Size chart axes from data, then rerun every check" completed (exit code 0)</summary>
 </task-notification>
@@ -1899,13 +1899,13 @@ done
 
 *2026-12-25 15:40:42 IST · saved record 1203 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0222]`
+Tool call: **Read** · call `[TOOL CALL 0149]`
 
 `file_path`:
 
 <!-- copy line=1203 part=0 field="input:file_path" bytes=122 fenced=1 -->
 ```text
-[LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\34598175a137b54c\[SESSION_IDENTIFIER_REDACTED]\tasks\bks9qjxi6.output
+[PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\[SESSION ID REDACTED]\[SESSION ID REDACTED]\tasks\bks9qjxi6.output
 ```
 
 <!-- copy line=1203 part=0 field="input-rest" bytes=2 fenced=1 -->
@@ -1919,7 +1919,7 @@ Tool call: **Read** · call `[TOOL_CALL_0222]`
 
 *2026-12-25 15:40:42 IST · saved record 1204*
 
-Tool: **Read** · call `[TOOL_CALL_0222]`
+Tool: **Read** · call `[TOOL CALL 0149]`
 
 <!-- copy line=1204 part=0.0 field="result" bytes=1013 fenced=1 -->
 ```text
@@ -1963,7 +1963,7 @@ Tool: **Read** · call `[TOOL_CALL_0222]`
 
 *2026-12-25 15:40:43 IST · saved record 1205 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0223]`
+Tool call: **Bash** · call `[TOOL CALL 0150]`
 
 <!-- copy line=1205 part=0 field="input-rest" bytes=156 fenced=1 -->
 ```json
@@ -1979,7 +1979,7 @@ Tool call: **Bash** · call `[TOOL_CALL_0223]`
 
 *2026-12-25 15:40:44 IST · saved record 1206*
 
-Tool: **Bash** · call `[TOOL_CALL_0223]`
+Tool: **Bash** · call `[TOOL CALL 0150]`
 
 <!-- copy line=1206 part=0.0 field="result" bytes=20 fenced=1 -->
 ```text
@@ -2002,7 +2002,7 @@ all checks passed
 
 *2026-12-25 15:40:46 IST · saved record 1211 · model claude-sonnet-5-6*
 
-Tool call: **ToolSearch** · call `[TOOL_CALL_0224]`
+Tool call: **ToolSearch** · call `[TOOL CALL 0151]`
 
 <!-- copy line=1211 part=0 field="input-rest" bytes=31 fenced=1 -->
 ```json
@@ -2017,7 +2017,7 @@ Tool call: **ToolSearch** · call `[TOOL_CALL_0224]`
 
 *2026-12-25 15:40:46 IST · saved record 1212*
 
-Tool: **ToolSearch** · call `[TOOL_CALL_0224]`
+Tool: **ToolSearch** · call `[TOOL CALL 0151]`
 
 <!-- copy line=1212 part=0.0 field="json" bytes=55 fenced=1 -->
 ```json
@@ -2033,7 +2033,7 @@ Tool: **ToolSearch** · call `[TOOL_CALL_0224]`
 
 *2026-12-25 15:40:47 IST · saved record 1216 · model claude-sonnet-5-6*
 
-Tool call: **TaskStop** · call `[TOOL_CALL_0225]`
+Tool call: **TaskStop** · call `[TOOL CALL 0152]`
 
 <!-- copy line=1216 part=0 field="input-rest" bytes=27 fenced=1 -->
 ```json
@@ -2048,11 +2048,11 @@ Tool call: **TaskStop** · call `[TOOL_CALL_0225]`
 
 *2026-12-25 15:40:47 IST · saved record 1217*
 
-Tool: **TaskStop** · call `[TOOL_CALL_0225]`
+Tool: **TaskStop** · call `[TOOL CALL 0152]`
 
 <!-- copy line=1217 part=0.0 field="result" bytes=249 fenced=1 -->
 ```text
-{"message":"Successfully stopped task: biweaqix3 (cd \"[PROJECT_FOLDER]\" && npx vite preview --port 4173 --strictPort)","task_id":"biweaqix3","task_type":"local_bash","command":"cd \"[PROJECT_FOLDER]\" && npx vite preview --port 4173 --strictPort"}
+{"message":"Successfully stopped task: biweaqix3 (cd \"[PROJECT FOLDER]\" && npx vite preview --port 4173 --strictPort)","task_id":"biweaqix3","task_type":"local_bash","command":"cd \"[PROJECT FOLDER]\" && npx vite preview --port 4173 --strictPort"}
 ```
 
 ---
@@ -2070,7 +2070,7 @@ Tool: **TaskStop** · call `[TOOL_CALL_0225]`
 
 *2026-12-25 15:40:57 IST · saved record 1220 · model claude-sonnet-5-6*
 
-<!-- copy line=1220 part=0 field="text" bytes=3411 fenced=0 -->
+<!-- copy line=1220 part=0 field="text" bytes=3406 fenced=0 -->
 Written for: you, reviewing Phase 9.
 
 **Phase 9 is built and all checks pass.** I've stopped here; Phase 10 isn't started.
@@ -2109,7 +2109,7 @@ Each chart has a one-sentence summary and shows the chosen year's value, so a ta
 
 Browser checks caught an axis label cut off on the design preview page, which I fixed by sizing the axis from the data.
 
-**What I saw:** the charts read cleanly at 390 and 1280px, with the gap and markers visible. Screenshots are in `[LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\s\[SESSION_IDENTIFIER_REDACTED]\scratchpad\p9` (`money-1280.png`, `money-390.png`, `tooltip.png`), taken just before the axis fix.
+**What I saw:** the charts read cleanly at 390 and 1280px, with the gap and markers visible. Screenshots are in `[PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\s\[SESSION ID REDACTED]\scratchpad\p9` (`money-1280.png`, `money-390.png`, `tooltip.png`), taken just before the axis fix.
 
 **Files:** the main new ones are [charts.ts](../../src/services/narrative/charts.ts), [MarginLine.tsx](../../src/components/chart/MarginLine.tsx), [Changes.tsx](../../src/components/story/Changes.tsx) and [charts.test.ts](../../tests/unit/charts.test.ts). I also changed the existing chart, year panel and money section, and updated [PROJECT_PROGRESS.md](../../PROJECT_PROGRESS.md) and the two architecture documents.
 

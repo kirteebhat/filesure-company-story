@@ -1,8 +1,8 @@
 # Claude Code helper: Pre-commit review of staged files
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
 > Claude started this helper during the main conversation. The user did not type in it.
 
@@ -156,7 +156,7 @@ Update `PROJECT_PROGRESS.md`.
 
 <!-- copy line=4 part=0 field="text" bytes=1428 fenced=1 -->
 ```text
-Read-only pre-commit review of a first Git commit. Repository: "[PROJECT_FOLDER]" (branch main, no commits yet; everything is staged). Do NOT edit, stage, unstage, commit or create any file, do not add remotes, do not access the network.
+Read-only pre-commit review of a first Git commit. Repository: "[PROJECT FOLDER]" (branch main, no commits yet; everything is staged). Do NOT edit, stage, unstage, commit or create any file, do not add remotes, do not access the network.
 
 Read the COMPLETE staged diff (`git diff --cached`), in chunks so nothing is truncated. You may skip reading line by line only: package-lock.json (instead check every "resolved" URL points at registry.npmjs.org and that it holds no tokens), data/raw/filings.json and the two PNGs (look at the images once). Read everything else in full, including docs.
 
@@ -188,13 +188,13 @@ Your final report is delivered through SubagentHandback: when your work is compl
 
 *2026-12-25 17:09:02 IST · saved record 20 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0004]`
+Tool call: **Bash** · call `[TOOL CALL 1029]`
 
 `command`:
 
 <!-- copy line=20 part=0 field="input:command" bytes=174 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && git status --short && git diff --cached --stat=200 && git diff --cached | wc -l -c && git remote -v; git config user.name >/dev/null && echo name-set
+cd "[PROJECT FOLDER]" && git status --short && git diff --cached --stat=200 && git diff --cached | wc -l -c && git remote -v; git config user.name >/dev/null && echo name-set
 ```
 
 <!-- copy line=20 part=0 field="input-rest" bytes=2 fenced=1 -->
@@ -208,7 +208,7 @@ cd "[PROJECT_FOLDER]" && git status --short && git diff --cached --stat=200 && g
 
 *2026-12-25 17:09:04 IST · saved record 21*
 
-Tool: **Bash** · call `[TOOL_CALL_0004]`
+Tool: **Bash** · call `[TOOL CALL 1029]`
 
 <!-- copy line=21 part=0.0 field="result" bytes=8675 fenced=1 -->
 ```text
@@ -427,13 +427,13 @@ name-set
 
 *2026-12-25 17:09:07 IST · saved record 29 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0005]`
+Tool call: **Bash** · call `[TOOL CALL 1030]`
 
 `command`:
 
-<!-- copy line=29 part=0 field="input:command" bytes=770 fenced=1 -->
+<!-- copy line=29 part=0 field="input:command" bytes=755 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && git diff --cached -- . ':!package-lock.json' ':!data/raw/filings.json' > "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/review.diff" && wc -l -c "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/review.diff" && grep -n "^diff --git" "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/review.diff" | awk -F' b/' '{split($1,a,":"); print a[1], $2}'
+cd "[PROJECT FOLDER]" && git diff --cached -- . ':!package-lock.json' ':!data/raw/filings.json' > "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/review.diff" && wc -l -c "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/review.diff" && grep -n "^diff --git" "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/review.diff" | awk -F' b/' '{split($1,a,":"); print a[1], $2}'
 echo ---lock
 grep -o '"resolved": "[^"]*"' package-lock.json | grep -vc 'https://registry.npmjs.org/'; grep -c '"resolved"' package-lock.json; grep -niE 'token|_auth|password|secret|@[a-z0-9.]+\.(com|org|io)|file:|git\+|Users' package-lock.json | head -30
 ```
@@ -449,11 +449,11 @@ grep -o '"resolved": "[^"]*"' package-lock.json | grep -vc 'https://registry.npm
 
 *2026-12-25 17:09:09 IST · saved record 30*
 
-Tool: **Bash** · call `[TOOL_CALL_0005]`
+Tool: **Bash** · call `[TOOL CALL 1030]`
 
-<!-- copy line=30 part=0.0 field="result" bytes=3738 fenced=1 -->
+<!-- copy line=30 part=0.0 field="result" bytes=3733 fenced=1 -->
 ```text
-  7655 368955 [LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/review.diff
+  7655 368955 [PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/review.diff
 1 .gitattributes
 11 .gitignore
 34 PROJECT_PROGRESS.md
@@ -580,12 +580,12 @@ Tool: **Bash** · call `[TOOL_CALL_0005]`
 
 *2026-12-25 17:09:11 IST · saved record 33 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0006]`
+Tool call: **Read** · call `[TOOL CALL 1031]`
 
-<!-- copy line=33 part=0 field="input-rest" bytes=150 fenced=1 -->
+<!-- copy line=33 part=0 field="input-rest" bytes=145 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\review.diff",
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\review.diff",
  "limit": 400
 }
 ```
@@ -596,9 +596,9 @@ Tool call: **Read** · call `[TOOL_CALL_0006]`
 
 *2026-12-25 17:09:11 IST · saved record 34*
 
-Tool: **Read** · call `[TOOL_CALL_0006]`
+Tool: **Read** · call `[TOOL CALL 1031]`
 
-<!-- copy line=34 part=0.0 field="result" bytes=23119 fenced=1 -->
+<!-- copy line=34 part=0.0 field="result" bytes=23127 fenced=1 -->
 ```text
 1	diff --git a/.gitattributes b/.gitattributes
 2	new file mode 100644
@@ -681,7 +681,7 @@ Tool: **Read** · call `[TOOL_CALL_0006]`
 79	+- React, TypeScript, Vite; Tailwind CSS, Recharts, Lucide React where appropriate.
 80	+- Separate: data models, validation, normalization, calculations, anomaly detection, narrative, UI, tests.
 81	+- No database, auth, external AI API or backend unless a real need appears.
-82	+- Frontend work also follows [LOCAL_PATH_REDACTED]\frontend-toolkit\FRONTEND_DESIGN_STANDARDS.md.
+82	+- Frontend work also follows [PRIVATE LOCAL PATH REDACTED]\frontend-toolkit\FRONTEND_DESIGN_STANDARDS.md.
 83	+
 84	+## Phase status
 85	+
@@ -1008,12 +1008,12 @@ Tool: **Read** · call `[TOOL_CALL_0006]`
 
 *2026-12-25 17:09:12 IST · saved record 35 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0007]`
+Tool call: **Read** · call `[TOOL CALL 1032]`
 
-<!-- copy line=35 part=0 field="input-rest" bytes=166 fenced=1 -->
+<!-- copy line=35 part=0 field="input-rest" bytes=161 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\review.diff",
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\review.diff",
  "offset": 401,
  "limit": 600
 }
@@ -1025,7 +1025,7 @@ Tool call: **Read** · call `[TOOL_CALL_0007]`
 
 *2026-12-25 17:09:12 IST · saved record 36*
 
-Tool: **Read** · call `[TOOL_CALL_0007]`
+Tool: **Read** · call `[TOOL CALL 1032]`
 
 <!-- copy line=36 part=0.0 field="result" bytes=33740 fenced=1 -->
 ````text
@@ -1637,12 +1637,12 @@ Tool: **Read** · call `[TOOL_CALL_0007]`
 
 *2026-12-25 17:09:13 IST · saved record 37 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0008]`
+Tool call: **Read** · call `[TOOL CALL 1033]`
 
-<!-- copy line=37 part=0 field="input-rest" bytes=167 fenced=1 -->
+<!-- copy line=37 part=0 field="input-rest" bytes=162 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\review.diff",
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\review.diff",
  "offset": 1001,
  "limit": 600
 }
@@ -1654,7 +1654,7 @@ Tool call: **Read** · call `[TOOL_CALL_0008]`
 
 *2026-12-25 17:09:13 IST · saved record 38*
 
-Tool: **Read** · call `[TOOL_CALL_0008]`
+Tool: **Read** · call `[TOOL CALL 1033]`
 
 <!-- copy line=38 part=0.0 field="result" bytes=37207 fenced=1 -->
 ````text
@@ -2266,12 +2266,12 @@ Tool: **Read** · call `[TOOL_CALL_0008]`
 
 *2026-12-25 17:09:13 IST · saved record 39 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0009]`
+Tool call: **Read** · call `[TOOL CALL 1034]`
 
-<!-- copy line=39 part=0 field="input-rest" bytes=167 fenced=1 -->
+<!-- copy line=39 part=0 field="input-rest" bytes=162 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\review.diff",
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\review.diff",
  "offset": 1601,
  "limit": 900
 }
@@ -2283,7 +2283,7 @@ Tool call: **Read** · call `[TOOL_CALL_0009]`
 
 *2026-12-25 17:09:13 IST · saved record 40*
 
-Tool: **Read** · call `[TOOL_CALL_0009]`
+Tool: **Read** · call `[TOOL CALL 1034]`
 
 <!-- copy line=40 part=0.0 field="result" bytes=56677 fenced=1 -->
 ````text
@@ -3204,12 +3204,12 @@ Tool: **Read** · call `[TOOL_CALL_0009]`
 
 *2026-12-25 17:09:15 IST · saved record 45 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0010]`
+Tool call: **Read** · call `[TOOL CALL 1035]`
 
-<!-- copy line=45 part=0 field="input-rest" bytes=168 fenced=1 -->
+<!-- copy line=45 part=0 field="input-rest" bytes=163 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\review.diff",
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\review.diff",
  "offset": 2501,
  "limit": 1300
 }
@@ -3221,7 +3221,7 @@ Tool call: **Read** · call `[TOOL_CALL_0010]`
 
 *2026-12-25 17:09:15 IST · saved record 46*
 
-Tool: **Read** · call `[TOOL_CALL_0010]`
+Tool: **Read** · call `[TOOL CALL 1035]`
 
 <!-- copy line=46 part=0.0 field="result" bytes=62916 fenced=1 -->
 ```text
@@ -4533,12 +4533,12 @@ Tool: **Read** · call `[TOOL_CALL_0010]`
 
 *2026-12-25 17:09:16 IST · saved record 47 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0011]`
+Tool call: **Read** · call `[TOOL CALL 1036]`
 
-<!-- copy line=47 part=0 field="input-rest" bytes=168 fenced=1 -->
+<!-- copy line=47 part=0 field="input-rest" bytes=163 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\review.diff",
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\review.diff",
  "offset": 3801,
  "limit": 1200
 }
@@ -4550,7 +4550,7 @@ Tool call: **Read** · call `[TOOL_CALL_0011]`
 
 *2026-12-25 17:09:16 IST · saved record 48*
 
-Tool: **Read** · call `[TOOL_CALL_0011]`
+Tool: **Read** · call `[TOOL CALL 1036]`
 
 <!-- copy line=48 part=0.0 field="result" bytes=57396 fenced=1 -->
 ```text
@@ -5762,12 +5762,12 @@ Tool: **Read** · call `[TOOL_CALL_0011]`
 
 *2026-12-25 17:09:16 IST · saved record 49 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0012]`
+Tool call: **Read** · call `[TOOL CALL 1037]`
 
-<!-- copy line=49 part=0 field="input-rest" bytes=168 fenced=1 -->
+<!-- copy line=49 part=0 field="input-rest" bytes=163 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\review.diff",
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\review.diff",
  "offset": 5001,
  "limit": 1200
 }
@@ -5779,7 +5779,7 @@ Tool call: **Read** · call `[TOOL_CALL_0012]`
 
 *2026-12-25 17:09:16 IST · saved record 50*
 
-Tool: **Read** · call `[TOOL_CALL_0012]`
+Tool: **Read** · call `[TOOL CALL 1037]`
 
 <!-- copy line=50 part=0.0 field="result" bytes=69110 fenced=1 -->
 ```text
@@ -6991,12 +6991,12 @@ Tool: **Read** · call `[TOOL_CALL_0012]`
 
 *2026-12-25 17:09:17 IST · saved record 51 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0013]`
+Tool call: **Read** · call `[TOOL CALL 1038]`
 
-<!-- copy line=51 part=0 field="input-rest" bytes=168 fenced=1 -->
+<!-- copy line=51 part=0 field="input-rest" bytes=163 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION_IDENTIFIER_REDACTED]\\scratchpad\\review.diff",
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\AppData\\Local\\Temp\\claude\\s\\[SESSION ID REDACTED]\\scratchpad\\review.diff",
  "offset": 6201,
  "limit": 1455
 }
@@ -7008,7 +7008,7 @@ Tool call: **Read** · call `[TOOL_CALL_0013]`
 
 *2026-12-25 17:09:17 IST · saved record 52*
 
-Tool: **Read** · call `[TOOL_CALL_0013]`
+Tool: **Read** · call `[TOOL CALL 1038]`
 
 <!-- copy line=52 part=0.0 field="result" bytes=65965 fenced=1 -->
 ```text
@@ -8475,12 +8475,12 @@ Tool: **Read** · call `[TOOL_CALL_0013]`
 
 *2026-12-25 17:09:17 IST · saved record 53 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0014]`
+Tool call: **Read** · call `[TOOL CALL 1039]`
 
 <!-- copy line=53 part=0 field="input-rest" bytes=57 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\public\\favicon.png"
+ "file_path": "[PROJECT FOLDER]\\public\\favicon.png"
 }
 ```
 
@@ -8490,7 +8490,7 @@ Tool call: **Read** · call `[TOOL_CALL_0014]`
 
 *2026-12-25 17:09:17 IST · saved record 54*
 
-Tool: **Read** · call `[TOOL_CALL_0014]`
+Tool: **Read** · call `[TOOL CALL 1039]`
 
 <!-- image line=54 part=0.0 file=helper-2-record-00054-0-0.png sha256=2f4d234c112fdb796bfc551da45950472178ff6d586133b22ffad64c6334f609 -->
 ![Screenshot seen by Claude, record 54](../assets/screenshots/helper-2-record-00054-0-0.png)
@@ -8501,12 +8501,12 @@ Tool: **Read** · call `[TOOL_CALL_0014]`
 
 *2026-12-25 17:09:17 IST · saved record 55 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0015]`
+Tool call: **Read** · call `[TOOL CALL 1040]`
 
 <!-- copy line=55 part=0 field="input-rest" bytes=63 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\public\\filesure-logo.png"
+ "file_path": "[PROJECT FOLDER]\\public\\filesure-logo.png"
 }
 ```
 
@@ -8516,7 +8516,7 @@ Tool call: **Read** · call `[TOOL_CALL_0015]`
 
 *2026-12-25 17:09:17 IST · saved record 56*
 
-Tool: **Read** · call `[TOOL_CALL_0015]`
+Tool: **Read** · call `[TOOL CALL 1040]`
 
 <!-- image line=56 part=0.0 file=helper-2-record-00056-0-0.png sha256=affb7755ee7b5908ff044d6a19181169a2cf9a1149e83b0cf569a5d26decb6ff -->
 ![Screenshot seen by Claude, record 56](../assets/screenshots/helper-2-record-00056-0-0.png)
@@ -8536,13 +8536,13 @@ Tool: **Read** · call `[TOOL_CALL_0015]`
 
 *2026-12-25 17:09:37 IST · saved record 61 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0016]`
+Tool call: **Bash** · call `[TOOL CALL 1041]`
 
 `command`:
 
-<!-- copy line=61 part=0 field="input:command" bytes=687 fenced=1 -->
+<!-- copy line=61 part=0 field="input:command" bytes=689 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && git show :data/raw/filings.json | sha256sum; sha256sum data/raw/filings.json; git status --short --ignored | grep -v '^A '; echo ---pii; git grep --cached -niE "c:[\\/]|/users/|[LOCAL_USERNAME_REDACTED]|[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]{2,}|api[_-]?key|secret|bearer |password|sk-[a-z0-9]{20}|ghp_|console\.(log|debug)|debugger|TODO|FIXME" -- . ':!package-lock.json'; echo ---png; for f in public/*.png; do echo $f; grep -aoE "tEXt|iTXt|zTXt|eXIf" $f; done; echo ---readme; ls README* 2>/dev/null; echo; git grep --cached -n "specimen\|view.test\|TextField\|SegmentedControl\|<Figure" -- src tests | head; git grep --cached -cE "^\s*(it|test)(\.each)?\(" -- tests
+cd "[PROJECT FOLDER]" && git show :data/raw/filings.json | sha256sum; sha256sum data/raw/filings.json; git status --short --ignored | grep -v '^A '; echo ---pii; git grep --cached -niE "c:[\\/]|/users/|[WINDOWS USERNAME REDACTED]|[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]{2,}|api[_-]?key|secret|bearer |password|sk-[a-z0-9]{20}|ghp_|console\.(log|debug)|debugger|TODO|FIXME" -- . ':!package-lock.json'; echo ---png; for f in public/*.png; do echo $f; grep -aoE "tEXt|iTXt|zTXt|eXIf" $f; done; echo ---readme; ls README* 2>/dev/null; echo; git grep --cached -n "specimen\|view.test\|TextField\|SegmentedControl\|<Figure" -- src tests | head; git grep --cached -cE "^\s*(it|test)(\.each)?\(" -- tests
 ```
 
 <!-- copy line=61 part=0 field="input-rest" bytes=2 fenced=1 -->
@@ -8556,9 +8556,9 @@ cd "[PROJECT_FOLDER]" && git show :data/raw/filings.json | sha256sum; sha256sum 
 
 *2026-12-25 17:09:38 IST · saved record 62*
 
-Tool: **Bash** · call `[TOOL_CALL_0016]`
+Tool: **Bash** · call `[TOOL CALL 1041]`
 
-<!-- copy line=62 part=0.0 field="result" bytes=2514 fenced=1 -->
+<!-- copy line=62 part=0.0 field="result" bytes=2522 fenced=1 -->
 ```text
 ba2e47f2f4185975d3f34483f1397baf8e0a6db06c57d84d1baddd862dadff1c *-
 ba2e47f2f4185975d3f34483f1397baf8e0a6db06c57d84d1baddd862dadff1c *data/raw/filings.json
@@ -8567,7 +8567,7 @@ ba2e47f2f4185975d3f34483f1397baf8e0a6db06c57d84d1baddd862dadff1c *data/raw/filin
 !! node_modules/
 !! tsconfig.tsbuildinfo
 ---pii
-PROJECT_PROGRESS.md:43:- Frontend work also follows [LOCAL_PATH_REDACTED]\frontend-toolkit\FRONTEND_DESIGN_STANDARDS.md.
+PROJECT_PROGRESS.md:43:- Frontend work also follows [PRIVATE LOCAL PATH REDACTED]\frontend-toolkit\FRONTEND_DESIGN_STANDARDS.md.
 docs/TECHNICAL_ARCHITECTURE.md:106:- No environment variables or secrets. Both pages are `noindex`.
 scripts/audit/generate.mjs:218:console.log(`wrote docs/DATASET_AUDIT.md (${records.length} records)`)
 scripts/qa/check-preview.mjs:13:  console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`)
@@ -8616,13 +8616,13 @@ tests/unit/tokens.test.ts:2
 
 *2026-12-25 17:09:41 IST · saved record 65 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0017]`
+Tool call: **Bash** · call `[TOOL CALL 1042]`
 
 `command`:
 
 <!-- copy line=65 part=0 field="input:command" bytes=260 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python -I -c "
+cd "[PROJECT FOLDER]" && python -I -c "
 import struct
 d=open('public/filesure-logo.png','rb').read(); i=8
 while i<len(d):
@@ -8643,7 +8643,7 @@ while i<len(d):
 
 *2026-12-25 17:09:42 IST · saved record 66*
 
-Tool: **Bash** · call `[TOOL_CALL_0017]`
+Tool: **Bash** · call `[TOOL CALL 1042]`
 
 <!-- copy line=66 part=0.0 field="result" bytes=376 fenced=1 -->
 ```text
@@ -8669,11 +8669,11 @@ b'IEND' 0 b''
 
 *2026-12-25 17:10:04 IST · saved record 69 · model claude-sonnet-5-6*
 
-Tool call: **SubagentHandback** · call `[TOOL_CALL_0018]`
+Tool call: **SubagentHandback** · call `[TOOL CALL 1043]`
 
 `message`:
 
-<!-- copy line=69 part=0 field="input:message" bytes=4915 fenced=1 -->
+<!-- copy line=69 part=0 field="input:message" bytes=4923 fenced=1 -->
 ```text
 **Verdict:** no secrets, temp files or unrelated content. I'd fix one thing before committing: the local machine path in `PROJECT_PROGRESS.md`. A first commit stays in history. The rest is stale or awkward wording and need not block. I edited, staged and committed nothing in the repo; my only file is a copy of the diff in the scratchpad.
 
@@ -8689,7 +8689,7 @@ Tool call: **SubagentHandback** · call `[TOOL_CALL_0018]`
 **1. Secrets and credentials:** clean.
 
 **2. Personal information**
-- **Fix before commit:** `PROJECT_PROGRESS.md:43`: "Frontend work also follows [LOCAL_PATH_REDACTED]\frontend-toolkit\FRONTEND_DESIGN_STANDARDS.md." This is a local machine path to a private file.
+- **Fix before commit:** `PROJECT_PROGRESS.md:43`: "Frontend work also follows [PRIVATE LOCAL PATH REDACTED]\frontend-toolkit\FRONTEND_DESIGN_STANDARDS.md." This is a local machine path to a private file.
 - No emails, phone numbers or usernames found in file contents. The director names are the fictional ones. The commit itself will carry the configured git author name and email, so check those are what you want an employer to see.
 
 **3. Temporary, debug or generated leftovers:** clean.
@@ -8720,7 +8720,7 @@ Tool call: **SubagentHandback** · call `[TOOL_CALL_0018]`
 - `src/preview/DesignSystem.tsx:66`: "Components for review before the company page is assembled". This page is part of the production build.
 - There is no README, although `docs/ACCEPTANCE_CRITERIA.md` (delivery item R3) requires one. This doesn't block the commit, but it belongs in the compliance report as outstanding.
 
-All paths are relative to `[PROJECT_FOLDER]`.
+All paths are relative to `[PROJECT FOLDER]`.
 ```
 
 <!-- copy line=69 part=0 field="input-rest" bytes=2 fenced=1 -->
@@ -8734,7 +8734,7 @@ All paths are relative to `[PROJECT_FOLDER]`.
 
 *2026-12-25 17:10:04 IST · saved record 70*
 
-Tool: **SubagentHandback** · call `[TOOL_CALL_0018]`
+Tool: **SubagentHandback** · call `[TOOL CALL 1043]`
 
 <!-- copy line=70 part=0.0 field="result" bytes=61 fenced=1 -->
 ```text

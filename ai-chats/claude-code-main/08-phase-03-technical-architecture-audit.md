@@ -1,10 +1,10 @@
 # Claude Code main conversation: phase 03 technical architecture audit
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
-> Part 8 of 19, in the original order.
+> Reading part 8. It is the same text as [the complete file](../claude-code-main-conversation.md), split so that GitHub can display it.
 
 ---
 
@@ -100,13 +100,13 @@ Starting the audit by reading what's in the repository now, so the documents des
 
 *2026-12-25 15:27:10 IST · saved record 986 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0193]`
+Tool call: **Bash** · call `[TOOL CALL 0120]`
 
 `command`:
 
 <!-- copy line=986 part=0 field="input:command" bytes=320 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && find . -type f -not -path './node_modules/*' -not -path './dist/*' | sort && echo --- && for f in package.json tsconfig*.json vite.config.* vitest.config.* eslint.config.* index.html design-system.html .gitignore .env*; do [ -f "$f" ] && { echo "=== $f"; cat "$f"; }; done; echo; node -v; npm -v
+cd "[PROJECT FOLDER]" && find . -type f -not -path './node_modules/*' -not -path './dist/*' | sort && echo --- && for f in package.json tsconfig*.json vite.config.* vitest.config.* eslint.config.* index.html design-system.html .gitignore .env*; do [ -f "$f" ] && { echo "=== $f"; cat "$f"; }; done; echo; node -v; npm -v
 ```
 
 <!-- copy line=986 part=0 field="input-rest" bytes=63 fenced=1 -->
@@ -122,12 +122,12 @@ cd "[PROJECT_FOLDER]" && find . -type f -not -path './node_modules/*' -not -path
 
 *2026-12-25 15:27:11 IST · saved record 987 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0194]`
+Tool call: **Bash** · call `[TOOL CALL 0121]`
 
 <!-- copy line=987 part=0 field="input-rest" bytes=179 fenced=1 -->
 ```json
 {
- "command": "cd \"[PROJECT_FOLDER]/src\" && cat data/*.ts services/validation/*.ts services/normalization/*.ts",
+ "command": "cd \"[PROJECT FOLDER]/src\" && cat data/*.ts services/validation/*.ts services/normalization/*.ts",
  "description": "Read data, validation and normalization code"
 }
 ```
@@ -138,12 +138,12 @@ Tool call: **Bash** · call `[TOOL_CALL_0194]`
 
 *2026-12-25 15:27:11 IST · saved record 988 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0195]`
+Tool call: **Bash** · call `[TOOL CALL 0122]`
 
 <!-- copy line=988 part=0 field="input-rest" bytes=142 fenced=1 -->
 ```json
 {
- "command": "cd \"[PROJECT_FOLDER]/src/services\" && cat financial/*.ts anomalies/*.ts",
+ "command": "cd \"[PROJECT FOLDER]/src/services\" && cat financial/*.ts anomalies/*.ts",
  "description": "Read financial and anomaly code"
 }
 ```
@@ -154,13 +154,13 @@ Tool call: **Bash** · call `[TOOL_CALL_0195]`
 
 *2026-12-25 15:27:12 IST · saved record 989 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0196]`
+Tool call: **Bash** · call `[TOOL CALL 0123]`
 
 `command`:
 
 <!-- copy line=989 part=0 field="input:command" bytes=119 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]/src/services/narrative" && cat types.ts words.ts years.ts events.ts chapters.ts issues.ts story.ts
+cd "[PROJECT FOLDER]/src/services/narrative" && cat types.ts words.ts years.ts events.ts chapters.ts issues.ts story.ts
 ```
 
 <!-- copy line=989 part=0 field="input-rest" bytes=41 fenced=1 -->
@@ -176,13 +176,13 @@ cd "[PROJECT_FOLDER]/src/services/narrative" && cat types.ts words.ts years.ts e
 
 *2026-12-25 15:27:13 IST · saved record 990 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0197]`
+Tool call: **Bash** · call `[TOOL CALL 0124]`
 
 `command`:
 
 <!-- copy line=990 part=0 field="input:command" bytes=160 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]/src" && cat App.tsx main.tsx lib/*.ts components/story/*.tsx components/ui/SourceRef.tsx components/ui/RawFields.tsx components/chart/*.ts*
+cd "[PROJECT FOLDER]/src" && cat App.tsx main.tsx lib/*.ts components/story/*.tsx components/ui/SourceRef.tsx components/ui/RawFields.tsx components/chart/*.ts*
 ```
 
 <!-- copy line=990 part=0 field="input-rest" bytes=57 fenced=1 -->
@@ -198,7 +198,7 @@ cd "[PROJECT_FOLDER]/src" && cat App.tsx main.tsx lib/*.ts components/story/*.ts
 
 *2026-12-25 15:27:16 IST · saved record 991*
 
-Tool: **Bash** · call `[TOOL_CALL_0193]`
+Tool: **Bash** · call `[TOOL CALL 0120]`
 
 <!-- copy line=991 part=0.0 field="result" bytes=6691 fenced=1 -->
 ```text
@@ -439,7 +439,7 @@ v24.19.0
 
 *2026-12-25 15:27:16 IST · saved record 997*
 
-Tool: **Bash** · call `[TOOL_CALL_0195]`
+Tool: **Bash** · call `[TOOL CALL 0122]`
 
 <!-- copy line=997 part=0.0 field="result" bytes=22103 fenced=1 -->
 ```text
@@ -877,7 +877,7 @@ export function findScaleOutliers(points: readonly ScalePoint[]): ScaleOutlier[]
 
 *2026-12-25 15:27:16 IST · saved record 998*
 
-Tool: **Bash** · call `[TOOL_CALL_0194]`
+Tool: **Bash** · call `[TOOL CALL 0121]`
 
 <!-- copy line=998 part=0.0 field="result" bytes=13925 fenced=1 -->
 ```text
@@ -1205,12 +1205,12 @@ export function normalize(records: readonly ValidRecord[]): { filings: Filing[];
 
 *2026-12-25 15:27:16 IST · saved record 999*
 
-Tool: **Bash** · call `[TOOL_CALL_0196]`
+Tool: **Bash** · call `[TOOL CALL 0123]`
 
-<!-- copy line=999 part=0.0 field="result" bytes=2224 fenced=1 -->
+<!-- copy line=999 part=0.0 field="result" bytes=2219 fenced=1 -->
 ```text
 <persisted-output>
-Output too large (32.3KB). Full output saved to: [LOCAL_USER_PATH_REDACTED]\.claude\projects\[PROJECT_FOLDER]\[SESSION_IDENTIFIER_REDACTED]\tool-results\b0oaqir8l.txt
+Output too large (32.3KB). Full output saved to: [PRIVATE LOCAL PATH REDACTED]\.claude\projects\[PROJECT FOLDER]\[SESSION ID REDACTED]\tool-results\b0oaqir8l.txt
 
 Preview (first 2KB):
 export type YearStatus = 'asFiled' | 'check' | 'revised' | 'missing'
@@ -1903,12 +1903,12 @@ export function buildStory(summary: FinancialSummary): Story {
 
 *2026-12-25 15:27:16 IST · saved record 1005*
 
-Tool: **Bash** · call `[TOOL_CALL_0197]`
+Tool: **Bash** · call `[TOOL CALL 0124]`
 
-<!-- copy line=1005 part=0.0 field="result" bytes=2227 fenced=1 -->
+<!-- copy line=1005 part=0.0 field="result" bytes=2222 fenced=1 -->
 ```text
 <persisted-output>
-Output too large (49.2KB). Full output saved to: [LOCAL_USER_PATH_REDACTED]\.claude\projects\[PROJECT_FOLDER]\[SESSION_IDENTIFIER_REDACTED]\tool-results\bvzdz80p0.txt
+Output too large (49.2KB). Full output saved to: [PRIVATE LOCAL PATH REDACTED]\.claude\projects\[PROJECT FOLDER]\[SESSION ID REDACTED]\tool-results\bvzdz80p0.txt
 
 Preview (first 2KB):
 import { useEffect, useState } from 'react'
@@ -3193,13 +3193,13 @@ export const chart = {
 
 *2026-12-25 15:27:18 IST · saved record 1015 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0198]`
+Tool call: **Read** · call `[TOOL CALL 0125]`
 
 `file_path`:
 
-<!-- copy line=1015 part=0 field="input:file_path" bytes=117 fenced=1 -->
+<!-- copy line=1015 part=0 field="input:file_path" bytes=112 fenced=1 -->
 ```text
-[LOCAL_USER_PATH_REDACTED]\.claude\projects\[PROJECT_FOLDER]\[SESSION_IDENTIFIER_REDACTED]\tool-results\b0oaqir8l.txt
+[PRIVATE LOCAL PATH REDACTED]\.claude\projects\[PROJECT FOLDER]\[SESSION ID REDACTED]\tool-results\b0oaqir8l.txt
 ```
 
 <!-- copy line=1015 part=0 field="input-rest" bytes=2 fenced=1 -->
@@ -3213,7 +3213,7 @@ Tool call: **Read** · call `[TOOL_CALL_0198]`
 
 *2026-12-25 15:27:18 IST · saved record 1016*
 
-Tool: **Read** · call `[TOOL_CALL_0198]`
+Tool: **Read** · call `[TOOL CALL 0125]`
 
 <!-- copy line=1016 part=0.0 field="result" bytes=35461 fenced=1 -->
 ```text
@@ -3839,13 +3839,13 @@ Tool: **Read** · call `[TOOL_CALL_0198]`
 
 *2026-12-25 15:27:19 IST · saved record 1017 · model claude-sonnet-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0199]`
+Tool call: **Read** · call `[TOOL CALL 0126]`
 
 `file_path`:
 
-<!-- copy line=1017 part=0 field="input:file_path" bytes=117 fenced=1 -->
+<!-- copy line=1017 part=0 field="input:file_path" bytes=112 fenced=1 -->
 ```text
-[LOCAL_USER_PATH_REDACTED]\.claude\projects\[PROJECT_FOLDER]\[SESSION_IDENTIFIER_REDACTED]\tool-results\bvzdz80p0.txt
+[PRIVATE LOCAL PATH REDACTED]\.claude\projects\[PROJECT FOLDER]\[SESSION ID REDACTED]\tool-results\bvzdz80p0.txt
 ```
 
 <!-- copy line=1017 part=0 field="input-rest" bytes=24 fenced=1 -->
@@ -3861,7 +3861,7 @@ Tool call: **Read** · call `[TOOL_CALL_0199]`
 
 *2026-12-25 15:27:19 IST · saved record 1018*
 
-Tool: **Read** · call `[TOOL_CALL_0199]`
+Tool: **Read** · call `[TOOL CALL 0126]`
 
 <!-- copy line=1018 part=0.0 field="result" bytes=55308 fenced=1 -->
 ```text
@@ -5080,13 +5080,13 @@ Tool: **Read** · call `[TOOL_CALL_0199]`
 
 *2026-12-25 15:27:20 IST · saved record 1019 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0200]`
+Tool call: **Bash** · call `[TOOL CALL 0127]`
 
 `command`:
 
 <!-- copy line=1019 part=0 field="input:command" bytes=209 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat tests/unit/{format,tokens,parsing,rules,summary,narrative}.test.ts tests/unit/builders.ts; cat scripts/qa/*.mjs; cat src/styles/app.css; cat src/preview/DesignSystem.tsx | head -40
+cd "[PROJECT FOLDER]" && cat tests/unit/{format,tokens,parsing,rules,summary,narrative}.test.ts tests/unit/builders.ts; cat scripts/qa/*.mjs; cat src/styles/app.css; cat src/preview/DesignSystem.tsx | head -40
 ```
 
 <!-- copy line=1019 part=0 field="input-rest" bytes=59 fenced=1 -->
@@ -5102,13 +5102,13 @@ cd "[PROJECT_FOLDER]" && cat tests/unit/{format,tokens,parsing,rules,summary,nar
 
 *2026-12-25 15:27:21 IST · saved record 1020 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0201]`
+Tool call: **Bash** · call `[TOOL CALL 0128]`
 
 `command`:
 
 <!-- copy line=1020 part=0 field="input:command" bytes=223 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && npm run typecheck 2>&1 | tail -3; npm run lint 2>&1 | tail -3; npx vitest run --coverage 2>&1 | tail -40; npm run build 2>&1 | tail -20; npm audit --omit=dev 2>&1 | tail -5; npm audit 2>&1 | tail -5
+cd "[PROJECT FOLDER]" && npm run typecheck 2>&1 | tail -3; npm run lint 2>&1 | tail -3; npx vitest run --coverage 2>&1 | tail -40; npm run build 2>&1 | tail -20; npm audit --omit=dev 2>&1 | tail -5; npm audit 2>&1 | tail -5
 ```
 
 <!-- copy line=1020 part=0 field="input-rest" bytes=87 fenced=1 -->
@@ -5124,12 +5124,12 @@ cd "[PROJECT_FOLDER]" && npm run typecheck 2>&1 | tail -3; npm run lint 2>&1 | t
 
 *2026-12-25 15:27:22 IST · saved record 1027*
 
-Tool: **Bash** · call `[TOOL_CALL_0200]`
+Tool: **Bash** · call `[TOOL CALL 0127]`
 
-<!-- copy line=1027 part=0.0 field="result" bytes=2211 fenced=1 -->
+<!-- copy line=1027 part=0.0 field="result" bytes=2206 fenced=1 -->
 ```text
 <persisted-output>
-Output too large (44.9KB). Full output saved to: [LOCAL_USER_PATH_REDACTED]\.claude\projects\[PROJECT_FOLDER]\[SESSION_IDENTIFIER_REDACTED]\tool-results\blqt3bylb.txt
+Output too large (44.9KB). Full output saved to: [PRIVATE LOCAL PATH REDACTED]\.claude\projects\[PROJECT FOLDER]\[SESSION ID REDACTED]\tool-results\blqt3bylb.txt
 
 Preview (first 2KB):
 import { describe, expect, it } from 'vitest'
@@ -6194,7 +6194,7 @@ function Section({ title, intro, children }: { title: string; intro?: string; ch
 
 *2026-12-25 15:27:58 IST · saved record 1033*
 
-Tool: **Bash** · call `[TOOL_CALL_0201]`
+Tool: **Bash** · call `[TOOL CALL 0128]`
 
 <!-- copy line=1033 part=0.0 field="result" bytes=3998 fenced=1 -->
 ```text
@@ -6205,7 +6205,7 @@ Tool: **Bash** · call `[TOOL_CALL_0201]`
 > eslint .
 
 
- RUN  v5.1.2 [PROJECT_FOLDER]
+ RUN  v5.1.2 [PROJECT FOLDER]
       Coverage enabled with v8
 
 
@@ -6298,13 +6298,13 @@ All checks pass and there are no known dependency vulnerabilities; I'm now testi
 
 *2026-12-25 15:28:22 IST · saved record 1047 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0202]`
+Tool call: **Bash** · call `[TOOL CALL 0129]`
 
 `command`:
 
 <!-- copy line=1047 part=0 field="input:command" bytes=3076 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > tests/unit/zz_probe.test.ts <<'EOF'
+cd "[PROJECT FOLDER]" && cat > tests/unit/zz_probe.test.ts <<'EOF'
 import { it, vi } from 'vitest'
 import raw from '../../data/raw/filings.json'
 
@@ -6367,11 +6367,11 @@ echo "--- tests"; grep -hE "^\s*(describe|it)\(" tests/unit/*.ts | wc -l; grep -
 
 *2026-12-25 15:28:28 IST · saved record 1048*
 
-Tool: **Bash** · call `[TOOL_CALL_0202]`
+Tool: **Bash** · call `[TOOL CALL 0129]`
 
 <!-- copy line=1048 part=0.0 field="result" bytes=1893 fenced=1 -->
 ```text
- RUN  v5.1.2 [PROJECT_FOLDER]
+ RUN  v5.1.2 [PROJECT FOLDER]
 
 unreadable date: story ok; NaN/undefined in text: false | filings list THREW RangeError: Invalid time value
 record without filed date: story ok; NaN/undefined in text: false | filings list THREW RangeError: Invalid time value
@@ -6421,13 +6421,13 @@ scripts/qa/check-story.mjs:9:const browser = await chromium.launch({ channel: 'm
 
 *2026-12-25 15:28:35 IST · saved record 1056 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0203]`
+Tool call: **Bash** · call `[TOOL CALL 0130]`
 
 `command`:
 
 <!-- copy line=1056 part=0 field="input:command" bytes=379 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat src/styles/app.css; grep -n "@media\|prefers-reduced\|--section-gap\|--width" src/styles/tokens.css; grep -n "import\b" src/preview/*.tsx; cat scripts/qa/check-story.mjs | sed -n 10,75p; grep -n "describe(" tests/unit/*.ts; ls README* 2>/dev/null || echo "no README"; grep -o '/filesure-logo.png\|/favicon.png' dist/index.html src -r | sort | uniq -c
+cd "[PROJECT FOLDER]" && cat src/styles/app.css; grep -n "@media\|prefers-reduced\|--section-gap\|--width" src/styles/tokens.css; grep -n "import\b" src/preview/*.tsx; cat scripts/qa/check-story.mjs | sed -n 10,75p; grep -n "describe(" tests/unit/*.ts; ls README* 2>/dev/null || echo "no README"; grep -o '/filesure-logo.png\|/favicon.png' dist/index.html src -r | sort | uniq -c
 ```
 
 <!-- copy line=1056 part=0 field="input-rest" bytes=68 fenced=1 -->
@@ -6443,7 +6443,7 @@ cd "[PROJECT_FOLDER]" && cat src/styles/app.css; grep -n "@media\|prefers-reduce
 
 *2026-12-25 15:28:37 IST · saved record 1057*
 
-Tool: **Bash** · call `[TOOL_CALL_0203]`
+Tool: **Bash** · call `[TOOL CALL 0130]`
 
 <!-- copy line=1057 part=0.0 field="result" bytes=10171 fenced=1 -->
 ```text
@@ -6756,7 +6756,7 @@ The probe confirmed real weaknesses. None affects the page with the current data
 
 *2026-12-25 15:28:59 IST · saved record 1063 · model claude-sonnet-5-6*
 
-Tool call: **Write** · call `[TOOL_CALL_0204]`
+Tool call: **Write** · call `[TOOL CALL 0131]`
 
 `content`:
 
@@ -6904,7 +6904,7 @@ Probed on 25 December by running the data layer on altered copies of the dataset
 <!-- copy line=1063 part=0 field="input-rest" bytes=69 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\TECHNICAL_ARCHITECTURE.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\TECHNICAL_ARCHITECTURE.md"
 }
 ```
 
@@ -6914,7 +6914,7 @@ Probed on 25 December by running the data layer on altered copies of the dataset
 
 *2026-12-25 15:29:08 IST · saved record 1064 · model claude-sonnet-5-6*
 
-Tool call: **Write** · call `[TOOL_CALL_0205]`
+Tool call: **Write** · call `[TOOL CALL 0132]`
 
 `content`:
 
@@ -7006,7 +7006,7 @@ The only value that changes while the page is open is the selected year: `?year=
 <!-- copy line=1064 part=0 field="input-rest" bytes=56 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\DATA_FLOW.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\DATA_FLOW.md"
 }
 ```
 
@@ -7016,13 +7016,13 @@ The only value that changes while the page is open is the selected year: `?year=
 
 *2026-12-25 15:29:13 IST · saved record 1065 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0206]`
+Tool call: **Bash** · call `[TOOL CALL 0133]`
 
 `command`:
 
 <!-- copy line=1065 part=0 field="input:command" bytes=1419 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 from pathlib import Path
 p=Path('PROJECT_PROGRESS.md'); s=p.read_text(encoding='utf-8')
 def edit(old,new):
@@ -7059,11 +7059,11 @@ ls tests/unit; npm run typecheck 2>&1 | tail -2; npm run lint 2>&1 | tail -2; np
 
 *2026-12-25 15:29:13 IST · saved record 1067*
 
-Tool: **Write** · call `[TOOL_CALL_0204]`
+Tool: **Write** · call `[TOOL CALL 0131]`
 
 <!-- copy line=1067 part=0.0 field="result" bytes=145 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\TECHNICAL_ARCHITECTURE.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\TECHNICAL_ARCHITECTURE.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -7072,11 +7072,11 @@ File created successfully at: [PROJECT_FOLDER]\docs\TECHNICAL_ARCHITECTURE.md (f
 
 *2026-12-25 15:29:13 IST · saved record 1075*
 
-Tool: **Write** · call `[TOOL_CALL_0205]`
+Tool: **Write** · call `[TOOL CALL 0132]`
 
 <!-- copy line=1075 part=0.0 field="result" bytes=132 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\DATA_FLOW.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\DATA_FLOW.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -7085,7 +7085,7 @@ File created successfully at: [PROJECT_FOLDER]\docs\DATA_FLOW.md (file state is 
 
 *2026-12-25 15:29:39 IST · saved record 1076*
 
-Tool: **Bash** · call `[TOOL_CALL_0206]`
+Tool: **Bash** · call `[TOOL CALL 0133]`
 
 <!-- copy line=1076 part=0.0 field="result" bytes=410 fenced=1 -->
 ```text
@@ -7127,7 +7127,7 @@ dist/assets/YearBars-8SE5X3Fc.js                                423.90 kB │ gz
 
 *2026-12-25 15:29:43 IST · saved record 1080 · model claude-sonnet-5-6*
 
-Tool call: **Edit** · call `[TOOL_CALL_0207]`
+Tool call: **Edit** · call `[TOOL CALL 0134]`
 
 `old_string`:
 
@@ -7147,7 +7147,7 @@ R1 and R4 were reproduced on 25 December by running the data layer on altered co
 ```json
 {
  "replace_all": false,
- "file_path": "[PROJECT_FOLDER]\\docs\\TECHNICAL_ARCHITECTURE.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\TECHNICAL_ARCHITECTURE.md"
 }
 ```
 
@@ -7157,11 +7157,11 @@ R1 and R4 were reproduced on 25 December by running the data layer on altered co
 
 *2026-12-25 15:29:43 IST · saved record 1081*
 
-Tool: **Edit** · call `[TOOL_CALL_0207]`
+Tool: **Edit** · call `[TOOL CALL 0134]`
 
 <!-- copy line=1081 part=0.0 field="result" bytes=155 fenced=1 -->
 ```text
-The file [PROJECT_FOLDER]\docs\TECHNICAL_ARCHITECTURE.md has been updated successfully. (file state is current in your context — no need to Read it back)
+The file [PROJECT FOLDER]\docs\TECHNICAL_ARCHITECTURE.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 ---

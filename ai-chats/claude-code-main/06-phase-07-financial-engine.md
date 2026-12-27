@@ -1,10 +1,10 @@
 # Claude Code main conversation: phase 07 financial engine
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
-> Part 6 of 19, in the original order.
+> Reading part 6. It is the same text as [the complete file](../claude-code-main-conversation.md), split so that GitHub can display it.
 
 ---
 
@@ -101,13 +101,13 @@ Starting Phase 7, the data engine. The rules will be general, with no filing IDs
 
 *2026-12-25 15:08:45 IST · saved record 722 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0162]`
+Tool call: **Bash** · call `[TOOL CALL 0089]`
 
 `command`:
 
-<!-- copy line=722 part=0 field="input:command" bytes=35780 fenced=1 -->
+<!-- copy line=722 part=0 field="input:command" bytes=35775 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && mkdir -p src/services/{financial,normalization,validation,anomalies} tests/unit/fixtures && cat > src/data/models.ts <<'EOF'
+cd "[PROJECT FOLDER]" && mkdir -p src/services/{financial,normalization,validation,anomalies} tests/unit/fixtures && cat > src/data/models.ts <<'EOF'
 /* Data models shared by validation, normalization, calculations and anomaly detection. */
 
 export const UNITS = ['rupees', 'lakhs', 'crores'] as const
@@ -831,7 +831,7 @@ import { buildFinancialSummary } from '../services/financial/summary'
 
 export const financialSummary = buildFinancialSummary(raw)
 EOF
-npm run typecheck && npm run lint && cat > "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/dump.test.ts" <<'EOF'
+npm run typecheck && npm run lint && cat > "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/dump.test.ts" <<'EOF'
 EOF
 cat > tests/unit/_dump.test.ts <<'EOF'
 import { it } from 'vitest'
@@ -858,7 +858,7 @@ npx vitest run tests/unit/_dump.test.ts --reporter=verbose 2>&1 | tail -60
 
 *2026-12-25 15:09:14 IST · saved record 728*
 
-Tool: **Bash** · call `[TOOL_CALL_0162]`
+Tool: **Bash** · call `[TOOL CALL 0089]`
 
 <!-- copy line=728 part=0.0 field="result" bytes=980 fenced=1 -->
 ```text
@@ -870,7 +870,7 @@ Tool: **Bash** · call `[TOOL_CALL_0162]`
 > eslint .
 
 
- RUN  v5.1.2 [PROJECT_FOLDER]
+ RUN  v5.1.2 [PROJECT FOLDER]
 
 stdout | tests/unit/_dump.test.ts > dump
 { records: 19, uniqueIds: 18, rejected: 0, distinct: 18 } {
@@ -929,13 +929,13 @@ The engine matches the Phase 2 audit on the real file, but reading it back expos
 
 *2026-12-25 15:10:14 IST · saved record 732 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0163]`
+Tool call: **Bash** · call `[TOOL CALL 0090]`
 
 `command`:
 
 <!-- copy line=732 part=0 field="input:command" bytes=24385 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && rm tests/unit/_dump.test.ts && cat > patch.py <<'EOF'
+cd "[PROJECT FOLDER]" && rm tests/unit/_dump.test.ts && cat > patch.py <<'EOF'
 def sub(path, old, new):
     t = open(path, encoding='utf-8').read()
     assert t.count(old) == 1, (path, old)
@@ -1406,7 +1406,7 @@ PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && np
 
 *2026-12-25 15:10:49 IST · saved record 739*
 
-Tool: **Bash** · call `[TOOL_CALL_0163]`
+Tool: **Bash** · call `[TOOL CALL 0090]`
 
 <!-- copy line=739 part=0.0 field="result" bytes=533 fenced=1 -->
 ```text
@@ -1420,7 +1420,7 @@ Tool: **Bash** · call `[TOOL_CALL_0163]`
 > eslint .
 
 
- RUN  v5.1.2 [PROJECT_FOLDER]
+ RUN  v5.1.2 [PROJECT FOLDER]
 
 ·····································································································
 
@@ -1454,13 +1454,13 @@ Tool: **Bash** · call `[TOOL_CALL_0163]`
 
 *2026-12-25 15:10:54 IST · saved record 744 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0164]`
+Tool call: **Bash** · call `[TOOL CALL 0091]`
 
 `command`:
 
 <!-- copy line=744 part=0 field="input:command" bytes=903 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && try() { cp "$1" /tmp/keep && sed -i "$2" "$1" && ! cmp -s "$1" /tmp/keep && echo "--- broke: $3: $(npx vitest run 2>&1 | grep -E '^\s+Tests' | tr -s ' ')"; cp /tmp/keep "$1"; }
+cd "[PROJECT FOLDER]" && try() { cp "$1" /tmp/keep && sed -i "$2" "$1" && ! cmp -s "$1" /tmp/keep && echo "--- broke: $3: $(npx vitest run 2>&1 | grep -E '^\s+Tests' | tr -s ' ')"; cp /tmp/keep "$1"; }
 try src/services/financial/statements.ts 's/const pool = revised.length ? revised : ordered/const pool = ordered/' "revised no longer preferred"
 try src/services/financial/metrics.ts "s/return block('flagged', change)/void change/" "growth allowed through a flagged year"
 try src/services/normalization/money.ts 's/const rupees = Number(whole + fraction.padEnd(exponent\[unit\], .0.))/const rupees = value * 10 ** exponent[unit]/' "floating point conversion"
@@ -1482,7 +1482,7 @@ npm install -D @vitest/coverage-v8 2>&1 | tail -1 && npx vitest run --coverage.e
 
 *2026-12-25 15:11:27 IST · saved record 750*
 
-Tool: **Bash** · call `[TOOL_CALL_0164]`
+Tool: **Bash** · call `[TOOL CALL 0091]`
 
 <!-- copy line=750 part=0.0 field="result" bytes=1967 fenced=1 -->
 ```text
@@ -1553,13 +1553,13 @@ All three planted breaks were caught, with 99% line and 93% branch coverage. Nex
 
 *2026-12-25 15:11:33 IST · saved record 755 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0165]`
+Tool call: **Bash** · call `[TOOL CALL 0092]`
 
 `command`:
 
 <!-- copy line=755 part=0 field="input:command" bytes=1264 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > patch.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > patch.py <<'EOF'
 p = 'tests/unit/parsing.test.ts'
 t = open(p, encoding='utf-8').read()
 old = "  it('marks revisions, date formats and unreadable dates'"
@@ -1597,7 +1597,7 @@ PYTHONIOENCODING=utf-8 python patch.py && rm patch.py
 
 *2026-12-25 15:11:45 IST · saved record 756 · model claude-sonnet-5-6*
 
-Tool call: **Write** · call `[TOOL_CALL_0166]`
+Tool call: **Write** · call `[TOOL CALL 0093]`
 
 `content`:
 
@@ -1704,7 +1704,7 @@ The factor of 10 is a judgement. It catches unit-sized errors (lakh and crore di
 <!-- copy line=756 part=0 field="input-rest" bytes=64 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\CALCULATION_RULES.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\CALCULATION_RULES.md"
 }
 ```
 
@@ -1714,13 +1714,13 @@ The factor of 10 is a judgement. It catches unit-sized errors (lakh and crore di
 
 *2026-12-25 15:11:49 IST · saved record 757 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0167]`
+Tool call: **Bash** · call `[TOOL CALL 0094]`
 
 `command`:
 
 <!-- copy line=757 part=0 field="input:command" bytes=1827 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > patch.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > patch.py <<'EOF'
 def sub(path, old, new):
     t = open(path, encoding='utf-8').read()
     assert t.count(old) == 1, (path, old)
@@ -1758,7 +1758,7 @@ PYTHONIOENCODING=utf-8 python patch.py && rm patch.py && npm run typecheck && np
 
 *2026-12-25 15:11:50 IST · saved record 764*
 
-Tool: **Bash** · call `[TOOL_CALL_0165]`
+Tool: **Bash** · call `[TOOL CALL 0092]`
 
 <!-- copy line=764 part=0.0 field="result" bytes=31 fenced=1 -->
 ```text
@@ -1771,11 +1771,11 @@ Tool: **Bash** · call `[TOOL_CALL_0165]`
 
 *2026-12-25 15:11:50 IST · saved record 766*
 
-Tool: **Write** · call `[TOOL_CALL_0166]`
+Tool: **Write** · call `[TOOL CALL 0093]`
 
 <!-- copy line=766 part=0.0 field="result" bytes=140 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\CALCULATION_RULES.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\CALCULATION_RULES.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -1784,7 +1784,7 @@ File created successfully at: [PROJECT_FOLDER]\docs\CALCULATION_RULES.md (file s
 
 *2026-12-25 15:13:52 IST · saved record 768*
 
-Tool: **Bash** · call `[TOOL_CALL_0167]`
+Tool: **Bash** · call `[TOOL CALL 0094]`
 
 <!-- copy line=768 part=0.0 field="result" bytes=240 fenced=1 -->
 ```text
@@ -1818,7 +1818,7 @@ all checks passed
 
 *2026-12-25 15:13:54 IST · saved record 775 · model claude-sonnet-5-6*
 
-Tool call: **PowerShell** · call `[TOOL_CALL_0168]`
+Tool call: **PowerShell** · call `[TOOL CALL 0095]`
 
 `command`:
 
@@ -1840,11 +1840,11 @@ Get-NetTCPConnection -LocalPort 4173 -State Listen -ErrorAction SilentlyContinue
 
 *2026-12-25 15:13:58 IST · saved record 781*
 
-Tool: **PowerShell** · call `[TOOL_CALL_0168]`
+Tool: **PowerShell** · call `[TOOL CALL 0095]`
 
 <!-- copy line=781 part=0.0 field="result" bytes=113 fenced=1 -->
 ```text
-14972 "node"   "[PROJECT_FOLDER]\node_modules\.bin\\..\vite\bin\vite.js" preview --port 4173 --strictPort
+14972 "node"   "[PROJECT FOLDER]\node_modules\.bin\\..\vite\bin\vite.js" preview --port 4173 --strictPort
 checked
 ```
 
@@ -1872,7 +1872,7 @@ The preview server I started for that last check is still running, so I'll stop 
 
 *2026-12-25 15:14:01 IST · saved record 786 · model claude-sonnet-5-6*
 
-Tool call: **PowerShell** · call `[TOOL_CALL_0169]`
+Tool call: **PowerShell** · call `[TOOL CALL 0096]`
 
 `command`:
 
@@ -1894,7 +1894,7 @@ Stop-Process -Id 14972 -Confirm:$false; Start-Sleep -Milliseconds 500; if (Get-N
 
 *2026-12-25 15:14:05 IST · saved record 787*
 
-Tool: **PowerShell** · call `[TOOL_CALL_0169]`
+Tool: **PowerShell** · call `[TOOL CALL 0096]`
 
 <!-- copy line=787 part=0.0 field="result" bytes=14 fenced=1 -->
 ```text
@@ -1916,7 +1916,7 @@ port 4173 free
 
 *2026-12-25 15:14:10 IST · saved record 790 · model claude-sonnet-5-6*
 
-<!-- copy line=790 part=0 field="text" bytes=2352 fenced=0 -->
+<!-- copy line=790 part=0 field="text" bytes=2357 fenced=0 -->
 Written for: you, with [CALCULATION_RULES.md](../../docs/CALCULATION_RULES.md) readable by a FileSure reviewer or a CA.
 
 The data engine is built. It takes the raw file and produces the financial summary, with integer rupees throughout and nothing filled in or corrected. **The page doesn't read it yet**: it still uses the hand-typed values, and a test now keeps their figures and statuses matching the engine's.
@@ -1941,7 +1941,7 @@ The data engine is built. It takes the raw file and produces the financial summa
 Writing this turned up two faults in my first draft, both fixed: it compared 2024-25 profit with the doubtful year, and it called the loan date order "possible" when it's confirmed and only the cause is unknown.
 
 ## Files
-- [src/services]\(src/services): validation, unit and date conversion, calculations and anomaly checks.
+- [src/services](../../src/services): validation, unit and date conversion, calculations and anomaly checks.
 - [tests/unit](../../tests/unit): the tests and the independent expected values.
 - [PROJECT_PROGRESS.md](../../PROJECT_PROGRESS.md): updated.
 

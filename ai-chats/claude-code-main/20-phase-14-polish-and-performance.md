@@ -1,10 +1,10 @@
 # Claude Code main conversation: phase 14 polish and performance
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
-> Part 16 of 19, in the original order.
+> Reading part 20. It is the same text as [the complete file](../claude-code-main-conversation.md), split so that GitHub can display it.
 
 ---
 
@@ -376,13 +376,13 @@ I'll start with the inspection the phase asks for: the project files, the tracke
 
 *2026-12-26 18:24:40 IST · saved record 5916 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0757]`
+Tool call: **Bash** · call `[TOOL CALL 0684]`
 
 `command`:
 
 <!-- copy line=5916 part=0 field="input:command" bytes=324 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && ls -la; echo "--- docs"; ls docs; echo "--- tracked"; git ls-files | wc -l; git ls-files | head -200; echo "--- ignored"; cat .gitignore 2>/dev/null; echo "--- log"; git log --all --oneline; git branch -a; git remote -v; echo "--- env"; ls -la .env* 2>/dev/null; echo "--- package"; cat package.json
+cd "[PROJECT FOLDER]" && ls -la; echo "--- docs"; ls docs; echo "--- tracked"; git ls-files | wc -l; git ls-files | head -200; echo "--- ignored"; cat .gitignore 2>/dev/null; echo "--- log"; git log --all --oneline; git branch -a; git remote -v; echo "--- env"; ls -la .env* 2>/dev/null; echo "--- package"; cat package.json
 ```
 
 <!-- copy line=5916 part=0 field="input-rest" bytes=89 fenced=1 -->
@@ -398,13 +398,13 @@ cd "[PROJECT_FOLDER]" && ls -la; echo "--- docs"; ls docs; echo "--- tracked"; g
 
 *2026-12-26 18:24:41 IST · saved record 5917 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0758]`
+Tool call: **Bash** · call `[TOOL CALL 0685]`
 
 `command`:
 
-<!-- copy line=5917 part=0 field="input:command" bytes=543 fenced=1 -->
+<!-- copy line=5917 part=0 field="input:command" bytes=541 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && git grep -n -I -i -E "C:\\\\Users|C:/Users|[LOCAL_USERNAME_REDACTED]|kirtee|[PERSONAL_NAME_REDACTED]|[WORK_DOMAIN_REDACTED]|gmail|@[a-z0-9.-]+\.(com|in|org)|api[_-]?key|secret|token|password|bearer" -- . ':!package-lock.json' | cut -c1-220 | head -80; echo "--- history"; git log --all -p --format='COMMIT %h %an <%ae> %s' | grep -E "^COMMIT|^\+.*(C:\\\\Users|C:/Users|[LOCAL_USERNAME_REDACTED]|kirtee|[PERSONAL_NAME_REDACTED]|[WORK_DOMAIN_REDACTED]|@gmail|api[_-]?key|secret|password|bearer)" | cut -c1-220 | head -80
+cd "[PROJECT FOLDER]" && git grep -n -I -i -E "C:\\\\Users|C:/Users|[WINDOWS USERNAME REDACTED]|kirtee|[PERSONAL NAME REDACTED]|[EMPLOYER REDACTED]|gmail|@[a-z0-9.-]+\.(com|in|org)|api[_-]?key|secret|token|password|bearer" -- . ':!package-lock.json' | cut -c1-220 | head -80; echo "--- history"; git log --all -p --format='COMMIT %h %an <%ae> %s' | grep -E "^COMMIT|^\+.*(C:\\\\Users|C:/Users|[WINDOWS USERNAME REDACTED]|kirtee|[PERSONAL NAME REDACTED]|[EMPLOYER REDACTED]|@gmail|api[_-]?key|secret|password|bearer)" | cut -c1-220 | head -80
 ```
 
 <!-- copy line=5917 part=0 field="input-rest" bytes=93 fenced=1 -->
@@ -420,34 +420,34 @@ cd "[PROJECT_FOLDER]" && git grep -n -I -i -E "C:\\\\Users|C:/Users|[LOCAL_USERN
 
 *2026-12-26 18:24:43 IST · saved record 5919*
 
-Tool: **Bash** · call `[TOOL_CALL_0757]`
+Tool: **Bash** · call `[TOOL CALL 0684]`
 
-<!-- copy line=5919 part=0.0 field="result" bytes=6985 fenced=1 -->
+<!-- copy line=5919 part=0.0 field="result" bytes=7031 fenced=1 -->
 ```text
 total 270
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 26 17:42 .
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 26 17:23 ..
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 26 18:02 .git
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121    106 Dec 25 15:48 .gitattributes
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121    217 Dec 25 15:48 .gitignore
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121  19912 Dec 26 18:02 PROJECT_PROGRESS.md
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 25 19:33 coverage
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 25 13:52 data
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121    470 Dec 25 13:59 design-system.html
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 26 17:54 dist
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 26 17:42 docs
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121    494 Dec 25 13:59 eslint.config.js
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121   1213 Dec 25 21:04 index.html
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 25 15:11 node_modules
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121 140867 Dec 25 15:11 package-lock.json
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121   1081 Dec 25 15:11 package.json
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 25 13:59 public
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 25 13:59 scripts
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 25 15:08 src
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121      0 Dec 25 15:10 tests
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121    494 Dec 25 13:59 tsconfig.json
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121   2618 Dec 26 17:54 tsconfig.tsbuildinfo
--rw-r--r-- 1 [LOCAL_USERNAME_REDACTED] 197121    288 Dec 25 19:22 vite.config.ts
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 26 17:42 .
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 26 17:23 ..
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 26 18:02 .git
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121    106 Dec 25 15:48 .gitattributes
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121    217 Dec 25 15:48 .gitignore
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121  19912 Dec 26 18:02 PROJECT_PROGRESS.md
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 25 19:33 coverage
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 25 13:52 data
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121    470 Dec 25 13:59 design-system.html
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 26 17:54 dist
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 26 17:42 docs
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121    494 Dec 25 13:59 eslint.config.js
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121   1213 Dec 25 21:04 index.html
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 25 15:11 node_modules
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121 140867 Dec 25 15:11 package-lock.json
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121   1081 Dec 25 15:11 package.json
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 25 13:59 public
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 25 13:59 scripts
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 25 15:08 src
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121      0 Dec 25 15:10 tests
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121    494 Dec 25 13:59 tsconfig.json
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121   2618 Dec 26 17:54 tsconfig.tsbuildinfo
+-rw-r--r-- 1 [WINDOWS USERNAME REDACTED] 197121    288 Dec 25 19:22 vite.config.ts
 --- docs
 ACCEPTANCE_CRITERIA.md
 ASSIGNMENT_COMPLIANCE.md
@@ -658,7 +658,7 @@ c01af2c feat: add data quality and source traceability
 
 *2026-12-26 18:24:44 IST · saved record 5926*
 
-Tool: **Bash** · call `[TOOL_CALL_0758]`
+Tool: **Bash** · call `[TOOL CALL 0685]`
 
 <!-- copy line=5926 part=0.0 field="result" bytes=5378 fenced=1 -->
 ```text
@@ -700,13 +700,13 @@ tests/unit/tokens.test.ts:4:const css = readFileSync(new URL('../../src/styles/t
 tests/unit/tokens.test.ts:12:  if (!value) throw new Error(`missing token ${name}`)
 tests/unit/tokens.test.ts:47:describe('token contrast (WCAG 2.2 AA)', () => {
 --- history
-COMMIT d6ced31 Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> feat: improve responsive design and accessibility
-COMMIT 728be57 Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> feat: integrate company intelligence experience
+COMMIT d6ced31 Kirtee Bhat <[PERSONAL EMAIL REDACTED]> feat: improve responsive design and accessibility
+COMMIT 728be57 Kirtee Bhat <[PERSONAL EMAIL REDACTED]> feat: integrate company intelligence experience
 +- No environment variables or secrets. The page is `noindex`.
-COMMIT c01af2c Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> feat: add data quality and source traceability
-COMMIT 630d3fe Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> docs: update project progress and assignment compliance
+COMMIT c01af2c Kirtee Bhat <[PERSONAL EMAIL REDACTED]> feat: add data quality and source traceability
+COMMIT 630d3fe Kirtee Bhat <[PERSONAL EMAIL REDACTED]> docs: update project progress and assignment compliance
 +A pre-commit review found no secrets, but some documents would read oddly to an employer or are out of date:
-COMMIT 96b17fc Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> Initial implementation: company intelligence story and financial analysis
+COMMIT 96b17fc Kirtee Bhat <[PERSONAL EMAIL REDACTED]> Initial implementation: company intelligence story and financial analysis
 +- No environment variables or secrets. Both pages are `noindex`.
 ```
 
@@ -734,13 +734,13 @@ The first search found no personal paths or credentials in tracked files. The gi
 
 *2026-12-26 18:24:49 IST · saved record 5933 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0759]`
+Tool call: **Bash** · call `[TOOL CALL 0686]`
 
 `command`:
 
 <!-- copy line=5933 part=0 field="input:command" bytes=489 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && git grep -n -I -i -E "claude|anthropic|prompt|assistant|chatgpt|\bAI\b" -- . ':!package-lock.json' | cut -c1-200 | head -60; echo "--- history AI"; git log --all -p | grep -E "^\+" | grep -i -E "claude|anthropic|prompt|chatgpt" | cut -c1-200 | head -30; echo "--- compliance"; sed -n 60,90p docs/ASSIGNMENT_COMPLIANCE.md; echo "--- untracked"; git status --short --ignored | grep -v "^ M" | head -30; ls coverage dist | head; ls -la ~/.claude 2>/dev/null | head -3
+cd "[PROJECT FOLDER]" && git grep -n -I -i -E "claude|anthropic|prompt|assistant|chatgpt|\bAI\b" -- . ':!package-lock.json' | cut -c1-200 | head -60; echo "--- history AI"; git log --all -p | grep -E "^\+" | grep -i -E "claude|anthropic|prompt|chatgpt" | cut -c1-200 | head -30; echo "--- compliance"; sed -n 60,90p docs/ASSIGNMENT_COMPLIANCE.md; echo "--- untracked"; git status --short --ignored | grep -v "^ M" | head -30; ls coverage dist | head; ls -la ~/.claude 2>/dev/null | head -3
 ```
 
 <!-- copy line=5933 part=0 field="input-rest" bytes=112 fenced=1 -->
@@ -756,13 +756,13 @@ cd "[PROJECT_FOLDER]" && git grep -n -I -i -E "claude|anthropic|prompt|assistant
 
 *2026-12-26 18:24:49 IST · saved record 5934 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0760]`
+Tool call: **Bash** · call `[TOOL CALL 0687]`
 
 `command`:
 
 <!-- copy line=5934 part=0 field="input:command" bytes=141 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat docs/ASSIGNMENT_COMPLIANCE.md | head -60; echo "--- PRD requirements"; sed -n 1,60p docs/PRODUCT_REQUIREMENTS.md
+cd "[PROJECT FOLDER]" && cat docs/ASSIGNMENT_COMPLIANCE.md | head -60; echo "--- PRD requirements"; sed -n 1,60p docs/PRODUCT_REQUIREMENTS.md
 ```
 
 <!-- copy line=5934 part=0 field="input-rest" bytes=78 fenced=1 -->
@@ -778,9 +778,9 @@ cd "[PROJECT_FOLDER]" && cat docs/ASSIGNMENT_COMPLIANCE.md | head -60; echo "---
 
 *2026-12-26 18:24:51 IST · saved record 5935*
 
-Tool: **Bash** · call `[TOOL_CALL_0759]`
+Tool: **Bash** · call `[TOOL CALL 0686]`
 
-<!-- copy line=5935 part=0.0 field="result" bytes=3158 fenced=1 -->
+<!-- copy line=5935 part=0.0 field="result" bytes=3162 fenced=1 -->
 ```text
 .gitignore:10:.claude/settings.local.json
 PROJECT_PROGRESS.md:35:- No database, auth, external AI API or backend unless a real need appears.
@@ -834,8 +834,8 @@ index.html
 init.js
 prettify.css
 total 87
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121    0 Dec 26 18:05 .
-drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121    0 Dec 26 18:09 ..
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121    0 Dec 26 18:05 .
+drwxr-xr-x 1 [WINDOWS USERNAME REDACTED] 197121    0 Dec 26 18:09 ..
 ```
 
 ---
@@ -844,7 +844,7 @@ drwxr-xr-x 1 [LOCAL_USERNAME_REDACTED] 197121    0 Dec 26 18:09 ..
 
 *2026-12-26 18:24:51 IST · saved record 5942*
 
-Tool: **Bash** · call `[TOOL_CALL_0760]`
+Tool: **Bash** · call `[TOOL CALL 0687]`
 
 <!-- copy line=5942 part=0.0 field="result" bytes=6663 fenced=1 -->
 ```text
@@ -994,13 +994,13 @@ The tracked files look clean, but the compliance notes say the first commit hold
 
 *2026-12-26 18:24:57 IST · saved record 5949 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0761]`
+Tool call: **Bash** · call `[TOOL CALL 0688]`
 
 `command`:
 
-<!-- copy line=5949 part=0 field="input:command" bytes=663 fenced=1 -->
+<!-- copy line=5949 part=0 field="input:command" bytes=662 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && echo "--- every path ever committed"; git log --all --name-only --format= | sort -u | grep -v "^$" | head -150; echo "--- commit identities"; git log --all --format='%h %an <%ae> | committer %cn <%ce> | %ad' ; echo "--- keyword hits in any historical blob"; for c in 96b17fc 630d3fe c01af2c 728be57 d6ced31; do git grep -n -I -i -E "master instruction|working instruction|private|do not|phase [0-9]+ —|PHASE [0-9]|stop after|approve|prompt|tooling|C:\\\\|[LOCAL_USERNAME_REDACTED]|[PERSONAL_NAME_REDACTED]|[WORK_DOMAIN_REDACTED]|Kirtee|@gmail|token=|sk-|ghp_|AKIA" $c -- . ':!package-lock.json' | cut -c1-230; done | sort -u | head -120
+cd "[PROJECT FOLDER]" && echo "--- every path ever committed"; git log --all --name-only --format= | sort -u | grep -v "^$" | head -150; echo "--- commit identities"; git log --all --format='%h %an <%ae> | committer %cn <%ce> | %ad' ; echo "--- keyword hits in any historical blob"; for c in 96b17fc 630d3fe c01af2c 728be57 d6ced31; do git grep -n -I -i -E "master instruction|working instruction|private|do not|phase [0-9]+ —|PHASE [0-9]|stop after|approve|prompt|tooling|C:\\\\|[WINDOWS USERNAME REDACTED]|[PERSONAL NAME REDACTED]|[EMPLOYER REDACTED]|Kirtee|@gmail|token=|sk-|ghp_|AKIA" $c -- . ':!package-lock.json' | cut -c1-230; done | sort -u | head -120
 ```
 
 <!-- copy line=5949 part=0 field="input-rest" bytes=103 fenced=1 -->
@@ -1016,7 +1016,7 @@ cd "[PROJECT_FOLDER]" && echo "--- every path ever committed"; git log --all --n
 
 *2026-12-26 18:24:59 IST · saved record 5950*
 
-Tool: **Bash** · call `[TOOL_CALL_0761]`
+Tool: **Bash** · call `[TOOL CALL 0688]`
 
 <!-- copy line=5950 part=0.0 field="result" bytes=19313 fenced=1 -->
 ```text
@@ -1137,11 +1137,11 @@ tests/unit/tokens.test.ts
 tsconfig.json
 vite.config.ts
 --- commit identities
-d6ced31 Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | committer Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | Fri Dec 25 21:58:52 2026 +0530
-728be57 Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | committer Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | Fri Dec 25 20:45:31 2026 +0530
-c01af2c Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | committer Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | Fri Dec 25 17:48:10 2026 +0530
-630d3fe Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | committer Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | Fri Dec 25 17:20:12 2026 +0530
-96b17fc Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | committer Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]> | Fri Dec 25 17:16:00 2026 +0530
+d6ced31 Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | committer Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | Fri Dec 25 21:58:52 2026 +0530
+728be57 Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | committer Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | Fri Dec 25 20:45:31 2026 +0530
+c01af2c Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | committer Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | Fri Dec 25 17:48:10 2026 +0530
+630d3fe Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | committer Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | Fri Dec 25 17:20:12 2026 +0530
+96b17fc Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | committer Kirtee Bhat <[PERSONAL EMAIL REDACTED]> | Fri Dec 25 17:16:00 2026 +0530
 --- keyword hits in any historical blob
 630d3fe:PROJECT_PROGRESS.md:100:- The page was pointed at the engine in Phase 8
 630d3fe:PROJECT_PROGRESS.md:102:## Phase 6 output
@@ -1289,13 +1289,13 @@ The broad search is noisy. I'll narrow it to the instruction-style lines in the 
 
 *2026-12-26 18:25:04 IST · saved record 5963 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0762]`
+Tool call: **Bash** · call `[TOOL CALL 0689]`
 
 `command`:
 
 <!-- copy line=5963 part=0 field="input:command" bytes=647 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && git grep -n -I -E "one prompt|Stop after|wait for approval|15 phases|working instruction|private tooling|Master|Claude|Code|MCP|skill|subagent|Phase [0-9]+ —|## Working|instructions" 96b17fc -- . ':!package-lock.json' | cut -c1-260 | head -60; echo "--- in 630d3fe/c01af2c/728be57/d6ced31 current-tree lines"; for c in 630d3fe c01af2c 728be57 d6ced31; do git grep -n -I -E "one prompt|Stop after|wait for approval|15 phases|private tooling|Claude|MCP|skill" $c -- . ':!package-lock.json' | cut -c1-200; done | head -30; echo "--- .claude"; git log --all --format='%h' -- .claude | head; git show 96b17fc --stat | head -5
+cd "[PROJECT FOLDER]" && git grep -n -I -E "one prompt|Stop after|wait for approval|15 phases|working instruction|private tooling|Master|Claude|Code|MCP|skill|subagent|Phase [0-9]+ —|## Working|instructions" 96b17fc -- . ':!package-lock.json' | cut -c1-260 | head -60; echo "--- in 630d3fe/c01af2c/728be57/d6ced31 current-tree lines"; for c in 630d3fe c01af2c 728be57 d6ced31; do git grep -n -I -E "one prompt|Stop after|wait for approval|15 phases|private tooling|Claude|MCP|skill" $c -- . ':!package-lock.json' | cut -c1-200; done | head -30; echo "--- .claude"; git log --all --format='%h' -- .claude | head; git show 96b17fc --stat | head -5
 ```
 
 <!-- copy line=5963 part=0 field="input-rest" bytes=85 fenced=1 -->
@@ -1311,7 +1311,7 @@ cd "[PROJECT_FOLDER]" && git grep -n -I -E "one prompt|Stop after|wait for appro
 
 *2026-12-26 18:25:05 IST · saved record 5964*
 
-Tool: **Bash** · call `[TOOL_CALL_0762]`
+Tool: **Bash** · call `[TOOL CALL 0689]`
 
 <!-- copy line=5964 part=0.0 field="result" bytes=4844 fenced=1 -->
 ```text
@@ -1347,7 +1347,7 @@ d6ced31:docs/PRODUCT_REQUIREMENTS.md:91:| Primitives | shadcn MCP, only if a dia
 d6ced31:docs/PRODUCT_REQUIREMENTS.md:93:Skipped: `design-taste-frontend` (second art director; asks for at least eight sections), GSAP and 3D skills (motion is minimal, CSS is enough), 21st (not signe
 --- .claude
 commit 96b17fcf00a41a0fe851ff7b56f48eaf8c4c1291
-Author: Kirtee Bhat <[PERSONAL_EMAIL_REDACTED]>
+Author: Kirtee Bhat <[PERSONAL EMAIL REDACTED]>
 Date:   Fri Dec 25 17:16:00 2026 +0530
 
     Initial implementation: company intelligence story and financial analysis
@@ -1377,13 +1377,13 @@ The first commit holds the working instructions and tooling notes, and the curre
 
 *2026-12-26 18:25:35 IST · saved record 5971 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0763]`
+Tool call: **Bash** · call `[TOOL CALL 0690]`
 
 `command`:
 
 <!-- copy line=5971 part=0 field="input:command" bytes=349 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && git show 96b17fc:PROJECT_PROGRESS.md | sed -n 1,30p | cut -c1-200; echo "--- HEAD PRD tooling lines"; sed -n 85,96p docs/PRODUCT_REQUIREMENTS.md | cut -c1-260; echo "--- index.html"; cat index.html; echo "--- main/App"; cat src/main.tsx; cat src/App.tsx | head -80; echo "--- lazy"; git grep -n "lazy\|import(" -- src | head
+cd "[PROJECT FOLDER]" && git show 96b17fc:PROJECT_PROGRESS.md | sed -n 1,30p | cut -c1-200; echo "--- HEAD PRD tooling lines"; sed -n 85,96p docs/PRODUCT_REQUIREMENTS.md | cut -c1-260; echo "--- index.html"; cat index.html; echo "--- main/App"; cat src/main.tsx; cat src/App.tsx | head -80; echo "--- lazy"; git grep -n "lazy\|import(" -- src | head
 ```
 
 <!-- copy line=5971 part=0 field="input-rest" bytes=106 fenced=1 -->
@@ -1399,13 +1399,13 @@ cd "[PROJECT_FOLDER]" && git show 96b17fc:PROJECT_PROGRESS.md | sed -n 1,30p | c
 
 *2026-12-26 18:25:35 IST · saved record 5972 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0764]`
+Tool call: **Bash** · call `[TOOL CALL 0691]`
 
 `command`:
 
 <!-- copy line=5972 part=0 field="input:command" bytes=213 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat src/components/story/Money.tsx | head -120; echo "--- Charts"; cat src/components/story/Charts.tsx | sed -n 20,80p; echo "--- ChartBoundary"; cat src/components/story/ChartBoundary.tsx
+cd "[PROJECT FOLDER]" && cat src/components/story/Money.tsx | head -120; echo "--- Charts"; cat src/components/story/Charts.tsx | sed -n 20,80p; echo "--- ChartBoundary"; cat src/components/story/ChartBoundary.tsx
 ```
 
 <!-- copy line=5972 part=0 field="input-rest" bytes=69 fenced=1 -->
@@ -1421,7 +1421,7 @@ cd "[PROJECT_FOLDER]" && cat src/components/story/Money.tsx | head -120; echo "-
 
 *2026-12-26 18:25:36 IST · saved record 5979*
 
-Tool: **Bash** · call `[TOOL_CALL_0763]`
+Tool: **Bash** · call `[TOOL CALL 0690]`
 
 <!-- copy line=5979 part=0.0 field="result" bytes=6449 fenced=1 -->
 ```text
@@ -1589,7 +1589,7 @@ src/components/story/Money.tsx:14:const Charts = memo(lazy(() => import('./Chart
 
 *2026-12-26 18:25:37 IST · saved record 5980*
 
-Tool: **Bash** · call `[TOOL_CALL_0764]`
+Tool: **Bash** · call `[TOOL CALL 0691]`
 
 <!-- copy line=5980 part=0.0 field="result" bytes=5398 fenced=1 -->
 ```text
@@ -1753,17 +1753,17 @@ Charts already load through `lazy`, but the import starts as soon as the Money s
 
 *2026-12-26 18:26:02 IST · saved record 5987 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0765]`
+Tool call: **Bash** · call `[TOOL CALL 0692]`
 
 `command`:
 
-<!-- copy line=5987 part=0 field="input:command" bytes=1091 fenced=1 -->
+<!-- copy line=5987 part=0 field="input:command" bytes=1086 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13" && node -e "
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13" && node -e "
 const r=JSON.parse(require('fs').readFileSync('lighthouse/final/mobile-1.json'));
 for (const k of ['forced-reflow-insight','render-blocking-insight','unused-javascript']) { const a=r.audits[k]; console.log('==',k, a.score, a.displayValue||''); for (const i of (a.details?.items||[]).slice(0,4)) console.log(JSON.stringify(i).slice(0,400)); if(a.details?.debugData) console.log(JSON.stringify(a.details.debugData).slice(0,500)); }
 " 2>&1 | head -60
-cd "[PROJECT_FOLDER]" && git grep -n "filings.json\|import.meta.env\|process.env" -- src | head; echo "--- placeholders/TODO"; git grep -n -i -E "todo|fixme|lorem|coming soon|placeholder|xxx|tbd|not yet built|not built" -- src index.html public | cut -c1-200 | head -30; echo "--- hrefs"; git grep -n -o -E "href=\"[^\"]*\"|href=\{[^}]*\}" -- src index.html | sort | uniq -c | head -40; echo "--- dist"; ls dist; grep -l -i "design system\|Tarangini" dist/assets/*.js dist/index.html; grep -c "Design system" dist/assets/*.js
+cd "[PROJECT FOLDER]" && git grep -n "filings.json\|import.meta.env\|process.env" -- src | head; echo "--- placeholders/TODO"; git grep -n -i -E "todo|fixme|lorem|coming soon|placeholder|xxx|tbd|not yet built|not built" -- src index.html public | cut -c1-200 | head -30; echo "--- hrefs"; git grep -n -o -E "href=\"[^\"]*\"|href=\{[^}]*\}" -- src index.html | sort | uniq -c | head -40; echo "--- dist"; ls dist; grep -l -i "design system\|Tarangini" dist/assets/*.js dist/index.html; grep -c "Design system" dist/assets/*.js
 ```
 
 `description`:
@@ -1784,7 +1784,7 @@ Read the forced-reflow audit, locate the dataset import, and check for placehold
 
 *2026-12-26 18:26:04 IST · saved record 5994*
 
-Tool: **Bash** · call `[TOOL_CALL_0765]`
+Tool: **Bash** · call `[TOOL CALL 0692]`
 
 <!-- copy line=5994 part=0.0 field="result" bytes=3757 fenced=1 -->
 ```text
@@ -1853,13 +1853,13 @@ dist/assets/index-DamLE8VE.js:0
 
 *2026-12-26 18:26:07 IST · saved record 5999 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0766]`
+Tool call: **Bash** · call `[TOOL CALL 0693]`
 
 `command`:
 
 <!-- copy line=5999 part=0 field="input:command" bytes=358 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && grep -rln "recharts-surface\|#money figure\|#money \[role" scripts tests 2>/dev/null; grep -rn "recharts-surface" scripts | wc -l; ls node_modules | grep -i "source-map" ; cat node_modules/source-map/package.json 2>/dev/null | grep '"version"'; cat vite.config.ts; grep -n "sourcemap" node_modules/vite/dist/node/index.d.ts | head -2
+cd "[PROJECT FOLDER]" && grep -rln "recharts-surface\|#money figure\|#money \[role" scripts tests 2>/dev/null; grep -rn "recharts-surface" scripts | wc -l; ls node_modules | grep -i "source-map" ; cat node_modules/source-map/package.json 2>/dev/null | grep '"version"'; cat vite.config.ts; grep -n "sourcemap" node_modules/vite/dist/node/index.d.ts | head -2
 ```
 
 <!-- copy line=5999 part=0 field="input-rest" bytes=100 fenced=1 -->
@@ -1875,7 +1875,7 @@ cd "[PROJECT_FOLDER]" && grep -rln "recharts-surface\|#money figure\|#money \[ro
 
 *2026-12-26 18:26:08 IST · saved record 6000*
 
-Tool: **Bash** · call `[TOOL_CALL_0766]`
+Tool: **Bash** · call `[TOOL CALL 0693]`
 
 <!-- copy line=6000 part=0.0 field="result" bytes=670 fenced=1 -->
 ```text
@@ -1924,16 +1924,16 @@ I'll save the Phase 13 Lighthouse runs as the baseline, then build a source-mapp
 
 *2026-12-26 18:26:12 IST · saved record 6007 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0767]`
+Tool call: **Bash** · call `[TOOL CALL 0694]`
 
 `command`:
 
-<!-- copy line=6007 part=0 field="input:command" bytes=1073 fenced=1 -->
+<!-- copy line=6007 part=0 field="input:command" bytes=1063 fenced=1 -->
 ```bash
-S="[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad"; mkdir -p "$S/p14/baseline" && cp -r "$S/p13/lighthouse/final" "$S/p14/baseline/" && cp "$S/p13/lighthouse/final"/*.json "$S/p14/baseline/" 2>/dev/null; ls "$S/p14/baseline/final" | head; cd "[PROJECT_FOLDER]" && npx vite build --sourcemap --outDir "$S/p14/dist-map" --emptyOutDir 2>&1 | tail -4; cd "$S/p14" && cat > map.mjs <<'EOF'
+S="[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad"; mkdir -p "$S/p14/baseline" && cp -r "$S/p13/lighthouse/final" "$S/p14/baseline/" && cp "$S/p13/lighthouse/final"/*.json "$S/p14/baseline/" 2>/dev/null; ls "$S/p14/baseline/final" | head; cd "[PROJECT FOLDER]" && npx vite build --sourcemap --outDir "$S/p14/dist-map" --emptyOutDir 2>&1 | tail -4; cd "$S/p14" && cat > map.mjs <<'EOF'
 import { readFileSync, readdirSync } from 'node:fs'
-import { SourceMapConsumer } from '[PROJECT_FOLDER]/node_modules/source-map-js/source-map.js'
-const dir = '[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/dist-map/assets/'
+import { SourceMapConsumer } from '[PROJECT FOLDER]/node_modules/source-map-js/source-map.js'
+const dir = '[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/dist-map/assets/'
 const f = readdirSync(dir).find((x) => /^index-.*\.js$/.test(x))
 const map = JSON.parse(readFileSync(dir + f + '.map', 'utf8'))
 const c = new SourceMapConsumer(map)
@@ -1955,9 +1955,9 @@ node map.mjs
 
 *2026-12-26 18:26:19 IST · saved record 6014*
 
-Tool: **Bash** · call `[TOOL_CALL_0767]` · **reported an error**
+Tool: **Bash** · call `[TOOL CALL 0694]` · **reported an error**
 
-<!-- copy line=6014 part=0.0 field="result" bytes=1750 fenced=1 -->
+<!-- copy line=6014 part=0.0 field="result" bytes=1740 fenced=1 -->
 ```text
 Exit code 1
 desktop-1.json
@@ -1970,8 +1970,8 @@ mobile-4.json
 mobile-5.json
 mobile-nocharts-1.json
 mobile-nocharts-2.json
-..[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/dist-map/assets/index-BOVWh2FE.js                                   317.09 kB │ gzip:  98.54 kB │ map: 1,333.62 kB
-..[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/dist-map/assets/Charts-oBnUbxze.js                                  454.80 kB │ gzip: 127.02 kB │ map: 2,543.35 kB
+..[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/dist-map/assets/index-BOVWh2FE.js                                   317.09 kB │ gzip:  98.54 kB │ map: 1,333.62 kB
+..[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/dist-map/assets/Charts-oBnUbxze.js                                  454.80 kB │ gzip: 127.02 kB │ map: 2,543.35 kB
 
 [32m✓ built in 2.45s[39m
 node:internal/modules/esm/load:193
@@ -2010,17 +2010,17 @@ Node.js v24.19.0
 
 *2026-12-26 18:26:22 IST · saved record 6020 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0768]`
+Tool call: **Bash** · call `[TOOL CALL 0695]`
 
 `command`:
 
-<!-- copy line=6020 part=0 field="input:command" bytes=893 fenced=1 -->
+<!-- copy line=6020 part=0 field="input:command" bytes=883 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && cat > map.mjs <<'EOF'
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && cat > map.mjs <<'EOF'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
-const { SourceMapConsumer } = createRequire('file:///[PROJECT_FOLDER]/package.json')('source-map-js')
-const dir = '[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/dist-map/assets/'
+const { SourceMapConsumer } = createRequire('file:///[PROJECT FOLDER]/package.json')('source-map-js')
+const dir = '[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/dist-map/assets/'
 const f = readdirSync(dir).find((x) => /^index-.*\.js$/.test(x))
 const c = new SourceMapConsumer(JSON.parse(readFileSync(dir + f + '.map', 'utf8')))
 const line = readFileSync(dir + f, 'utf8').split('\n')[7]
@@ -2043,14 +2043,14 @@ node map.mjs
 
 *2026-12-26 18:26:23 IST · saved record 6021*
 
-Tool: **Bash** · call `[TOOL_CALL_0768]`
+Tool: **Bash** · call `[TOOL CALL 0695]`
 
 <!-- copy line=6021 part=0.0 field="result" bytes=565 fenced=1 -->
 ```text
 bundle line 8 length 147322 "S2(r,n,Ey,i2,e2,t,Cy,xy,wy,gy,o,null,-0,0)}break}}while(1);c3(e)}function S2(e,t,n,r,i,a,o,s,c,l,u,d,f,p){e.timeoutHandle=-1;var m=t.subtree"
 123776 {"source":"../../../../../../../../../../../../FileSure Project/node_modules/react-dom/cjs/react-dom-client.production.js","line":12240,"column":9,"name":"completeRootWhenReady"}
 123777 {"source":"../../../../../../../../../../../../FileSure Project/node_modules/react-dom/cjs/react-dom-client.production.js","line":12241,"column":2,"name":"root"}
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -2077,13 +2077,13 @@ The forced-reflow location resolves to React's own commit step, so it isn't a si
 
 *2026-12-26 18:26:41 IST · saved record 6028 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0769]`
+Tool call: **Bash** · call `[TOOL CALL 0696]`
 
 `command`:
 
 <!-- copy line=6028 part=0 field="input:command" bytes=3496 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > src/lib/useNearView.ts <<'EOF'
+cd "[PROJECT FOLDER]" && cat > src/lib/useNearView.ts <<'EOF'
 import { useEffect, useRef, useState } from 'react'
 
 /**
@@ -2197,7 +2197,7 @@ grep -n "useNearView\|near" src/components/story/Money.tsx | head; npx tsc -b 2>
 
 *2026-12-26 18:26:51 IST · saved record 6035*
 
-Tool: **Bash** · call `[TOOL_CALL_0769]`
+Tool: **Bash** · call `[TOOL CALL 0696]`
 
 <!-- copy line=6035 part=0.0 field="result" bytes=270 fenced=1 -->
 ```text
@@ -2231,13 +2231,13 @@ Typecheck passes. Next, the metadata and `robots.txt`, then I'll find each brows
 
 *2026-12-26 18:26:54 IST · saved record 6042 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0770]`
+Tool call: **Bash** · call `[TOOL CALL 0697]`
 
 `command`:
 
 <!-- copy line=6042 part=0 field="input:command" bytes=811 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && printf 'User-agent: *\nAllow: /\n' > public/robots.txt && python - <<'EOF'
+cd "[PROJECT FOLDER]" && printf 'User-agent: *\nAllow: /\n' > public/robots.txt && python - <<'EOF'
 import io
 p='index.html'; t=io.open(p,encoding='utf-8',newline='').read(); nl='\r\n' if '\r\n' in t else '\n'
 a='    <meta name="description"'
@@ -2264,7 +2264,7 @@ cat index.html | head -14; grep -rn "recharts-surface" scripts | cut -c1-220
 
 *2026-12-26 18:26:55 IST · saved record 6043*
 
-Tool: **Bash** · call `[TOOL_CALL_0770]`
+Tool: **Bash** · call `[TOOL CALL 0697]`
 
 <!-- copy line=6043 part=0.0 field="result" bytes=1939 fenced=1 -->
 ```text
@@ -2309,13 +2309,13 @@ scripts/qa/check-story.mjs:23:  await page.locator('#money .recharts-surface').n
 
 *2026-12-26 18:27:01 IST · saved record 6049 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0771]`
+Tool call: **Bash** · call `[TOOL CALL 0698]`
 
 `command`:
 
 <!-- copy line=6049 part=0 field="input:command" bytes=1270 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 import io,re
 files=['scripts/qa/check-accessibility.mjs','scripts/qa/check-figures.mjs','scripts/qa/check-journeys.mjs','scripts/qa/check-responsive.mjs','scripts/qa/check-story.mjs']
 pat=re.compile(r"await page\.locator\('#money \.recharts-surface'\)\.nth\((\d)\)\.waitFor\(\)")
@@ -2353,7 +2353,7 @@ Make the browser checks scroll to the chart area before waiting, then typecheck,
 
 *2026-12-26 18:27:23 IST · saved record 6056*
 
-Tool: **Bash** · call `[TOOL_CALL_0771]`
+Tool: **Bash** · call `[TOOL CALL 0698]`
 
 <!-- copy line=6056 part=0.0 field="result" bytes=888 fenced=1 -->
 ```text
@@ -2405,13 +2405,13 @@ The script stopped on the journeys file because my indentation guess was wrong. 
 
 *2026-12-26 18:27:27 IST · saved record 6063 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0772]`
+Tool call: **Bash** · call `[TOOL CALL 0699]`
 
 `command`:
 
 <!-- copy line=6063 part=0 field="input:command" bytes=1163 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 import io,re
 files=['scripts/qa/check-journeys.mjs','scripts/qa/check-responsive.mjs','scripts/qa/check-story.mjs']
 pat=re.compile(r"await page\.locator\('#money \.recharts-surface'\)\.nth\((\d)\)\.waitFor\(\)")
@@ -2443,7 +2443,7 @@ grep -c "data-charts-gate" scripts/qa/*.mjs; npx vitest run 2>&1 | grep -E "Test
 
 *2026-12-26 18:27:34 IST · saved record 6064*
 
-Tool: **Bash** · call `[TOOL_CALL_0772]`
+Tool: **Bash** · call `[TOOL CALL 0699]`
 
 <!-- copy line=6064 part=0.0 field="result" bytes=346 fenced=1 -->
 ```text
@@ -2484,18 +2484,18 @@ Unit tests pass, 158 of 158. Next I'll rebuild, then check directly whether the 
 
 *2026-12-26 18:27:40 IST · saved record 6071 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0773]`
+Tool call: **Bash** · call `[TOOL CALL 0700]`
 
 `command`:
 
-<!-- copy line=6071 part=0 field="input:command" bytes=1847 fenced=1 -->
+<!-- copy line=6071 part=0 field="input:command" bytes=1842 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && npm run build 2>&1 | grep -E "error|built|dist/assets/(index|Charts)" ; ls dist; ls dist/robots.txt && cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && cat > lazy-check.mjs <<'EOF'
+cd "[PROJECT FOLDER]" && npm run build 2>&1 | grep -E "error|built|dist/assets/(index|Charts)" ; ls dist; ls dist/robots.txt && cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && cat > lazy-check.mjs <<'EOF'
 // Is the chart code requested at load, and when it is scrolled to. Also measures layout shift when charts arrive.
 import { createRequire } from 'node:module'
-const pw = createRequire('file:///[PROJECT_FOLDER]/package.json')('playwright-core')
-process.chdir('[PROJECT_FOLDER]')
-const { preview } = await import('file:///[PROJECT_FOLDER]/node_modules/vite/dist/node/index.js')
+const pw = createRequire('file:///[PROJECT FOLDER]/package.json')('playwright-core')
+process.chdir('[PROJECT FOLDER]')
+const { preview } = await import('file:///[PROJECT FOLDER]/node_modules/vite/dist/node/index.js')
 const s = await preview({ preview: { port: 4190, strictPort: true }, logLevel: 'silent' })
 const b = await pw.chromium.launch({ channel: 'msedge' })
 for (const [w, h, touch] of [[412, 823, true], [1280, 900, false]]) {
@@ -2531,7 +2531,7 @@ timeout 100 node lazy-check.mjs
 
 *2026-12-26 18:27:59 IST · saved record 6078*
 
-Tool: **Bash** · call `[TOOL_CALL_0773]`
+Tool: **Bash** · call `[TOOL CALL 0700]`
 
 <!-- copy line=6078 part=0.0 field="result" bytes=616 fenced=1 -->
 ```text
@@ -2547,7 +2547,7 @@ robots.txt
 dist/robots.txt
 412 gate at y 1654 chart code requested at load: 0 after scrolling: 1 charts drawn after 835 ms
 1280 gate at y 1220 chart code requested at load: 1 after scrolling: 1 charts drawn after 7 ms
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -2574,18 +2574,18 @@ The gate works as intended. On a phone the chart code stays unrequested at load,
 
 *2026-12-26 18:28:06 IST · saved record 6085 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0774]`
+Tool call: **Bash** · call `[TOOL CALL 0701]`
 
 `command`:
 
-<!-- copy line=6085 part=0 field="input:command" bytes=1841 fenced=1 -->
+<!-- copy line=6085 part=0 field="input:command" bytes=1836 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && cat > shift-check.mjs <<'EOF'
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && cat > shift-check.mjs <<'EOF'
 // Height of the chart area before and after the charts arrive, and layout shift measured while they arrive.
 import { createRequire } from 'node:module'
-const pw = createRequire('file:///[PROJECT_FOLDER]/package.json')('playwright-core')
-process.chdir('[PROJECT_FOLDER]')
-const { preview } = await import('file:///[PROJECT_FOLDER]/node_modules/vite/dist/node/index.js')
+const pw = createRequire('file:///[PROJECT FOLDER]/package.json')('playwright-core')
+process.chdir('[PROJECT FOLDER]')
+const { preview } = await import('file:///[PROJECT FOLDER]/node_modules/vite/dist/node/index.js')
 const s = await preview({ preview: { port: 4191, strictPort: true }, logLevel: 'silent' })
 const b = await pw.chromium.launch({ channel: 'msedge' })
 for (const [w, h, touch] of [[390, 844, true], [1280, 900, false]]) {
@@ -2620,13 +2620,13 @@ timeout 100 node shift-check.mjs
 
 *2026-12-26 18:28:13 IST · saved record 6086*
 
-Tool: **Bash** · call `[TOOL_CALL_0774]`
+Tool: **Bash** · call `[TOOL CALL 0701]`
 
 <!-- copy line=6086 part=0.0 field="result" bytes=213 fenced=1 -->
 ```text
 390 chart area before 912 px, after 1059 px; layout shift while charts arrived 0.0051
 1280 chart area before 1083 px, after 1083 px; layout shift while charts arrived 0.0005
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -2653,17 +2653,17 @@ The chart area grows from 912px to 1059px when the charts arrive on a phone, whi
 
 *2026-12-26 18:28:19 IST · saved record 6093 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0775]`
+Tool call: **Bash** · call `[TOOL CALL 0702]`
 
 `command`:
 
-<!-- copy line=6093 part=0 field="input:command" bytes=1721 fenced=1 -->
+<!-- copy line=6093 part=0 field="input:command" bytes=1716 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && cat > heights.mjs <<'EOF'
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && cat > heights.mjs <<'EOF'
 import { createRequire } from 'node:module'
-const pw = createRequire('file:///[PROJECT_FOLDER]/package.json')('playwright-core')
-process.chdir('[PROJECT_FOLDER]')
-const { preview } = await import('file:///[PROJECT_FOLDER]/node_modules/vite/dist/node/index.js')
+const pw = createRequire('file:///[PROJECT FOLDER]/package.json')('playwright-core')
+process.chdir('[PROJECT FOLDER]')
+const { preview } = await import('file:///[PROJECT FOLDER]/node_modules/vite/dist/node/index.js')
 const s = await preview({ preview: { port: 4192, strictPort: true }, logLevel: 'silent' })
 const b = await pw.chromium.launch({ channel: 'msedge' })
 for (const [w, h, touch] of [[390, 844, true], [320, 568, true], [768, 1024, false], [1280, 900, false]]) {
@@ -2695,9 +2695,9 @@ timeout 120 node heights.mjs
 
 *2026-12-26 18:28:55 IST · saved record 6100*
 
-Tool: **Bash** · call `[TOOL_CALL_0775]` · **reported an error**
+Tool: **Bash** · call `[TOOL CALL 0702]` · **reported an error**
 
-<!-- copy line=6100 part=0.0 field="result" bytes=469 fenced=1 -->
+<!-- copy line=6100 part=0.0 field="result" bytes=464 fenced=1 -->
 ```text
 Exit code 1
 node:internal/modules/run_main:107
@@ -2708,7 +2708,7 @@ locator.evaluate: Timeout 30000ms exceeded.
 Call log:
 [2m  - waiting for locator('[data-charts-gate] > div > div').first()[22m
 
-    at [LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\s\[SESSION_IDENTIFIER_REDACTED]\scratchpad\p14\heights.mjs:13:73 {
+    at [PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\s\[SESSION ID REDACTED]\scratchpad\p14\heights.mjs:13:73 {
   log: [
     "  - waiting for locator('[data-charts-gate] > div > div').first()"
   ],
@@ -2733,13 +2733,13 @@ Node.js v24.19.0
 
 *2026-12-26 18:28:57 IST · saved record 6106 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0776]`
+Tool call: **Bash** · call `[TOOL CALL 0703]`
 
 `command`:
 
-<!-- copy line=6106 part=0 field="input:command" bytes=525 fenced=1 -->
+<!-- copy line=6106 part=0 field="input:command" bytes=520 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && sed -i "s/const parts = await p.locator('\[data-charts-gate\] > div > div')/const parts = await p.locator('[data-charts-gate] > div > *')/; s/const gap = await p.locator('\[data-charts-gate\] > div > div').first().evaluate((e) => getComputedStyle(e.parentElement).rowGap)/const gap = await p.locator('[data-charts-gate] > div').evaluate((e) => getComputedStyle(e).rowGap)/" heights.mjs && timeout 120 node heights.mjs
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && sed -i "s/const parts = await p.locator('\[data-charts-gate\] > div > div')/const parts = await p.locator('[data-charts-gate] > div > *')/; s/const gap = await p.locator('\[data-charts-gate\] > div > div').first().evaluate((e) => getComputedStyle(e.parentElement).rowGap)/const gap = await p.locator('[data-charts-gate] > div').evaluate((e) => getComputedStyle(e).rowGap)/" heights.mjs && timeout 120 node heights.mjs
 ```
 
 <!-- copy line=6106 part=0 field="input-rest" bytes=102 fenced=1 -->
@@ -2756,7 +2756,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 18:29:08 IST · saved record 6107*
 
-Tool: **Bash** · call `[TOOL_CALL_0776]`
+Tool: **Bash** · call `[TOOL CALL 0703]`
 
 <!-- copy line=6107 part=0.0 field="result" bytes=516 fenced=1 -->
 ```text
@@ -2764,7 +2764,7 @@ Tool: **Bash** · call `[TOOL_CALL_0776]`
 320 real chart blocks [349,349,317] gap normal | children FIGURE.min-w-0=349 ; FIGURE.min-w-0=349 ; FIGURE.min-w-0=317
 768 real chart blocks [341,361,297] gap normal | children FIGURE.min-w-0=341 ; FIGURE.min-w-0=361 ; FIGURE.min-w-0=297
 1280 real chart blocks [361,361,297] gap normal | children FIGURE.min-w-0=361 ; FIGURE.min-w-0=361 ; FIGURE.min-w-0=297
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -2791,13 +2791,13 @@ The real chart blocks run 317–361px each, depending on width and wrapping, so 
 
 *2026-12-26 18:29:21 IST · saved record 6113 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0777]`
+Tool call: **Bash** · call `[TOOL CALL 0704]`
 
 `command`:
 
-<!-- copy line=6113 part=0 field="input:command" bytes=921 fenced=1 -->
+<!-- copy line=6113 part=0 field="input:command" bytes=916 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 import io
 p='src/components/story/Money.tsx'; t=io.open(p,encoding='utf-8',newline='').read(); crlf='\r\n' in t; t=t.replace('\r\n','\n')
 a='''      {[0, 1, 2].map((i) => (
@@ -2809,7 +2809,7 @@ t=t.replace(a,'''      {[0, 1, 2].map((i) => (
       ))}''')
 io.open(p,'w',encoding='utf-8',newline='').write(t.replace('\n','\r\n') if crlf else t)
 EOF
-npm run build 2>&1 | grep -E "error|built"; cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && sed -i 's/4191/4193/g' shift-check.mjs && sed -i "s/\[\[390, 844, true\], \[1280, 900, false\]\]/[[320, 568, true], [390, 844, true], [768, 1024, false], [1280, 900, false]]/" shift-check.mjs && timeout 150 node shift-check.mjs
+npm run build 2>&1 | grep -E "error|built"; cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && sed -i 's/4191/4193/g' shift-check.mjs && sed -i "s/\[\[390, 844, true\], \[1280, 900, false\]\]/[[320, 568, true], [390, 844, true], [768, 1024, false], [1280, 900, false]]/" shift-check.mjs && timeout 150 node shift-check.mjs
 ```
 
 <!-- copy line=6113 part=0 field="input-rest" bytes=122 fenced=1 -->
@@ -2826,7 +2826,7 @@ npm run build 2>&1 | grep -E "error|built"; cd "[LOCAL_USER_PATH_REDACTED]/AppDa
 
 *2026-12-26 18:29:44 IST · saved record 6115*
 
-Tool: **Bash** · call `[TOOL_CALL_0777]`
+Tool: **Bash** · call `[TOOL CALL 0704]`
 
 <!-- copy line=6115 part=0.0 field="result" bytes=417 fenced=1 -->
 ```text
@@ -2835,7 +2835,7 @@ Tool: **Bash** · call `[TOOL_CALL_0777]`
 390 chart area before 1056 px, after 1059 px; layout shift while charts arrived 0.0000
 768 chart area before 1062 px, after 1062 px; layout shift while charts arrived 0.0012
 1280 chart area before 1083 px, after 1083 px; layout shift while charts arrived 0.0005
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -2862,13 +2862,13 @@ The gap is the cause. The real charts are separated by 32px (`space-y-8`), but t
 
 *2026-12-26 18:29:48 IST · saved record 6127 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0778]`
+Tool call: **Bash** · call `[TOOL CALL 0705]`
 
 `command`:
 
-<!-- copy line=6127 part=0 field="input:command" bytes=650 fenced=1 -->
+<!-- copy line=6127 part=0 field="input:command" bytes=645 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 import io
 p='src/components/story/Money.tsx'; t=io.open(p,encoding='utf-8',newline='').read(); crlf='\r\n' in t; t=t.replace('\r\n','\n')
 a='''    <div aria-hidden="true" className="space-y-6">'''
@@ -2876,7 +2876,7 @@ assert t.count(a)==1
 t=t.replace(a,'''    <div aria-hidden="true" className="space-y-8">''')
 io.open(p,'w',encoding='utf-8',newline='').write(t.replace('\n','\r\n') if crlf else t)
 EOF
-npm run build 2>&1 | grep -E "error|built"; cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && sed -i 's/4193/4194/g' shift-check.mjs && timeout 150 node shift-check.mjs
+npm run build 2>&1 | grep -E "error|built"; cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && sed -i 's/4193/4194/g' shift-check.mjs && timeout 150 node shift-check.mjs
 ```
 
 <!-- copy line=6127 part=0 field="input-rest" bytes=110 fenced=1 -->
@@ -2893,7 +2893,7 @@ npm run build 2>&1 | grep -E "error|built"; cd "[LOCAL_USER_PATH_REDACTED]/AppDa
 
 *2026-12-26 18:30:10 IST · saved record 6129*
 
-Tool: **Bash** · call `[TOOL_CALL_0778]`
+Tool: **Bash** · call `[TOOL CALL 0705]`
 
 <!-- copy line=6129 part=0.0 field="result" bytes=417 fenced=1 -->
 ```text
@@ -2902,7 +2902,7 @@ Tool: **Bash** · call `[TOOL_CALL_0778]`
 390 chart area before 1072 px, after 1059 px; layout shift while charts arrived 0.0000
 768 chart area before 1062 px, after 1062 px; layout shift while charts arrived 0.0012
 1280 chart area before 1083 px, after 1083 px; layout shift while charts arrived 0.0005
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -2929,13 +2929,13 @@ Layout shift while the charts arrive is now at most 0.0016 at every width I test
 
 *2026-12-26 18:30:15 IST · saved record 6135 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0779]`
+Tool call: **Bash** · call `[TOOL CALL 0706]`
 
 `command`:
 
-<!-- copy line=6135 part=0 field="input:command" bytes=347 fenced=1 -->
+<!-- copy line=6135 part=0 field="input:command" bytes=342 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && mkdir -p after && sed -e "s#/lighthouse/final/#/../p14/after/#" -e "s#\`\${here}/../p14/after/\${form}-\${n}.json\`#\`\${here}/../p14/after/\${form}-\${n}.json\`#" ../p13/lh3.mjs > lh-after.mjs && grep -n "after" lh-after.mjs | cut -c1-160
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && mkdir -p after && sed -e "s#/lighthouse/final/#/../p14/after/#" -e "s#\`\${here}/../p14/after/\${form}-\${n}.json\`#\`\${here}/../p14/after/\${form}-\${n}.json\`#" ../p13/lh3.mjs > lh-after.mjs && grep -n "after" lh-after.mjs | cut -c1-160
 ```
 
 <!-- copy line=6135 part=0 field="input-rest" bytes=69 fenced=1 -->
@@ -2951,12 +2951,12 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 18:30:16 IST · saved record 6137*
 
-Tool: **Bash** · call `[TOOL_CALL_0779]`
+Tool: **Bash** · call `[TOOL CALL 0706]`
 
 <!-- copy line=6137 part=0.0 field="result" bytes=94 fenced=1 -->
 ```text
 9:  const f = `${here}/../p14/after/${form}-${n}.json`
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -2974,13 +2974,13 @@ Shell cwd was reset to [PROJECT_FOLDER]
 
 *2026-12-26 18:30:18 IST · saved record 6143 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0780]`
+Tool call: **Bash** · call `[TOOL CALL 0707]`
 
 `command`:
 
-<!-- copy line=6143 part=0 field="input:command" bytes=196 fenced=1 -->
+<!-- copy line=6143 part=0 field="input:command" bytes=191 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && timeout 900 node lh-after.mjs > after/lh-after.txt 2>&1; echo done >> after/lh-after.txt
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && timeout 900 node lh-after.mjs > after/lh-after.txt 2>&1; echo done >> after/lh-after.txt
 ```
 
 <!-- copy line=6143 part=0 field="input-rest" bytes=137 fenced=1 -->
@@ -2998,12 +2998,12 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 18:30:19 IST · saved record 6144*
 
-Tool: **Bash** · call `[TOOL_CALL_0780]`
+Tool: **Bash** · call `[TOOL CALL 0707]`
 
 <!-- copy line=6144 part=0.0 field="result" bytes=559 fenced=1 -->
 ```text
-Command running in background with ID: bd7dsdxfg. Output is being written to: [LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\34598175a137b54c\[SESSION_IDENTIFIER_REDACTED]\tasks\bd7dsdxfg.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
-Session cwd remains [PROJECT_FOLDER]; directory changes made by the backgrounded command do not apply to subsequent commands.
+Command running in background with ID: bd7dsdxfg. Output is being written to: [PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\[SESSION ID REDACTED]\[SESSION ID REDACTED]\tasks\bd7dsdxfg.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains [PROJECT FOLDER]; directory changes made by the backgrounded command do not apply to subsequent commands.
 ```
 
 ---
@@ -3030,13 +3030,13 @@ While Lighthouse runs, I'll read the remaining files I need for the documents. T
 
 *2026-12-26 18:30:34 IST · saved record 6156 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0781]`
+Tool call: **Bash** · call `[TOOL CALL 0708]`
 
 `command`:
 
 <!-- copy line=6156 part=0 field="input:command" bytes=394 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && head -20 scripts/audit/verify.py | grep -E "^import|^from"; head -6 scripts/audit/generate.mjs; head -12 scripts/qa/check-story.mjs | cut -c1-200; head -8 scripts/qa/check-preview.mjs | cut -c1-200; head -12 scripts/qa/check-journeys.mjs | cut -c1-200; cat tsconfig.json; cat eslint.config.js | head -20; cat .gitattributes; sed -n 1,12p docs/DATA_FLOW.md | cut -c1-240
+cd "[PROJECT FOLDER]" && head -20 scripts/audit/verify.py | grep -E "^import|^from"; head -6 scripts/audit/generate.mjs; head -12 scripts/qa/check-story.mjs | cut -c1-200; head -8 scripts/qa/check-preview.mjs | cut -c1-200; head -12 scripts/qa/check-journeys.mjs | cut -c1-200; cat tsconfig.json; cat eslint.config.js | head -20; cat .gitattributes; sed -n 1,12p docs/DATA_FLOW.md | cut -c1-240
 ```
 
 <!-- copy line=6156 part=0 field="input-rest" bytes=80 fenced=1 -->
@@ -3052,7 +3052,7 @@ cd "[PROJECT_FOLDER]" && head -20 scripts/audit/verify.py | grep -E "^import|^fr
 
 *2026-12-26 18:30:34 IST · saved record 6157*
 
-Tool: **Bash** · call `[TOOL_CALL_0781]`
+Tool: **Bash** · call `[TOOL CALL 0708]`
 
 <!-- copy line=6157 part=0.0 field="result" bytes=3565 fenced=1 -->
 ````text
@@ -3175,7 +3175,7 @@ The Lighthouse run takes a few minutes. Meanwhile I'll draft the README, which d
 
 *2026-12-26 18:30:52 IST · saved record 6164 · model claude-haiku-5-5*
 
-Tool call: **Write** · call `[TOOL_CALL_0782]`
+Tool call: **Write** · call `[TOOL CALL 0709]`
 
 `content`:
 
@@ -3301,7 +3301,7 @@ The project was built with an AI coding assistant (Claude Code, by Anthropic), w
 <!-- copy line=6164 part=0 field="input-rest" bytes=47 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\README.md"
+ "file_path": "[PROJECT FOLDER]\\README.md"
 }
 ```
 
@@ -3311,11 +3311,11 @@ The project was built with an AI coding assistant (Claude Code, by Anthropic), w
 
 *2026-12-26 18:30:53 IST · saved record 6172*
 
-Tool: **Write** · call `[TOOL_CALL_0782]`
+Tool: **Write** · call `[TOOL CALL 0709]`
 
 <!-- copy line=6172 part=0.0 field="result" bytes=124 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\README.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\README.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -3342,7 +3342,7 @@ The README is in place. While Lighthouse finishes, I'll write the deployment doc
 
 *2026-12-26 18:31:01 IST · saved record 6179 · model claude-haiku-5-5*
 
-Tool call: **Write** · call `[TOOL_CALL_0783]`
+Tool call: **Write** · call `[TOOL CALL 0710]`
 
 `content`:
 
@@ -3414,7 +3414,7 @@ Each deployment is a full static build. To roll back, promote the previous deplo
 <!-- copy line=6179 part=0 field="input-rest" bytes=57 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\DEPLOYMENT.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\DEPLOYMENT.md"
 }
 ```
 
@@ -3424,11 +3424,11 @@ Each deployment is a full static build. To roll back, promote the previous deplo
 
 *2026-12-26 18:31:01 IST · saved record 6181*
 
-Tool: **Write** · call `[TOOL_CALL_0783]`
+Tool: **Write** · call `[TOOL CALL 0710]`
 
 <!-- copy line=6181 part=0.0 field="result" bytes=133 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\DEPLOYMENT.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\DEPLOYMENT.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -3455,13 +3455,13 @@ The Lighthouse run is still going. I'll wait on its completion marker rather tha
 
 *2026-12-26 18:31:07 IST · saved record 6194 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0784]`
+Tool call: **Bash** · call `[TOOL CALL 0711]`
 
 `command`:
 
-<!-- copy line=6194 part=0 field="input:command" bytes=224 fenced=1 -->
+<!-- copy line=6194 part=0 field="input:command" bytes=219 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && timeout 560 bash -c 'until grep -q "^done" after/lh-after.txt 2>/dev/null; do sleep 8; done'; cat after/lh-after.txt
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && timeout 560 bash -c 'until grep -q "^done" after/lh-after.txt 2>/dev/null; do sleep 8; done'; cat after/lh-after.txt
 ```
 
 <!-- copy line=6194 part=0 field="input-rest" bytes=100 fenced=1 -->
@@ -3478,7 +3478,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 18:33:09 IST · saved record 6196*
 
-Tool: **Bash** · call `[TOOL_CALL_0784]`
+Tool: **Bash** · call `[TOOL CALL 0711]`
 
 <!-- copy line=6196 part=0.0 field="result" bytes=1281 fenced=1 -->
 ```text
@@ -3491,7 +3491,7 @@ desktop 1 exit 0 performance 99, accessibility 100, best-practices 100, seo 66, 
 desktop 2 exit 0 performance 98, accessibility 100, best-practices 100, seo 66, agentic-browsing 50 | FCP 0.2 s LCP 0.5 s TBT 120 ms SI 0.5 s CLS 0 
 desktop 3 exit 0 performance 99, accessibility 100, best-practices 100, seo 66, agentic-browsing 50 | FCP 0.2 s LCP 0.6 s TBT 80 ms SI 0.5 s CLS 0 
 done
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -3504,8 +3504,8 @@ Shell cwd was reset to [PROJECT_FOLDER]
 ```text
 <task-notification>
 <task-id>bd7dsdxfg</task-id>
-<tool-use-id>[TOOL_CALL_0780]</tool-use-id>
-<output-file>[LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\34598175a137b54c\[SESSION_IDENTIFIER_REDACTED]\tasks\bd7dsdxfg.output</output-file>
+<tool-use-id>[TOOL CALL 0707]</tool-use-id>
+<output-file>[PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\[SESSION ID REDACTED]\[SESSION ID REDACTED]\tasks\bd7dsdxfg.output</output-file>
 <status>completed</status>
 <summary>Background command "Run Lighthouse on the new build, mobile five runs and desktop three" completed (exit code 0)</summary>
 </task-notification>
@@ -3535,13 +3535,13 @@ The chart change helped less than I expected. Mobile performance is 80–87 agai
 
 *2026-12-26 18:33:16 IST · saved record 6205 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0785]`
+Tool call: **Bash** · call `[TOOL CALL 0712]`
 
 `command`:
 
-<!-- copy line=6205 part=0 field="input:command" bytes=1742 fenced=1 -->
+<!-- copy line=6205 part=0 field="input:command" bytes=1737 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && cat > cmp.mjs <<'EOF'
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && cat > cmp.mjs <<'EOF'
 import { readFileSync } from 'node:fs'
 const load = (d, f) => JSON.parse(readFileSync(new URL(`./${d}/${f}`, import.meta.url)))
 const row = (r) => { const d = (k) => r.audits[k]?.details?.items ?? []; const a = r.audits
@@ -3571,7 +3571,7 @@ node cmp.mjs 2>&1 | cut -c1-700
 
 *2026-12-26 18:33:17 IST · saved record 6212*
 
-Tool: **Bash** · call `[TOOL_CALL_0785]`
+Tool: **Bash** · call `[TOOL CALL 0712]`
 
 <!-- copy line=6212 part=0.0 field="result" bytes=4970 fenced=1 -->
 ```text
@@ -3587,7 +3587,7 @@ mobile-2 {"perf":86,"fcp":758,"lcp":2297,"tbt":496,"cls":0.0007761354218204352,"
 mobile-3 {"perf":84,"fcp":758,"lcp":2291,"tbt":575,"cls":0.0007761354218204352,"main":"Style & Layout 519, Script Evaluation 515, Other 435, Rendering 98, Parse HTML & CSS 13, Script Parsing & Compilation 5","unused":"index-BZNmMMOg.js 37/96KiB","boot":"inline 702ms; index-BZNmMMOg.js 576ms; Unattributable 297ms","longest":"index-BZNmMMOg.js@2219:338; index-BZNmMMOg.js@2557:202; index-BZNmMMOg.js@2091:128; inline@827:103","reflow":"NaN","lcpParts":"[]"}
 mobile-4 {"perf":80,"fcp":760,"lcp":2354,"tbt":715,"cls":0.0007761354218204352,"main":"Style & Layout 649, Script Evaluation 565, Other 403, Rendering 106, Parse HTML & CSS 16, Script Parsing & Compilation 5","unused":"index-BZNmMMOg.js 37/96KiB","boot":"inline 839ms; index-BZNmMMOg.js 639ms; Unattributable 250ms","longest":"index-BZNmMMOg.js@2180:361; index-BZNmMMOg.js@2541:249; index-BZNmMMOg.js@2030:150; inline@770:111","reflow":"NaN","lcpParts":"[]"}
 mobile-5 {"perf":84,"fcp":757,"lcp":2305,"tbt":544,"cls":0.0007761354218204352,"main":"Style & Layout 511, Script Evaluation 449, Other 422, Rendering 122, Parse HTML & CSS 14, Script Parsing & Compilation 5","unused":"index-BZNmMMOg.js 37/96KiB","boot":"inline 704ms; index-BZNmMMOg.js 560ms; Unattributable 248ms","longest":"index-BZNmMMOg.js@2138:277; index-BZNmMMOg.js@2415:230; index-BZNmMMOg.js@2019:119; inline@754:103","reflow":"NaN","lcpParts":"[]"}
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -3614,13 +3614,13 @@ The change works as designed. The chart code no longer loads at start, script ev
 
 *2026-12-26 18:33:30 IST · saved record 6219 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0786]`
+Tool call: **Bash** · call `[TOOL CALL 0713]`
 
 `command`:
 
 <!-- copy line=6219 part=0 field="input:command" bytes=302 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && git grep -n 'id="' -- src/components/story | cut -c1-160 | head -30; grep -n "<Section\|id=" src/components/story/Section.tsx | head -5; grep -rn "<Section" src/components/story/*.tsx | cut -c1-140 | head -12; grep -n "footer\|<footer" src/components/story/Footer.tsx | head -3
+cd "[PROJECT FOLDER]" && git grep -n 'id="' -- src/components/story | cut -c1-160 | head -30; grep -n "<Section\|id=" src/components/story/Section.tsx | head -5; grep -rn "<Section" src/components/story/*.tsx | cut -c1-140 | head -12; grep -n "footer\|<footer" src/components/story/Footer.tsx | head -3
 ```
 
 <!-- copy line=6219 part=0 field="input-rest" bytes=60 fenced=1 -->
@@ -3636,7 +3636,7 @@ cd "[PROJECT_FOLDER]" && git grep -n 'id="' -- src/components/story | cut -c1-16
 
 *2026-12-26 18:33:31 IST · saved record 6220*
 
-Tool: **Bash** · call `[TOOL_CALL_0786]`
+Tool: **Bash** · call `[TOOL CALL 0713]`
 
 <!-- copy line=6220 part=0.0 field="result" bytes=2567 fenced=1 -->
 ```text
@@ -3689,13 +3689,13 @@ I'll add the rule and measure it with the same five mobile runs.
 
 *2026-12-26 18:33:36 IST · saved record 6232 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0787]`
+Tool call: **Bash** · call `[TOOL CALL 0714]`
 
 `command`:
 
-<!-- copy line=6232 part=0 field="input:command" bytes=781 fenced=1 -->
+<!-- copy line=6232 part=0 field="input:command" bytes=771 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cp src/styles/app.css "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/app.css.before" && printf '\n/* Sections far below the first screen are skipped by the browser until they are near: less work while the page loads. */\n#events,\n#checks,\n#filings,\n#method,\n#summing-up {\n  content-visibility: auto;\n  contain-intrinsic-size: auto 900px;\n}\n' >> src/styles/app.css && tail -12 src/styles/app.css && npm run build 2>&1 | grep -E "error|built" && cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && mkdir -p cv && sed -e "s#/../p14/after/#/../p14/cv/#" lh-after.mjs > lh-cv.mjs && timeout 500 node lh-cv.mjs > cv/out.txt 2>&1; cat cv/out.txt
+cd "[PROJECT FOLDER]" && cp src/styles/app.css "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/app.css.before" && printf '\n/* Sections far below the first screen are skipped by the browser until they are near: less work while the page loads. */\n#events,\n#checks,\n#filings,\n#method,\n#summing-up {\n  content-visibility: auto;\n  contain-intrinsic-size: auto 900px;\n}\n' >> src/styles/app.css && tail -12 src/styles/app.css && npm run build 2>&1 | grep -E "error|built" && cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && mkdir -p cv && sed -e "s#/../p14/after/#/../p14/cv/#" lh-after.mjs > lh-cv.mjs && timeout 500 node lh-cv.mjs > cv/out.txt 2>&1; cat cv/out.txt
 ```
 
 <!-- copy line=6232 part=0 field="input-rest" bytes=123 fenced=1 -->
@@ -3712,7 +3712,7 @@ cd "[PROJECT_FOLDER]" && cp src/styles/app.css "[LOCAL_USER_PATH_REDACTED]/AppDa
 
 *2026-12-26 18:35:46 IST · saved record 6234*
 
-Tool: **Bash** · call `[TOOL_CALL_0787]`
+Tool: **Bash** · call `[TOOL CALL 0714]`
 
 <!-- copy line=6234 part=0.0 field="result" bytes=1546 fenced=1 -->
 ```text
@@ -3737,7 +3737,7 @@ mobile 5 exit 0 performance 95, accessibility 97, best-practices 100, seo 66, ag
 desktop 1 exit 0 performance 100, accessibility 97, best-practices 100, seo 66, agentic-browsing 50 | FCP 0.2 s LCP 0.6 s TBT 20 ms SI 0.4 s CLS 0 
 desktop 2 exit 0 performance 100, accessibility 97, best-practices 100, seo 66, agentic-browsing 50 | FCP 0.2 s LCP 0.7 s TBT 20 ms SI 0.4 s CLS 0 
 desktop 3 exit 0 performance 100, accessibility 97, best-practices 100, seo 66, agentic-browsing 50 | FCP 0.2 s LCP 0.5 s TBT 40 ms SI 0.4 s CLS 0
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -3764,13 +3764,13 @@ Mobile performance rose to 93–95, but accessibility fell from 100 to 97. I won
 
 *2026-12-26 18:35:50 IST · saved record 6241 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0788]`
+Tool call: **Bash** · call `[TOOL CALL 0715]`
 
 `command`:
 
-<!-- copy line=6241 part=0 field="input:command" bytes=503 fenced=1 -->
+<!-- copy line=6241 part=0 field="input:command" bytes=498 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && node -e "
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && node -e "
 const r=JSON.parse(require('fs').readFileSync('cv/mobile-1.json'));
 for (const c of ['accessibility']) for (const ref of r.categories[c].auditRefs) { const a=r.audits[ref.id]; if (a.score!==1 && a.score!==null) { console.log(a.id, a.score, a.displayValue||''); for (const i of (a.details?.items||[]).slice(0,6)) console.log('   ', JSON.stringify(i).slice(0,300)); } }
 " 2>&1 | head -40
@@ -3789,7 +3789,7 @@ for (const c of ['accessibility']) for (const ref of r.categories[c].auditRefs) 
 
 *2026-12-26 18:35:50 IST · saved record 6242*
 
-Tool: **Bash** · call `[TOOL_CALL_0788]`
+Tool: **Bash** · call `[TOOL CALL 0715]`
 
 <!-- copy line=6242 part=0.0 field="result" bytes=1579 fenced=1 -->
 ```text
@@ -3799,7 +3799,7 @@ target-size 0
     {"node":{"type":"node","lhId":"2-3-A","path":"1,HTML,1,BODY,1,DIV,2,MAIN,4,SECTION,0,DIV,2,DIV,0,FIGURE,2,TABLE,1,TBODY,5,TR,1,TD,0,A","selector":"tbody > tr > td.p-0.5 > a.mx-auto","boundingRect":{"top":5296,"bottom":5340,"left":166,"right":210,"width":44,"height":44},"snippet":"<a href=\"#filing-S
     {"node":{"type":"node","lhId":"2-5-A","path":"1,HTML,1,BODY,1,DIV,2,MAIN,4,SECTION,0,DIV,2,DIV,0,FIGURE,2,TABLE,1,TBODY,6,TR,1,TD,0,A","selector":"tbody > tr > td.p-0.5 > a.mx-auto","boundingRect":{"top":5344,"bottom":5388,"left":166,"right":210,"width":44,"height":44},"snippet":"<a href=\"#filing-S
     {"node":{"type":"node","lhId":"2-7-A","path":"1,HTML,1,BODY,1,DIV,2,MAIN,4,SECTION,0,DIV,2,DIV,0,FIGURE,2,TABLE,1,TBODY,6,TR,2,TD,0,A","selector":"tbody > tr > td.p-0.5 > a.mx-auto","boundingRect":{"top":5344,"bottom":5388,"left":297,"right":341,"width":44,"height":44},"snippet":"<a href=\"#filing-S
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -3826,13 +3826,13 @@ The failing audit is `target-size`. Two pairs of 44px tap targets, eight pixels 
 
 *2026-12-26 18:36:00 IST · saved record 6254 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0789]`
+Tool call: **Bash** · call `[TOOL CALL 0716]`
 
 `command`:
 
-<!-- copy line=6254 part=0 field="input:command" bytes=345 fenced=1 -->
+<!-- copy line=6254 part=0 field="input:command" bytes=340 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cp "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/app.css.before" src/styles/app.css && tail -3 src/styles/app.css && grep -c "content-visibility" src/styles/app.css; npm run build 2>&1 | grep -E "error|built|assets/index"; git diff --stat HEAD -- src/styles/app.css
+cd "[PROJECT FOLDER]" && cp "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/app.css.before" src/styles/app.css && tail -3 src/styles/app.css && grep -c "content-visibility" src/styles/app.css; npm run build 2>&1 | grep -E "error|built|assets/index"; git diff --stat HEAD -- src/styles/app.css
 ```
 
 <!-- copy line=6254 part=0 field="input-rest" bytes=68 fenced=1 -->
@@ -3848,7 +3848,7 @@ cd "[PROJECT_FOLDER]" && cp "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claud
 
 *2026-12-26 18:36:09 IST · saved record 6256*
 
-Tool: **Bash** · call `[TOOL_CALL_0789]`
+Tool: **Bash** · call `[TOOL CALL 0716]`
 
 <!-- copy line=6256 part=0.0 field="result" bytes=290 fenced=1 -->
 ```text
@@ -3887,13 +3887,13 @@ That restores the Phase 13 stylesheet and the same JavaScript build measured in 
 
 *2026-12-26 18:36:18 IST · saved record 6263 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0790]`
+Tool call: **Bash** · call `[TOOL CALL 0717]`
 
 `command`:
 
-<!-- copy line=6263 part=0 field="input:command" bytes=1205 fenced=1 -->
+<!-- copy line=6263 part=0 field="input:command" bytes=1207 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && PAT='ghp_[A-Za-z0-9]{20,}|github_pat_|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|xox[baprs]-|AIza[0-9A-Za-z_-]{30,}|(password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token)[\"'\'' ]*[:=]'; echo "== secrets (all commits)"; for c in $(git rev-list --all); do git grep -n -I -E "$PAT" $c -- . ':!package-lock.json' ; done | cut -c1-200 | head -20; echo "== emails (all commits)"; for c in $(git rev-list --all); do git grep -h -o -I -E "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $c -- . ':!package-lock.json'; done | sort | uniq -c | head; echo "== identifiers"; for c in $(git rev-list --all); do git grep -n -I -E "\+?91[- ]?[6-9][0-9]{9}\b|\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[0-9]{4} [0-9]{4} [0-9]{4}\b" $c -- . ':!package-lock.json' ; done | cut -c1-200 | head; echo "== local paths and names (all commits)"; for c in $(git rev-list --all); do git grep -n -I -i -E "C:[\\/]Users|/c/Users|[LOCAL_USERNAME_REDACTED]|scratchpad|\.claude|FileSure Project" $c -- . ':!package-lock.json'; done | cut -c1-200 | sort -u | head -20; echo "== lockfile hosts"; grep -o -E "https?://[^\"]+" package-lock.json | sed -E 's#(https?://[^/]+).*#\1#' | sort | uniq -c
+cd "[PROJECT FOLDER]" && PAT='ghp_[A-Za-z0-9]{20,}|github_pat_|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|xox[baprs]-|AIza[0-9A-Za-z_-]{30,}|(password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token)[\"'\'' ]*[:=]'; echo "== secrets (all commits)"; for c in $(git rev-list --all); do git grep -n -I -E "$PAT" $c -- . ':!package-lock.json' ; done | cut -c1-200 | head -20; echo "== emails (all commits)"; for c in $(git rev-list --all); do git grep -h -o -I -E "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $c -- . ':!package-lock.json'; done | sort | uniq -c | head; echo "== identifiers"; for c in $(git rev-list --all); do git grep -n -I -E "\+?91[- ]?[6-9][0-9]{9}\b|\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[0-9]{4} [0-9]{4} [0-9]{4}\b" $c -- . ':!package-lock.json' ; done | cut -c1-200 | head; echo "== local paths and names (all commits)"; for c in $(git rev-list --all); do git grep -n -I -i -E "C:[\\/]Users|/c/Users|[WINDOWS USERNAME REDACTED]|scratchpad|\.claude|FileSure Project" $c -- . ':!package-lock.json'; done | cut -c1-200 | sort -u | head -20; echo "== lockfile hosts"; grep -o -E "https?://[^\"]+" package-lock.json | sed -E 's#(https?://[^/]+).*#\1#' | sort | uniq -c
 ```
 
 <!-- copy line=6263 part=0 field="input-rest" bytes=89 fenced=1 -->
@@ -3909,7 +3909,7 @@ cd "[PROJECT_FOLDER]" && PAT='ghp_[A-Za-z0-9]{20,}|github_pat_|sk-[A-Za-z0-9_-]{
 
 *2026-12-26 18:36:21 IST · saved record 6270*
 
-Tool: **Bash** · call `[TOOL_CALL_0790]`
+Tool: **Bash** · call `[TOOL CALL 0717]`
 
 <!-- copy line=6270 part=0.0 field="result" bytes=688 fenced=1 -->
 ```text
@@ -3954,13 +3954,13 @@ The scan of every commit found no secrets, no email addresses, no personal ident
 
 *2026-12-26 18:36:26 IST · saved record 6277 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0791]`
+Tool call: **Bash** · call `[TOOL CALL 0718]`
 
 `command`:
 
-<!-- copy line=6277 part=0 field="input:command" bytes=760 fenced=1 -->
+<!-- copy line=6277 part=0 field="input:command" bytes=762 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python -c "
+cd "[PROJECT FOLDER]" && python -c "
 import json
 d=json.load(open('data/raw/filings.json',encoding='utf-8'))
 print('top keys', list(d.keys()))
@@ -3971,7 +3971,7 @@ for r in d['filings']:
         if k in ('director','name','person','shareholders_list','parties') or 'name' in k or 'director' in k: names.add((k,str(v)[:80]))
 print(sorted(names)[:30])
 print(sorted({k for r in d['filings'] for k in r}))
-"; echo "== dist scan"; grep -l -I -E "Master|Claude|prompt|[LOCAL_USERNAME_REDACTED]|C:\\\\\\\\Users|scratchpad|sourceMappingURL|design-system|Standing rules|Phase [0-9]" dist -r; ls dist/assets | grep -c "\.map$"; grep -o -E "Tarangini Packaging Private Limited" dist/assets/*.js | head -2
+"; echo "== dist scan"; grep -l -I -E "Master|Claude|prompt|[WINDOWS USERNAME REDACTED]|C:\\\\\\\\Users|scratchpad|sourceMappingURL|design-system|Standing rules|Phase [0-9]" dist -r; ls dist/assets | grep -c "\.map$"; grep -o -E "Tarangini Packaging Private Limited" dist/assets/*.js | head -2
 ```
 
 <!-- copy line=6277 part=0 field="input-rest" bytes=99 fenced=1 -->
@@ -3987,7 +3987,7 @@ print(sorted({k for r in d['filings'] for k in r}))
 
 *2026-12-26 18:36:27 IST · saved record 6278*
 
-Tool: **Bash** · call `[TOOL_CALL_0791]`
+Tool: **Bash** · call `[TOOL CALL 0718]`
 
 <!-- copy line=6278 part=0.0 field="result" bytes=501 fenced=1 -->
 ```text
@@ -4024,14 +4024,14 @@ The dataset carries its own statement that the company and figures are invented.
 
 *2026-12-26 18:36:33 IST · saved record 6285 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0792]`
+Tool call: **Bash** · call `[TOOL CALL 0719]`
 
 `command`:
 
-<!-- copy line=6285 part=0 field="input:command" bytes=693 fenced=1 -->
+<!-- copy line=6285 part=0 field="input:command" bytes=678 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13" && (node suite3.mjs phase14 > "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/suite-phase14.txt" 2>&1; echo "suite-done" >> "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/suite-phase14.txt") & 
-cd "[PROJECT_FOLDER]" && python -c "
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13" && (node suite3.mjs phase14 > "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/suite-phase14.txt" 2>&1; echo "suite-done" >> "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/suite-phase14.txt") & 
+cd "[PROJECT FOLDER]" && python -c "
 import json,collections
 d=json.load(open('data/raw/filings.json',encoding='utf-8'))
 print(collections.Counter(str(r.get('lender')) for r in d['filings'] if r.get('lender')))
@@ -4052,7 +4052,7 @@ print(sorted({str(r.get('note')) for r in d['filings'] if r.get('note')}))
 
 *2026-12-26 18:36:34 IST · saved record 6292*
 
-Tool: **Bash** · call `[TOOL_CALL_0792]`
+Tool: **Bash** · call `[TOOL CALL 0719]`
 
 <!-- copy line=6292 part=0.0 field="result" bytes=39 fenced=1 -->
 ```text
@@ -4084,13 +4084,13 @@ The dataset's lender is the fictional "Sample Bank", and its only notes are the 
 
 *2026-12-26 18:36:48 IST · saved record 6299 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0793]`
+Tool call: **Bash** · call `[TOOL CALL 0720]`
 
 `command`:
 
 <!-- copy line=6299 part=0 field="input:command" bytes=750 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && echo "== HEAD process notes"; git grep -n -i -E "standing rules|master instruction|21st|shadcn|MCP|not signed in|design-taste|skills" HEAD -- . | cut -c1-160; echo "== runtime surface"; git grep -n -E "fetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie|navigator\.|sendBeacon|dangerouslySetInnerHTML|innerHTML|eval\(|new Function|window\.open|target=\"_blank\"|target=\{" -- src index.html | cut -c1-180; echo "== fonts and images from other hosts"; git grep -n -E "https?://" -- src index.html public | grep -v "careers.filesure.in\|www.w3.org" | cut -c1-160 | head; echo "== dist external urls"; grep -o -E "https?://[a-zA-Z0-9./_-]+" dist/assets/*.js dist/index.html | sort | uniq -c | sort -rn | head -12
+cd "[PROJECT FOLDER]" && echo "== HEAD process notes"; git grep -n -i -E "standing rules|master instruction|21st|shadcn|MCP|not signed in|design-taste|skills" HEAD -- . | cut -c1-160; echo "== runtime surface"; git grep -n -E "fetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie|navigator\.|sendBeacon|dangerouslySetInnerHTML|innerHTML|eval\(|new Function|window\.open|target=\"_blank\"|target=\{" -- src index.html | cut -c1-180; echo "== fonts and images from other hosts"; git grep -n -E "https?://" -- src index.html public | grep -v "careers.filesure.in\|www.w3.org" | cut -c1-160 | head; echo "== dist external urls"; grep -o -E "https?://[a-zA-Z0-9./_-]+" dist/assets/*.js dist/index.html | sort | uniq -c | sort -rn | head -12
 ```
 
 <!-- copy line=6299 part=0 field="input-rest" bytes=107 fenced=1 -->
@@ -4106,7 +4106,7 @@ cd "[PROJECT_FOLDER]" && echo "== HEAD process notes"; git grep -n -i -E "standi
 
 *2026-12-26 18:36:49 IST · saved record 6300*
 
-Tool: **Bash** · call `[TOOL_CALL_0793]`
+Tool: **Bash** · call `[TOOL CALL 0720]`
 
 <!-- copy line=6300 part=0.0 field="result" bytes=1389 fenced=1 -->
 ```text
@@ -4155,7 +4155,7 @@ The current tree has no runtime risks: no network calls, no storage, no HTML inj
 
 *2026-12-26 18:37:10 IST · saved record 6307 · model claude-haiku-5-5*
 
-Tool call: **Write** · call `[TOOL_CALL_0794]`
+Tool call: **Write** · call `[TOOL CALL 0721]`
 
 `content`:
 
@@ -4291,7 +4291,7 @@ Until decisions 1 to 4 are resolved, this repository should not be made public. 
 <!-- copy line=6307 part=0 field="input-rest" bytes=73 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\SECURITY_AND_PRIVACY_AUDIT.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\SECURITY_AND_PRIVACY_AUDIT.md"
 }
 ```
 
@@ -4301,11 +4301,11 @@ Until decisions 1 to 4 are resolved, this repository should not be made public. 
 
 *2026-12-26 18:37:10 IST · saved record 6315*
 
-Tool: **Write** · call `[TOOL_CALL_0794]`
+Tool: **Write** · call `[TOOL CALL 0721]`
 
 <!-- copy line=6315 part=0.0 field="result" bytes=149 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\SECURITY_AND_PRIVACY_AUDIT.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\SECURITY_AND_PRIVACY_AUDIT.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -4332,7 +4332,7 @@ The audit is written. Next is the performance report. Its Lighthouse figures are
 
 *2026-12-26 18:37:30 IST · saved record 6322 · model claude-haiku-5-5*
 
-Tool call: **Write** · call `[TOOL_CALL_0795]`
+Tool call: **Write** · call `[TOOL CALL 0722]`
 
 `content`:
 
@@ -4433,7 +4433,7 @@ The score of 66 (up from 58) is limited by the `noindex` meta tag: Lighthouse ma
 <!-- copy line=6322 part=0 field="input-rest" bytes=65 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\PERFORMANCE_REPORT.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\PERFORMANCE_REPORT.md"
 }
 ```
 
@@ -4443,11 +4443,11 @@ The score of 66 (up from 58) is limited by the `noindex` meta tag: Lighthouse ma
 
 *2026-12-26 18:37:30 IST · saved record 6330*
 
-Tool: **Write** · call `[TOOL_CALL_0795]`
+Tool: **Write** · call `[TOOL CALL 0722]`
 
 <!-- copy line=6330 part=0.0 field="result" bytes=141 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\PERFORMANCE_REPORT.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\PERFORMANCE_REPORT.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -4474,7 +4474,7 @@ I wrote that a manual check was consistent with the finding, but I did not run o
 
 *2026-12-26 18:37:33 IST · saved record 6336 · model claude-haiku-5-5*
 
-Tool call: **Edit** · call `[TOOL_CALL_0796]`
+Tool call: **Edit** · call `[TOOL CALL 0723]`
 
 `old_string`:
 
@@ -4494,7 +4494,7 @@ Lighthouse reports those targets as overlapping. I did not check the spacing by 
 ```json
 {
  "replace_all": false,
- "file_path": "[PROJECT_FOLDER]\\docs\\PERFORMANCE_REPORT.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\PERFORMANCE_REPORT.md"
 }
 ```
 
@@ -4504,11 +4504,11 @@ Lighthouse reports those targets as overlapping. I did not check the spacing by 
 
 *2026-12-26 18:37:33 IST · saved record 6338*
 
-Tool: **Edit** · call `[TOOL_CALL_0796]`
+Tool: **Edit** · call `[TOOL CALL 0723]`
 
 <!-- copy line=6338 part=0.0 field="result" bytes=151 fenced=1 -->
 ```text
-The file [PROJECT_FOLDER]\docs\PERFORMANCE_REPORT.md has been updated successfully. (file state is current in your context — no need to Read it back)
+The file [PROJECT FOLDER]\docs\PERFORMANCE_REPORT.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -4535,7 +4535,7 @@ Next is the final QA checklist. It is a repeatable list for the deployed address
 
 *2026-12-26 18:37:45 IST · saved record 6353 · model claude-haiku-5-5*
 
-Tool call: **Write** · call `[TOOL_CALL_0797]`
+Tool call: **Write** · call `[TOOL CALL 0724]`
 
 `content`:
 
@@ -4653,7 +4653,7 @@ Accessibility claims are limited by what has been tested: no screen reader or re
 <!-- copy line=6353 part=0 field="input-rest" bytes=65 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\FINAL_QA_CHECKLIST.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\FINAL_QA_CHECKLIST.md"
 }
 ```
 
@@ -4663,11 +4663,11 @@ Accessibility claims are limited by what has been tested: no screen reader or re
 
 *2026-12-26 18:37:45 IST · saved record 6355*
 
-Tool: **Write** · call `[TOOL_CALL_0797]`
+Tool: **Write** · call `[TOOL CALL 0724]`
 
 <!-- copy line=6355 part=0.0 field="result" bytes=141 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\FINAL_QA_CHECKLIST.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\FINAL_QA_CHECKLIST.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -4694,7 +4694,7 @@ The checklist misattributes the repeated record to 2019-20. The duplicate is S10
 
 *2026-12-26 18:37:48 IST · saved record 6368 · model claude-haiku-5-5*
 
-Tool call: **Edit** · call `[TOOL_CALL_0798]`
+Tool call: **Edit** · call `[TOOL CALL 0725]`
 
 `new_string`:
 
@@ -4707,7 +4707,7 @@ Tool call: **Edit** · call `[TOOL_CALL_0798]`
 ```json
 {
  "replace_all": false,
- "file_path": "[PROJECT_FOLDER]\\docs\\FINAL_QA_CHECKLIST.md",
+ "file_path": "[PROJECT FOLDER]\\docs\\FINAL_QA_CHECKLIST.md",
  "old_string": "- [ ] The repeated 2019-20 entry (S1081 listed twice) is shown as repeated, both rows viewable."
 }
 ```
@@ -4718,11 +4718,11 @@ Tool call: **Edit** · call `[TOOL_CALL_0798]`
 
 *2026-12-26 18:37:48 IST · saved record 6369*
 
-Tool: **Edit** · call `[TOOL_CALL_0798]`
+Tool: **Edit** · call `[TOOL CALL 0725]`
 
 <!-- copy line=6369 part=0.0 field="result" bytes=151 fenced=1 -->
 ```text
-The file [PROJECT_FOLDER]\docs\FINAL_QA_CHECKLIST.md has been updated successfully. (file state is current in your context — no need to Read it back)
+The file [PROJECT FOLDER]\docs\FINAL_QA_CHECKLIST.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -4749,12 +4749,12 @@ The documents are written. I'll check whether the full suite has finished.
 
 *2026-12-26 18:37:49 IST · saved record 6377 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0799]`
+Tool call: **Bash** · call `[TOOL CALL 0726]`
 
-<!-- copy line=6377 part=0 field="input-rest" bytes=192 fenced=1 -->
+<!-- copy line=6377 part=0 field="input-rest" bytes=187 fenced=1 -->
 ```json
 {
- "command": "cat \"[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/suite-phase14.txt\"",
+ "command": "cat \"[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/suite-phase14.txt\"",
  "description": "Read the suite results so far"
 }
 ```
@@ -4765,7 +4765,7 @@ Tool call: **Bash** · call `[TOOL_CALL_0799]`
 
 *2026-12-26 18:37:50 IST · saved record 6378*
 
-Tool: **Bash** · call `[TOOL_CALL_0799]`
+Tool: **Bash** · call `[TOOL CALL 0726]`
 
 <!-- copy line=6378 part=0.0 field="result" bytes=207 fenced=1 -->
 ```text
@@ -4801,13 +4801,13 @@ The build, types, lint and audits pass. The browser checks are still running, so
 
 *2026-12-26 18:37:52 IST · saved record 6391 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0800]`
+Tool call: **Bash** · call `[TOOL CALL 0727]`
 
 `command`:
 
-<!-- copy line=6391 part=0 field="input:command" bytes=325 fenced=1 -->
+<!-- copy line=6391 part=0 field="input:command" bytes=315 fenced=1 -->
 ```bash
-timeout 590 bash -c 'until grep -q "^suite-done" "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/suite-phase14.txt" 2>/dev/null; do sleep 10; done'; cat "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/suite-phase14.txt"
+timeout 590 bash -c 'until grep -q "^suite-done" "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/suite-phase14.txt" 2>/dev/null; do sleep 10; done'; cat "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/suite-phase14.txt"
 ```
 
 <!-- copy line=6391 part=0 field="input-rest" bytes=100 fenced=1 -->
@@ -4824,7 +4824,7 @@ timeout 590 bash -c 'until grep -q "^suite-done" "[LOCAL_USER_PATH_REDACTED]/App
 
 *2026-12-26 18:43:37 IST · saved record 6392*
 
-Tool: **Bash** · call `[TOOL_CALL_0800]`
+Tool: **Bash** · call `[TOOL CALL 0727]`
 
 <!-- copy line=6392 part=0.0 field="result" bytes=1962 fenced=1 -->
 ```text
@@ -4891,13 +4891,13 @@ The suite found two problems, and both are mine.
 
 *2026-12-26 18:43:45 IST · saved record 6399 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0801]`
+Tool call: **Bash** · call `[TOOL CALL 0728]`
 
 `command`:
 
-<!-- copy line=6399 part=0 field="input:command" bytes=368 fenced=1 -->
+<!-- copy line=6399 part=0 field="input:command" bytes=363 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/runs/phase14" && tail -12 firefox-journeys.log | cut -c1-220; echo ---; grep -n "scrollIntoViewIfNeeded" "[PROJECT_FOLDER]/scripts/qa/check-journeys.mjs" | cut -c1-200; grep -n "const open = async" -A8 "[PROJECT_FOLDER]/scripts/qa/check-journeys.mjs" | cut -c1-200
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/runs/phase14" && tail -12 firefox-journeys.log | cut -c1-220; echo ---; grep -n "scrollIntoViewIfNeeded" "[PROJECT FOLDER]/scripts/qa/check-journeys.mjs" | cut -c1-200; grep -n "const open = async" -A8 "[PROJECT FOLDER]/scripts/qa/check-journeys.mjs" | cut -c1-200
 ```
 
 <!-- copy line=6399 part=0 field="input-rest" bytes=80 fenced=1 -->
@@ -4913,15 +4913,15 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 18:43:45 IST · saved record 6406*
 
-Tool: **Bash** · call `[TOOL_CALL_0801]`
+Tool: **Bash** · call `[TOOL CALL 0728]`
 
-<!-- copy line=6406 part=0.0 field="result" bytes=1577 fenced=1 -->
+<!-- copy line=6406 part=0.0 field="result" bytes=1562 fenced=1 -->
 ```text
   - waiting for locator('#money .recharts-surface').nth(2) to be visible
 
-    at open ([LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\s\[SESSION_IDENTIFIER_REDACTED]\scratchpad\p13\xb\check-journeys.mjs:28:59)
-    at async journeys ([LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\s\[SESSION_IDENTIFIER_REDACTED]\scratchpad\p13\xb\check-journeys.mjs:232:12)
-    at async file:///[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/xb/check-journeys.mjs:337:1 {
+    at open ([PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\s\[SESSION ID REDACTED]\scratchpad\p13\xb\check-journeys.mjs:28:59)
+    at async journeys ([PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\s\[SESSION ID REDACTED]\scratchpad\p13\xb\check-journeys.mjs:232:12)
+    at async file:///[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/xb/check-journeys.mjs:337:1 {
   log: [
     "  - waiting for locator('#money .recharts-surface').nth(2) to be visible"
   ],
@@ -4944,7 +4944,7 @@ Node.js v24.19.0
 27-    return page
 28-  }
 29-  const check = (ok, message) => report(ok, `${name}: ${message}`)
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -4971,13 +4971,13 @@ The log confirms it: the Firefox copy waits on line 28 for charts without the sc
 
 *2026-12-26 18:43:54 IST · saved record 6413 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0802]`
+Tool call: **Bash** · call `[TOOL CALL 0729]`
 
 `command`:
 
-<!-- copy line=6413 part=0 field="input:command" bytes=1213 fenced=1 -->
+<!-- copy line=6413 part=0 field="input:command" bytes=1208 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 import io
 p='scripts/qa/check-journeys.mjs'; t=io.open(p,encoding='utf-8',newline='').read(); crlf='\r\n' in t; t=t.replace('\r\n','\n')
 a="    await page.locator('[data-charts-gate]').scrollIntoViewIfNeeded(); await page.locator('#money .recharts-surface').nth(2).waitFor()\n    return page"
@@ -4985,7 +4985,7 @@ assert t.count(a)==1
 t=t.replace(a,"    // The chart area is scrolled into view so its code loads on a phone; the page then goes back to the top, where the journeys expect it.\n    await page.locator('[data-charts-gate]').scrollIntoViewIfNeeded(); await page.locator('#money .recharts-surface').nth(2).waitFor()\n    await page.evaluate(() => window.scrollTo(0, 0))\n    return page")
 io.open(p,'w',encoding='utf-8',newline='').write(t.replace('\n','\r\n') if crlf else t)
 EOF
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13" && node gen.mjs && for c in figures journeys; do diff --strip-trailing-cr "[PROJECT_FOLDER]/scripts/qa/check-$c.mjs" xb/check-$c.mjs | grep -c "^[<>]"; done; grep -c "data-charts-gate" xb/check-journeys.mjs xb/check-figures.mjs; cd "[PROJECT_FOLDER]" && npm run build 2>&1 | grep -E "error|built"
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13" && node gen.mjs && for c in figures journeys; do diff --strip-trailing-cr "[PROJECT FOLDER]/scripts/qa/check-$c.mjs" xb/check-$c.mjs | grep -c "^[<>]"; done; grep -c "data-charts-gate" xb/check-journeys.mjs xb/check-figures.mjs; cd "[PROJECT FOLDER]" && npm run build 2>&1 | grep -E "error|built"
 ```
 
 <!-- copy line=6413 part=0 field="input-rest" bytes=109 fenced=1 -->
@@ -5001,7 +5001,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 18:44:03 IST · saved record 6414*
 
-Tool: **Bash** · call `[TOOL_CALL_0802]`
+Tool: **Bash** · call `[TOOL CALL 0729]`
 
 <!-- copy line=6414 part=0.0 field="result" bytes=79 fenced=1 -->
 ```text
@@ -5036,24 +5036,24 @@ Next I'll rerun the affected checks: the Edge journeys, the Firefox and WebKit j
 
 *2026-12-26 18:44:10 IST · saved record 6421 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0803]`
+Tool call: **Bash** · call `[TOOL CALL 0730]`
 
 `command`:
 
-<!-- copy line=6421 part=0 field="input:command" bytes=2039 fenced=1 -->
+<!-- copy line=6421 part=0 field="input:command" bytes=2024 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && cat > affected.mjs <<'EOF'
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && cat > affected.mjs <<'EOF'
 // Serves the production build on 4173 and runs the affected checks, two at a time, keeping every log.
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
-const xb = '[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/xb/'
-process.chdir('[PROJECT_FOLDER]')
-const { preview } = await import('file:///[PROJECT_FOLDER]/node_modules/vite/dist/node/index.js')
+const xb = '[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/xb/'
+process.chdir('[PROJECT FOLDER]')
+const { preview } = await import('file:///[PROJECT FOLDER]/node_modules/vite/dist/node/index.js')
 const server = await preview({ preview: { port: 4173, strictPort: true }, logLevel: 'silent' })
 const jobs = [['edge-journeys', 'node scripts/qa/check-journeys.mjs', ''], ['firefox-journeys', `node "${xb}check-journeys.mjs"`, 'firefox'], ['webkit-journeys', `node "${xb}check-journeys.mjs"`, 'webkit'], ['firefox-figures', `node "${xb}check-figures.mjs"`, 'firefox'], ['webkit-figures', `node "${xb}check-figures.mjs"`, 'webkit']]
-const run = ([name, cmd, engine]) => new Promise((done) => { let text = ''; const c = spawn(cmd, { shell: true, cwd: '[PROJECT_FOLDER]', env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', ENGINE: engine } })
+const run = ([name, cmd, engine]) => new Promise((done) => { let text = ''; const c = spawn(cmd, { shell: true, cwd: '[PROJECT FOLDER]', env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', ENGINE: engine } })
   c.stdout.on('data', (d) => (text += d)); c.stderr.on('data', (d) => (text += d))
-  c.on('close', (code) => { writeFileSync(`[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/runs-${name}.log`, text); const l = text.split('\n'), ok = l.filter((x) => /^ok\s/.test(x)).length, bad = l.filter((x) => /^FAIL\s/.test(x)); console.log(`${name}: exit ${code}, ${ok} ok, ${bad.length} fail`); bad.slice(0, 10).forEach((x) => console.log('    ' + x.slice(0, 220))); if (code && !bad.length) console.log('    ' + l.filter((x) => /Error|Timeout/.test(x)).slice(0, 2).join(' | ').slice(0, 300)); done() }) })
+  c.on('close', (code) => { writeFileSync(`[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/runs-${name}.log`, text); const l = text.split('\n'), ok = l.filter((x) => /^ok\s/.test(x)).length, bad = l.filter((x) => /^FAIL\s/.test(x)); console.log(`${name}: exit ${code}, ${ok} ok, ${bad.length} fail`); bad.slice(0, 10).forEach((x) => console.log('    ' + x.slice(0, 220))); if (code && !bad.length) console.log('    ' + l.filter((x) => /Error|Timeout/.test(x)).slice(0, 2).join(' | ').slice(0, 300)); done() }) })
 const q = [...jobs]; await Promise.all([0, 1].map(async () => { while (q.length) await run(q.shift()) }))
 await server.close(); process.exit(0)
 EOF
@@ -5074,7 +5074,7 @@ timeout 560 node affected.mjs
 
 *2026-12-26 18:50:04 IST · saved record 6428*
 
-Tool: **Bash** · call `[TOOL_CALL_0803]`
+Tool: **Bash** · call `[TOOL CALL 0730]`
 
 <!-- copy line=6428 part=0.0 field="result" bytes=2683 fenced=1 -->
 ```text
@@ -5122,7 +5122,7 @@ webkit-journeys: exit 1, 133 ok, 17 fail
     FAIL desktop: middle-click opens a new tab
     FAIL desktop: and takes the reader to the list
     FAIL phone: direct link #checks arrives
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5149,13 +5149,13 @@ The restore is wrong in a different way. My helper scrolls back to the top after
 
 *2026-12-26 18:50:11 IST · saved record 6435 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0804]`
+Tool call: **Bash** · call `[TOOL CALL 0731]`
 
 `command`:
 
-<!-- copy line=6435 part=0 field="input:command" bytes=1427 fenced=1 -->
+<!-- copy line=6435 part=0 field="input:command" bytes=1417 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 import io
 p='scripts/qa/check-journeys.mjs'; t=io.open(p,encoding='utf-8',newline='').read(); crlf='\r\n' in t; t=t.replace('\r\n','\n')
 a="""    // The chart area is scrolled into view so its code loads on a phone; the page then goes back to the top, where the journeys expect it.
@@ -5168,7 +5168,7 @@ t=t.replace(a,"""    // The chart area is scrolled into view so its code loads o
     await page.evaluate((y) => window.scrollTo(0, y), place)""")
 io.open(p,'w',encoding='utf-8',newline='').write(t.replace('\n','\r\n') if crlf else t)
 EOF
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13" && node gen.mjs && cd "[PROJECT_FOLDER]" && npm run build 2>&1 | grep -E "error|built" && cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && timeout 400 node -e "
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13" && node gen.mjs && cd "[PROJECT FOLDER]" && npm run build 2>&1 | grep -E "error|built" && cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && timeout 400 node -e "
 " ; timeout 560 node affected.mjs 2>&1 | grep -v "figures" 
 ```
 
@@ -5186,7 +5186,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 18:56:28 IST · saved record 6436*
 
-Tool: **Bash** · call `[TOOL_CALL_0804]`
+Tool: **Bash** · call `[TOOL CALL 0731]`
 
 <!-- copy line=6436 part=0.0 field="result" bytes=1276 fenced=1 -->
 ```text
@@ -5205,7 +5205,7 @@ firefox-journeys: exit 1, 150 ok, 1 fail
 webkit-journeys: exit 1, 148 ok, 2 fail
     FAIL desktop: middle-click leaves this tab on 2024-25
     FAIL desktop: middle-click opens a new tab
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5232,21 +5232,21 @@ The journey checks now pass in Edge (151 of 151). The Firefox and WebKit results
 
 *2026-12-26 18:56:37 IST · saved record 6443 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0805]`
+Tool call: **Bash** · call `[TOOL CALL 0732]`
 
 `command`:
 
-<!-- copy line=6443 part=0 field="input:command" bytes=1724 fenced=1 -->
+<!-- copy line=6443 part=0 field="input:command" bytes=1714 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && ls dist/assets/*.js && sha256sum dist/index.html > /dev/null && cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && cat > shots.mjs <<'EOF'
+cd "[PROJECT FOLDER]" && ls dist/assets/*.js && sha256sum dist/index.html > /dev/null && cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && cat > shots.mjs <<'EOF'
 // Final screenshots of the production build, in Edge: first screen and the chart area, at three sizes.
 import { createRequire } from 'node:module'
-const pw = createRequire('file:///[PROJECT_FOLDER]/package.json')('playwright-core')
-process.chdir('[PROJECT_FOLDER]')
-const { preview } = await import('file:///[PROJECT_FOLDER]/node_modules/vite/dist/node/index.js')
+const pw = createRequire('file:///[PROJECT FOLDER]/package.json')('playwright-core')
+process.chdir('[PROJECT FOLDER]')
+const { preview } = await import('file:///[PROJECT FOLDER]/node_modules/vite/dist/node/index.js')
 const s = await preview({ preview: { port: 4195, strictPort: true }, logLevel: 'silent' })
 const b = await pw.chromium.launch({ channel: 'msedge' })
-const out = '[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/shots'
+const out = '[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/shots'
 for (const [name, w, h, touch] of [['desktop-1280', 1280, 900, false], ['tablet-768', 768, 1024, false], ['mobile-390', 390, 844, true]]) {
   const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1 }), p = await c.newPage()
   await p.goto('http://localhost:4195/', { waitUntil: 'networkidle' })
@@ -5275,7 +5275,7 @@ timeout 120 node shots.mjs; ls shots
 
 *2026-12-26 18:56:48 IST · saved record 6450*
 
-Tool: **Bash** · call `[TOOL_CALL_0805]`
+Tool: **Bash** · call `[TOOL CALL 0732]`
 
 <!-- copy line=6450 part=0.0 field="result" bytes=298 fenced=1 -->
 ```text
@@ -5290,7 +5290,7 @@ mobile-390-first.png
 mobile-390-money.png
 tablet-768-first.png
 tablet-768-money.png
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5317,13 +5317,13 @@ The main script's hash is now `CsY3RrwV`, not the `BZNmMMOg` I measured. I haven
 
 *2026-12-26 18:56:55 IST · saved record 6456 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0806]`
+Tool call: **Bash** · call `[TOOL CALL 0733]`
 
 `command`:
 
-<!-- copy line=6456 part=0 field="input:command" bytes=724 fenced=1 -->
+<!-- copy line=6456 part=0 field="input:command" bytes=719 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && S="[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14"; rm -rf "$S/det1" "$S/det2"; npx vite build --outDir "$S/det1" --emptyOutDir >/dev/null 2>&1; npx vite build --outDir "$S/det2" --emptyOutDir >/dev/null 2>&1; ls "$S/det1/assets" | grep "index-.*js"; ls "$S/det2/assets" | grep "index-.*js"; cmp "$S/det1/assets/"index-*.js "$S/det2/assets/"index-*.js && echo "same bytes between two builds"; git stash list >/dev/null; git diff --stat HEAD -- src | tail -1; grep -c "" src/styles/app.css; cmp src/styles/app.css "$S/p14/app.css.before" 2>/dev/null || cmp src/styles/app.css "$S/app.css.before" && echo "app.css identical to the measured version"
+cd "[PROJECT FOLDER]" && S="[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14"; rm -rf "$S/det1" "$S/det2"; npx vite build --outDir "$S/det1" --emptyOutDir >/dev/null 2>&1; npx vite build --outDir "$S/det2" --emptyOutDir >/dev/null 2>&1; ls "$S/det1/assets" | grep "index-.*js"; ls "$S/det2/assets" | grep "index-.*js"; cmp "$S/det1/assets/"index-*.js "$S/det2/assets/"index-*.js && echo "same bytes between two builds"; git stash list >/dev/null; git diff --stat HEAD -- src | tail -1; grep -c "" src/styles/app.css; cmp src/styles/app.css "$S/p14/app.css.before" 2>/dev/null || cmp src/styles/app.css "$S/app.css.before" && echo "app.css identical to the measured version"
 ```
 
 <!-- copy line=6456 part=0 field="input-rest" bytes=112 fenced=1 -->
@@ -5339,7 +5339,7 @@ cd "[PROJECT_FOLDER]" && S="[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude
 
 *2026-12-26 18:57:06 IST · saved record 6458*
 
-Tool: **Bash** · call `[TOOL_CALL_0806]`
+Tool: **Bash** · call `[TOOL CALL 0733]`
 
 <!-- copy line=6458 part=0.0 field="result" bytes=166 fenced=1 -->
 ```text
@@ -5375,12 +5375,12 @@ The build is deterministic, so the current `CsY3RrwV` bundle really differs from
 
 *2026-12-26 18:57:15 IST · saved record 6464 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0807]`
+Tool call: **Read** · call `[TOOL CALL 0734]`
 
-<!-- copy line=6464 part=0 field="input-rest" bytes=146 fenced=1 -->
+<!-- copy line=6464 part=0 field="input-rest" bytes=141 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/shots/mobile-390-first.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/shots/mobile-390-first.png"
 }
 ```
 
@@ -5390,7 +5390,7 @@ Tool call: **Read** · call `[TOOL_CALL_0807]`
 
 *2026-12-26 18:57:15 IST · saved record 6465*
 
-Tool: **Read** · call `[TOOL_CALL_0807]`
+Tool: **Read** · call `[TOOL CALL 0734]`
 
 <!-- image line=6465 part=0.0 file=main-record-06465-0-0.png sha256=2e113dbb5511df1131b7e1a469b473aa8ff59184dd4b4870caa94ac08625fc76 -->
 ![Screenshot seen by Claude, record 6465](../assets/screenshots/main-record-06465-0-0.png)
@@ -5401,12 +5401,12 @@ Tool: **Read** · call `[TOOL_CALL_0807]`
 
 *2026-12-26 18:57:16 IST · saved record 6466 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0808]`
+Tool call: **Read** · call `[TOOL CALL 0735]`
 
-<!-- copy line=6466 part=0 field="input-rest" bytes=146 fenced=1 -->
+<!-- copy line=6466 part=0 field="input-rest" bytes=141 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/shots/mobile-390-money.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/shots/mobile-390-money.png"
 }
 ```
 
@@ -5416,7 +5416,7 @@ Tool call: **Read** · call `[TOOL_CALL_0808]`
 
 *2026-12-26 18:57:16 IST · saved record 6467*
 
-Tool: **Read** · call `[TOOL_CALL_0808]`
+Tool: **Read** · call `[TOOL CALL 0735]`
 
 <!-- image line=6467 part=0.0 file=main-record-06467-0-0.png sha256=a91abbea582be615060c783d059b490c323869e541dc6d58109b0a5982a5b4bc -->
 ![Screenshot seen by Claude, record 6467](../assets/screenshots/main-record-06467-0-0.png)
@@ -5438,12 +5438,12 @@ Tool: **Read** · call `[TOOL_CALL_0808]`
 
 *2026-12-26 18:57:16 IST · saved record 6469 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0809]`
+Tool call: **Read** · call `[TOOL CALL 0736]`
 
-<!-- copy line=6469 part=0 field="input-rest" bytes=148 fenced=1 -->
+<!-- copy line=6469 part=0 field="input-rest" bytes=143 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/shots/desktop-1280-first.png"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/shots/desktop-1280-first.png"
 }
 ```
 
@@ -5453,7 +5453,7 @@ Tool call: **Read** · call `[TOOL_CALL_0809]`
 
 *2026-12-26 18:57:16 IST · saved record 6476*
 
-Tool: **Read** · call `[TOOL_CALL_0809]`
+Tool: **Read** · call `[TOOL CALL 0736]`
 
 <!-- image line=6476 part=0.0 file=main-record-06476-0-0.png sha256=7edac24840c9ddd908d637d932edeed75fdb9751e33c733f54d86977df90f6cd -->
 ![Screenshot seen by Claude, record 6476](../assets/screenshots/main-record-06476-0-0.png)
@@ -5482,13 +5482,13 @@ The screenshots look right: the first screen, the chart area and the desktop ope
 
 *2026-12-26 18:57:19 IST · saved record 6490 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0810]`
+Tool call: **Bash** · call `[TOOL CALL 0737]`
 
 `command`:
 
-<!-- copy line=6490 part=0 field="input:command" bytes=293 fenced=1 -->
+<!-- copy line=6490 part=0 field="input:command" bytes=288 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && mkdir -p final && sed -e "s#/../p14/after/#/../p14/final/#" lh-after.mjs > lh-final.mjs && timeout 900 node lh-final.mjs > final/lh.txt 2>&1; echo done >> final/lh.txt; cat final/lh.txt
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && mkdir -p final && sed -e "s#/../p14/after/#/../p14/final/#" lh-after.mjs > lh-final.mjs && timeout 900 node lh-final.mjs > final/lh.txt 2>&1; echo done >> final/lh.txt; cat final/lh.txt
 ```
 
 <!-- copy line=6490 part=0 field="input-rest" bytes=111 fenced=1 -->
@@ -5505,7 +5505,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 19:00:06 IST · saved record 6492*
 
-Tool: **Bash** · call `[TOOL_CALL_0810]`
+Tool: **Bash** · call `[TOOL CALL 0737]`
 
 <!-- copy line=6492 part=0.0 field="result" bytes=1282 fenced=1 -->
 ```text
@@ -5518,7 +5518,7 @@ desktop 1 exit 0 performance 100, accessibility 100, best-practices 100, seo 66,
 desktop 2 exit 0 performance 99, accessibility 100, best-practices 100, seo 66, agentic-browsing 50 | FCP 0.2 s LCP 0.5 s TBT 90 ms SI 0.6 s CLS 0 
 desktop 3 exit 0 performance 99, accessibility 100, best-practices 100, seo 66, agentic-browsing 50 | FCP 0.2 s LCP 0.5 s TBT 100 ms SI 0.6 s CLS 0 
 done
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5545,13 +5545,13 @@ The final build scores 80–85 on mobile, with the largest paint at 2.3s in ever
 
 *2026-12-26 19:00:10 IST · saved record 6498 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0811]`
+Tool call: **Bash** · call `[TOOL CALL 0738]`
 
 `command`:
 
-<!-- copy line=6498 part=0 field="input:command" bytes=1239 fenced=1 -->
+<!-- copy line=6498 part=0 field="input:command" bytes=1234 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && sed -e "s#\['after', \['mobile-1', 'mobile-2', 'mobile-3', 'mobile-4', 'mobile-5'\]\]#['final', ['mobile-1','mobile-2','mobile-3','mobile-4','mobile-5']]#" -e "s#load(dev, n + '.json')#load(dev, n + '.json')#" cmp.mjs > cmp2.mjs && sed -i "s#\['baseline/final'.*\]\], \['after'.*\]\]\]#['final', ['mobile-1']]]#" cmp2.mjs; node -e "
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && sed -e "s#\['after', \['mobile-1', 'mobile-2', 'mobile-3', 'mobile-4', 'mobile-5'\]\]#['final', ['mobile-1','mobile-2','mobile-3','mobile-4','mobile-5']]#" -e "s#load(dev, n + '.json')#load(dev, n + '.json')#" cmp.mjs > cmp2.mjs && sed -i "s#\['baseline/final'.*\]\], \['after'.*\]\]\]#['final', ['mobile-1']]]#" cmp2.mjs; node -e "
 const {readFileSync}=require('fs');
 for (const d of ['baseline/final','after','final']) { const rows=[1,2,3,4,5].map(n=>JSON.parse(readFileSync(d+'/mobile-'+n+'.json'))); const med=(a)=>a.sort((x,y)=>x-y)[2];
  const g=(r,k)=>r.audits[k].numericValue;
@@ -5572,14 +5572,14 @@ for (const d of ['baseline/final','after','final']) { const rows=[1,2,3,4,5].map
 
 *2026-12-26 19:00:12 IST · saved record 6500*
 
-Tool: **Bash** · call `[TOOL_CALL_0811]`
+Tool: **Bash** · call `[TOOL CALL 0738]`
 
 <!-- copy line=6500 part=0.0 field="result" bytes=457 fenced=1 -->
 ```text
 baseline/final  perf 77,79,85,83,86 | TBT med 553 | LCP 2.28,3.24,2.18,2.18,2.23 | unusedKiB 88,88,88,88,88 | scriptMs 1168,871,878,921,873
 after           perf 87,86,84,80,84 | TBT med 544 | LCP 2.29,2.30,2.29,2.35,2.30 | unusedKiB 37,37,37,37,37 | scriptMs 414,447,515,565,449
 final           perf 84,84,84,80,85 | TBT med 571 | LCP 2.32,2.32,2.31,2.34,2.29 | unusedKiB 37,37,37,37,37 | scriptMs 470,468,499,579,458
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5606,13 +5606,13 @@ The change is real but small. Script evaluation fell from about 0.9–1.2s to ab
 
 *2026-12-26 19:00:15 IST · saved record 6507 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0812]`
+Tool call: **Bash** · call `[TOOL CALL 0739]`
 
 `command`:
 
-<!-- copy line=6507 part=0 field="input:command" bytes=413 fenced=1 -->
+<!-- copy line=6507 part=0 field="input:command" bytes=398 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13" && timeout 590 node suite3.mjs phase14-final > "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/suite-final.txt" 2>&1; echo "exit $?"; cat "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/suite-final.txt"
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13" && timeout 590 node suite3.mjs phase14-final > "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/suite-final.txt" 2>&1; echo "exit $?"; cat "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/suite-final.txt"
 ```
 
 <!-- copy line=6507 part=0 field="input-rest" bytes=79 fenced=1 -->
@@ -5629,7 +5629,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 19:10:07 IST · saved record 6514*
 
-Tool: **Bash** · call `[TOOL_CALL_0812]`
+Tool: **Bash** · call `[TOOL CALL 0739]`
 
 <!-- copy line=6514 part=0.0 field="result" bytes=1675 fenced=1 -->
 ```text
@@ -5661,7 +5661,7 @@ webkit-journeys: exit 1, 86 ok, 2 fail, 114s
     FAIL desktop: middle-click leaves this tab on 2024-25
     FAIL desktop: middle-click opens a new tab
 firefox-journeys: exit 143, 140 ok, 0 fail, 178s
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5688,13 +5688,13 @@ The run hit my outer 590-second timeout, which killed Firefox journeys mid-run. 
 
 *2026-12-26 19:10:12 IST · saved record 6520 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0813]`
+Tool call: **Bash** · call `[TOOL CALL 0740]`
 
 `command`:
 
-<!-- copy line=6520 part=0 field="input:command" bytes=224 fenced=1 -->
+<!-- copy line=6520 part=0 field="input:command" bytes=219 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/runs/phase14-final" && tail -25 webkit-journeys.log | cut -c1-240; echo ----; tail -5 firefox-journeys.log | cut -c1-200
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/runs/phase14-final" && tail -25 webkit-journeys.log | cut -c1-240; echo ----; tail -5 firefox-journeys.log | cut -c1-200
 ```
 
 <!-- copy line=6520 part=0 field="input-rest" bytes=84 fenced=1 -->
@@ -5710,9 +5710,9 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 19:10:12 IST · saved record 6521*
 
-Tool: **Bash** · call `[TOOL_CALL_0813]`
+Tool: **Bash** · call `[TOOL CALL 0740]`
 
-<!-- copy line=6521 part=0.0 field="result" bytes=1860 fenced=1 -->
+<!-- copy line=6521 part=0.0 field="result" bytes=1840 fenced=1 -->
 ```text
 ok   desktop: another unknown link lists every record again (19 of 19)
 ok   desktop: an encoded filing address opens its record
@@ -5720,20 +5720,20 @@ ok   desktop: no horizontal scroll (a 200-character filing ID in the address)
 ok   desktop: and it is still reported as not in the data
 ok   desktop: a chart that cannot load leaves a table
 ok   desktop: no horizontal scroll (everything open)
-[PROJECT_FOLDER]\node_modules\@axe-core\playwright\dist\index.js:271
+[PROJECT FOLDER]\node_modules\@axe-core\playwright\dist\index.js:271
       throw new Error(
             ^
 
 Error: page.evaluate: Target page, context or browser has been closed
  Please check out https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/error-handling.md
-    at AxeBuilder.analyze ([PROJECT_FOLDER]\node_modules\@axe-core\playwright\dist\index.js:271:13)
-    at async journeys (file:///[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/xb/check-journeys.mjs:309:15)
-    at async file:///[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/xb/check-journeys.mjs:342:1 {
+    at AxeBuilder.analyze ([PROJECT FOLDER]\node_modules\@axe-core\playwright\dist\index.js:271:13)
+    at async journeys (file:///[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/xb/check-journeys.mjs:309:15)
+    at async file:///[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/xb/check-journeys.mjs:342:1 {
   [cause]: page.evaluate: Target page, context or browser has been closed
-      at AxeBuilder.finishRun ([PROJECT_FOLDER]\node_modules\@axe-core\playwright\dist\index.js:386:28)
-      at async AxeBuilder.analyze ([PROJECT_FOLDER]\node_modules\@axe-core\playwright\dist\index.js:269:14)
-      at async journeys ([LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\s\[SESSION_IDENTIFIER_REDACTED]\scratchpad\p13\xb\check-journeys.mjs:309:15)
-      at async file:///[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/xb/check-journeys.mjs:342:1 {
+      at AxeBuilder.finishRun ([PROJECT FOLDER]\node_modules\@axe-core\playwright\dist\index.js:386:28)
+      at async AxeBuilder.analyze ([PROJECT FOLDER]\node_modules\@axe-core\playwright\dist\index.js:269:14)
+      at async journeys ([PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\s\[SESSION ID REDACTED]\scratchpad\p13\xb\check-journeys.mjs:309:15)
+      at async file:///[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/xb/check-journeys.mjs:342:1 {
     log: []
   }
 }
@@ -5745,7 +5745,7 @@ Node.js v24.19.0
 }
 
 Node.js v24.19.0
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5772,13 +5772,13 @@ The WebKit run ended with `Target page, context or browser has been closed` duri
 
 *2026-12-26 19:10:16 IST · saved record 6527 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0814]`
+Tool call: **Bash** · call `[TOOL CALL 0741]`
 
 `command`:
 
-<!-- copy line=6527 part=0 field="input:command" bytes=290 fenced=1 -->
+<!-- copy line=6527 part=0 field="input:command" bytes=285 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/runs/phase14-final" && grep -n "Error" firefox-journeys.log | head -3 | cut -c1-240; grep -c "^ok" firefox-journeys.log; grep -n "^ok\|^FAIL" firefox-journeys.log | tail -2 | cut -c1-160
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/runs/phase14-final" && grep -n "Error" firefox-journeys.log | head -3 | cut -c1-240; grep -c "^ok" firefox-journeys.log; grep -n "^ok\|^FAIL" firefox-journeys.log | tail -2 | cut -c1-160
 ```
 
 <!-- copy line=6527 part=0 field="input-rest" bytes=81 fenced=1 -->
@@ -5794,14 +5794,14 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 19:10:17 IST · saved record 6528*
 
-Tool: **Bash** · call `[TOOL_CALL_0814]`
+Tool: **Bash** · call `[TOOL CALL 0741]`
 
 <!-- copy line=6528 part=0.0 field="result" bytes=141 fenced=1 -->
 ```text
 140
 139:ok   phone: direct link #filing-S1171 arrives
 140:ok   phone: direct link #summing-up arrives
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5828,13 +5828,13 @@ The Firefox log has no error, so my timeout killed that run. I'll rerun the Fire
 
 *2026-12-26 19:10:19 IST · saved record 6541 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0815]`
+Tool call: **Bash** · call `[TOOL CALL 0742]`
 
 `command`:
 
-<!-- copy line=6541 part=0 field="input:command" bytes=451 fenced=1 -->
+<!-- copy line=6541 part=0 field="input:command" bytes=446 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && sed -e "s/const jobs = \[.*\]\]$/const jobs = [['firefox-journeys-final', \`node \"\${xb}check-journeys.mjs\"\`, 'firefox'], ['webkit-journeys-final', \`node \"\${xb}check-journeys.mjs\"\`, 'webkit']]/" affected.mjs > engines-final.mjs && grep -c "firefox-journeys-final" engines-final.mjs && timeout 590 node engines-final.mjs; echo "exit $?"
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && sed -e "s/const jobs = \[.*\]\]$/const jobs = [['firefox-journeys-final', \`node \"\${xb}check-journeys.mjs\"\`, 'firefox'], ['webkit-journeys-final', \`node \"\${xb}check-journeys.mjs\"\`, 'webkit']]/" affected.mjs > engines-final.mjs && grep -c "firefox-journeys-final" engines-final.mjs && timeout 590 node engines-final.mjs; echo "exit $?"
 ```
 
 <!-- copy line=6541 part=0 field="input-rest" bytes=92 fenced=1 -->
@@ -5851,7 +5851,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 19:13:47 IST · saved record 6542*
 
-Tool: **Bash** · call `[TOOL_CALL_0815]`
+Tool: **Bash** · call `[TOOL CALL 0742]`
 
 <!-- copy line=6542 part=0.0 field="result" bytes=470 fenced=1 -->
 ```text
@@ -5862,7 +5862,7 @@ webkit-journeys-final: exit 1, 85 ok, 2 fail
 firefox-journeys-final: exit 1, 150 ok, 1 fail
     FAIL phone: console clean [JavaScript Warning: "Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content." {file: "chrome://juggler/content/content/
 exit 0
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5889,13 +5889,13 @@ Firefox now completes: 150 of 151, with the known juggler warning as the one fai
 
 *2026-12-26 19:13:50 IST · saved record 6548 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0816]`
+Tool call: **Bash** · call `[TOOL CALL 0743]`
 
 `command`:
 
-<!-- copy line=6548 part=0 field="input:command" bytes=272 fenced=1 -->
+<!-- copy line=6548 part=0 field="input:command" bytes=267 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && grep -n "Error\|closed\|Timeout" runs-webkit-journeys-final.log | head -5 | cut -c1-200; grep -n "^ok\|^FAIL" runs-webkit-journeys-final.log | tail -1 | cut -c1-160
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && grep -n "Error\|closed\|Timeout" runs-webkit-journeys-final.log | head -5 | cut -c1-200; grep -n "^ok\|^FAIL" runs-webkit-journeys-final.log | tail -1 | cut -c1-160
 ```
 
 <!-- copy line=6548 part=0 field="input-rest" bytes=60 fenced=1 -->
@@ -5911,7 +5911,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 19:13:51 IST · saved record 6549*
 
-Tool: **Bash** · call `[TOOL_CALL_0816]`
+Tool: **Bash** · call `[TOOL CALL 0743]`
 
 <!-- copy line=6549 part=0.0 field="result" bytes=274 fenced=1 -->
 ```text
@@ -5920,7 +5920,7 @@ Tool: **Bash** · call `[TOOL_CALL_0816]`
 92:locator.click: Timeout 30000ms exceeded.
 107:  name: 'TimeoutError'
 87:ok   desktop: a chart that cannot load leaves a table
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5929,13 +5929,13 @@ Shell cwd was reset to [PROJECT_FOLDER]
 
 *2026-12-26 19:13:52 IST · saved record 6553 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0817]`
+Tool call: **Bash** · call `[TOOL CALL 0744]`
 
 `command`:
 
-<!-- copy line=6553 part=0 field="input:command" bytes=167 fenced=1 -->
+<!-- copy line=6553 part=0 field="input:command" bytes=162 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && sed -n 86,100p runs-webkit-journeys-final.log | cut -c1-240
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && sed -n 86,100p runs-webkit-journeys-final.log | cut -c1-240
 ```
 
 <!-- copy line=6553 part=0 field="input-rest" bytes=53 fenced=1 -->
@@ -5951,9 +5951,9 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 19:13:53 IST · saved record 6554*
 
-Tool: **Bash** · call `[TOOL_CALL_0817]`
+Tool: **Bash** · call `[TOOL CALL 0744]`
 
-<!-- copy line=6554 part=0.0 field="result" bytes=975 fenced=1 -->
+<!-- copy line=6554 part=0.0 field="result" bytes=965 fenced=1 -->
 ```text
 ok   desktop: and it is still reported as not in the data
 ok   desktop: a chart that cannot load leaves a table
@@ -5968,9 +5968,9 @@ Call log:
   - attempting click action
     - waiting for element to be visible, enabled and stable
 
-    at journeys ([LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\s\[SESSION_IDENTIFIER_REDACTED]\scratchpad\p13\xb\check-journeys.mjs:307:53)
-    at async file:///[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/xb/check-journeys.mjs:342:1 {
-Shell cwd was reset to [PROJECT_FOLDER]
+    at journeys ([PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\s\[SESSION ID REDACTED]\scratchpad\p13\xb\check-journeys.mjs:307:53)
+    at async file:///[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/xb/check-journeys.mjs:342:1 {
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -5997,13 +5997,13 @@ The WebKit click timed out waiting for row 11 to become stable. That step passed
 
 *2026-12-26 19:13:59 IST · saved record 6566 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0818]`
+Tool call: **Bash** · call `[TOOL CALL 0745]`
 
 `command`:
 
-<!-- copy line=6566 part=0 field="input:command" bytes=317 fenced=1 -->
+<!-- copy line=6566 part=0 field="input:command" bytes=312 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14" && sed -e "s/const jobs = \[.*\]\]$/const jobs = [['webkit-journeys-rerun', \`node \"\${xb}check-journeys.mjs\"\`, 'webkit']]/" affected.mjs > webkit-rerun.mjs && timeout 590 node webkit-rerun.mjs; echo "exit $?"
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14" && sed -e "s/const jobs = \[.*\]\]$/const jobs = [['webkit-journeys-rerun', \`node \"\${xb}check-journeys.mjs\"\`, 'webkit']]/" affected.mjs > webkit-rerun.mjs && timeout 590 node webkit-rerun.mjs; echo "exit $?"
 ```
 
 <!-- copy line=6566 part=0 field="input-rest" bytes=108 fenced=1 -->
@@ -6020,7 +6020,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 19:17:10 IST · saved record 6568*
 
-Tool: **Bash** · call `[TOOL_CALL_0818]`
+Tool: **Bash** · call `[TOOL CALL 0745]`
 
 <!-- copy line=6568 part=0.0 field="result" bytes=197 fenced=1 -->
 ```text
@@ -6028,7 +6028,7 @@ webkit-journeys-rerun: exit 1, 148 ok, 2 fail
     FAIL desktop: middle-click leaves this tab on 2024-25
     FAIL desktop: middle-click opens a new tab
 exit 0
-Shell cwd was reset to [PROJECT_FOLDER]
+Shell cwd was reset to [PROJECT FOLDER]
 ```
 
 ---
@@ -6055,13 +6055,13 @@ The rerun completed: 148 passed and 2 failed, the two known middle-click tooling
 
 *2026-12-26 19:17:33 IST · saved record 6575 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0819]`
+Tool call: **Bash** · call `[TOOL CALL 0746]`
 
 `command`:
 
 <!-- copy line=6575 part=0 field="input:command" bytes=5727 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 import io
 def sub(p,pairs):
     t=io.open(p,encoding='utf-8',newline='').read(); crlf='\r\n' in t; t=t.replace('\r\n','\n')
@@ -6138,7 +6138,7 @@ grep -n "Lighthouse" PROJECT_PROGRESS.md | cut -c1-140 | head
 
 *2026-12-26 19:17:35 IST · saved record 6582*
 
-Tool: **Bash** · call `[TOOL_CALL_0819]`
+Tool: **Bash** · call `[TOOL CALL 0746]`
 
 <!-- copy line=6582 part=0.0 field="result" bytes=1548 fenced=1 -->
 ```text
@@ -6182,13 +6182,13 @@ The script stopped at an acceptance-criteria line whose wording differs from my 
 
 *2026-12-26 19:17:38 IST · saved record 6589 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0820]`
+Tool call: **Bash** · call `[TOOL CALL 0747]`
 
 `command`:
 
 <!-- copy line=6589 part=0 field="input:command" bytes=451 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && grep -n "^| U5\|^| U6" docs/ACCEPTANCE_CRITERIA.md | cut -c1-260; grep -n "Lighthouse (Phase 13" docs/TECHNICAL_ARCHITECTURE.md | cut -c1-120; grep -n "^### Lighthouse" docs/RESPONSIVE_AND_ACCESSIBILITY.md; grep -n "Phase 14\|## Phase 13 output\|14-15" PROJECT_PROGRESS.md | head -4; grep -n "Mobile performance is 77" docs/PERFORMANCE_REPORT.md | head -2; grep -c "Script evaluation roughly halved" docs/PERFORMANCE_REPORT.md
+cd "[PROJECT FOLDER]" && grep -n "^| U5\|^| U6" docs/ACCEPTANCE_CRITERIA.md | cut -c1-260; grep -n "Lighthouse (Phase 13" docs/TECHNICAL_ARCHITECTURE.md | cut -c1-120; grep -n "^### Lighthouse" docs/RESPONSIVE_AND_ACCESSIBILITY.md; grep -n "Phase 14\|## Phase 13 output\|14-15" PROJECT_PROGRESS.md | head -4; grep -n "Mobile performance is 77" docs/PERFORMANCE_REPORT.md | head -2; grep -c "Script evaluation roughly halved" docs/PERFORMANCE_REPORT.md
 ```
 
 <!-- copy line=6589 part=0 field="input-rest" bytes=89 fenced=1 -->
@@ -6204,7 +6204,7 @@ cd "[PROJECT_FOLDER]" && grep -n "^| U5\|^| U6" docs/ACCEPTANCE_CRITERIA.md | cu
 
 *2026-12-26 19:17:38 IST · saved record 6590*
 
-Tool: **Bash** · call `[TOOL_CALL_0820]`
+Tool: **Bash** · call `[TOOL CALL 0747]`
 
 <!-- copy line=6590 part=0.0 field="result" bytes=714 fenced=1 -->
 ```text
@@ -6225,13 +6225,13 @@ Tool: **Bash** · call `[TOOL_CALL_0820]`
 
 *2026-12-26 19:17:44 IST · saved record 6595 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0821]`
+Tool call: **Bash** · call `[TOOL CALL 0748]`
 
 `command`:
 
 <!-- copy line=6595 part=0 field="input:command" bytes=3896 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 import io
 def sub(p,pairs):
     t=io.open(p,encoding='utf-8',newline='').read(); crlf='\r\n' in t; t=t.replace('\r\n','\n')
@@ -6287,7 +6287,7 @@ grep -n "^| U5\|^| U6" docs/ACCEPTANCE_CRITERIA.md | cut -c1-120
 
 *2026-12-26 19:17:45 IST · saved record 6602*
 
-Tool: **Bash** · call `[TOOL_CALL_0821]`
+Tool: **Bash** · call `[TOOL CALL 0748]`
 
 <!-- copy line=6602 part=0.0 field="result" bytes=418 fenced=1 -->
 ```text
@@ -6321,13 +6321,13 @@ All acceptance and architecture rows are updated. Next I'll gather the final tes
 
 *2026-12-26 19:17:50 IST · saved record 6609 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0822]`
+Tool call: **Bash** · call `[TOOL CALL 0749]`
 
 `command`:
 
-<!-- copy line=6609 part=0 field="input:command" bytes=718 fenced=1 -->
+<!-- copy line=6609 part=0 field="input:command" bytes=713 fenced=1 -->
 ```bash
-cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/runs/phase14-final" && grep -E "Tests |Test Files" coverage.log; grep -E "^(Statements|Branches|Lines)" coverage.log; grep -E "checks passed" audit-data.log; grep -E "vulnerab" audit-deps.log; cd "[PROJECT_FOLDER]" && sha256sum data/raw/filings.json; git status --short | wc -l; git log --oneline -1; git remote -v | wc -l; netstat -ano | grep LISTENING | grep -E ":41[789][0-9]|:4173|:4176"; echo "--- diffs in data/services"; git diff --stat HEAD -- data src/services src/data fixtures scripts/audit | tail -1; echo "--- deployable scan"; ls dist; grep -l -E "design-system|Standing rules|Claude" dist -r | wc -l
+cd "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/runs/phase14-final" && grep -E "Tests |Test Files" coverage.log; grep -E "^(Statements|Branches|Lines)" coverage.log; grep -E "checks passed" audit-data.log; grep -E "vulnerab" audit-deps.log; cd "[PROJECT FOLDER]" && sha256sum data/raw/filings.json; git status --short | wc -l; git log --oneline -1; git remote -v | wc -l; netstat -ano | grep LISTENING | grep -E ":41[789][0-9]|:4173|:4176"; echo "--- diffs in data/services"; git diff --stat HEAD -- data src/services src/data fixtures scripts/audit | tail -1; echo "--- deployable scan"; ls dist; grep -l -E "design-system|Standing rules|Claude" dist -r | wc -l
 ```
 
 <!-- copy line=6609 part=0 field="input-rest" bytes=111 fenced=1 -->
@@ -6343,7 +6343,7 @@ cd "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_R
 
 *2026-12-26 19:17:51 IST · saved record 6610*
 
-Tool: **Bash** · call `[TOOL_CALL_0822]`
+Tool: **Bash** · call `[TOOL CALL 0749]`
 
 <!-- copy line=6610 part=0.0 field="result" bytes=466 fenced=1 -->
 ```text
@@ -6392,13 +6392,13 @@ All checks are recorded, the data hash is unchanged, and no servers of mine are 
 
 *2026-12-26 19:17:57 IST · saved record 6617 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0823]`
+Tool call: **Bash** · call `[TOOL CALL 0750]`
 
 `command`:
 
 <!-- copy line=6617 part=0 field="input:command" bytes=1978 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && python - <<'EOF'
+cd "[PROJECT FOLDER]" && python - <<'EOF'
 import io
 p='PROJECT_PROGRESS.md'; t=io.open(p,encoding='utf-8',newline='').read(); crlf='\r\n' in t; t=t.replace('\r\n','\n')
 def rep(a,b):
@@ -6428,7 +6428,7 @@ git diff --check; git status --short | wc -l
 
 *2026-12-26 19:17:58 IST · saved record 6624*
 
-Tool: **Bash** · call `[TOOL_CALL_0823]`
+Tool: **Bash** · call `[TOOL CALL 0750]`
 
 <!-- copy line=6624 part=0.0 field="result" bytes=2 fenced=1 -->
 ```text
@@ -6450,7 +6450,7 @@ Tool: **Bash** · call `[TOOL_CALL_0823]`
 
 *2026-12-26 19:18:17 IST · saved record 6629 · model claude-haiku-5-5*
 
-<!-- copy line=6629 part=0 field="text" bytes=9398 fenced=0 -->
+<!-- copy line=6629 part=0 field="text" bytes=9393 fenced=0 -->
 ## Phase 14: final polish and deployment preparation
 
 **Status: ready for your review, not ready for public visibility.** Nothing has been deployed, committed, pushed or made public, and Phase 15 has not been started. Public visibility depends on the privacy decisions in section 2.
@@ -6558,7 +6558,7 @@ Two fixes during this phase were mine, and I checked each one:
 
 ### 12. Screenshots of final views
 
-Saved to `[LOCAL_USER_PATH_REDACTED]\AppData\Local\Temp\claude\s\[SESSION_IDENTIFIER_REDACTED]\scratchpad\p14\shots\`:
+Saved to `[PRIVATE LOCAL PATH REDACTED]\AppData\Local\Temp\claude\s\[SESSION ID REDACTED]\scratchpad\p14\shots\`:
 - Desktop 1280 px: `desktop-1280-first.png`, `desktop-1280-money.png`
 - Tablet 768 px: `tablet-768-first.png`, `tablet-768-money.png`
 - Phone 390 px: `mobile-390-first.png`, `mobile-390-money.png`

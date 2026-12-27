@@ -1,8 +1,8 @@
 # Claude Code helper: React best-practices review
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
 > Claude started this helper during the main conversation. The user did not type in it.
 
@@ -23,13 +23,13 @@ continue the working
 
 *2026-12-26 16:42:04 IST · saved record 2*
 
-<!-- copy line=2 part=0 field="text" bytes=2031 fenced=1 -->
+<!-- copy line=2 part=0 field="text" bytes=2034 fenced=1 -->
 ```text
 You are reviewing React 19 / TypeScript code against the Vercel React best-practices guide. This is READ-ONLY: do not edit, create or delete any file, do not run git commands that change state, do not start any server or build, and do not use ports 4173, 4175, 4176 or 5173 (they are in use).
 
 Steps:
-1. Read [LOCAL_USER_PATH_REDACTED]\.claude\skills\vercel-react-best-practices\SKILL.md for the rule list. Read individual rule files or the full REFERENCE.md in that folder only for rules that matter to the code you review. Rules are grouped: async-, bundle-, server-, client-, rerender-, rendering-, js-, advanced-.
-2. The project is at [PROJECT_FOLDER] (Vite + React 19, no Next.js, no server rendering). Ignore server-only rules. Review the uncommitted changes: run git -C "[PROJECT_FOLDER]" diff -- src and read the new files src/components/ui/Amount.tsx and src/lib/links.ts in full.
+1. Read [PRIVATE LOCAL PATH REDACTED]\.claude\skills\vercel-react-best-practices\SKILL.md for the rule list. Read individual rule files or the full REFERENCE.md in that folder only for rules that matter to the code you review. Rules are grouped: async-, bundle-, server-, client-, rerender-, rendering-, js-, advanced-.
+2. The project is at [PROJECT FOLDER] (Vite + React 19, no Next.js, no server rendering). Ignore server-only rules. Review the uncommitted changes: run git -C "[PROJECT FOLDER]" diff -- src and read the new files src/components/ui/Amount.tsx and src/lib/links.ts in full.
 3. Also check these specific concerns and say whether each is a real defect or not:
    a. src/lib/useArrivals.ts: the lendYear function uses history.replaceState and a setTimeout to restore the old URL only if location.href is still the lent one. Can it leave the address bar wrong, or restore it over a newer navigation? Are the listeners added and removed correctly, with no leak?
    b. src/components/story/Changes.tsx: a useCallback ref that creates a ResizeObserver and returns a cleanup. Is the cleanup correct? Does setScrolls cause a render loop?
@@ -67,12 +67,12 @@ Your final report is delivered through SubagentHandback: when your work is compl
 
 *2026-12-26 16:42:07 IST · saved record 19 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0019]`
+Tool call: **Read** · call `[TOOL CALL 1044]`
 
-<!-- copy line=19 part=0 field="input-rest" bytes=102 fenced=1 -->
+<!-- copy line=19 part=0 field="input-rest" bytes=105 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\.claude\\skills\\vercel-react-best-practices\\SKILL.md"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\.claude\\skills\\vercel-react-best-practices\\SKILL.md"
 }
 ```
 
@@ -82,7 +82,7 @@ Tool call: **Read** · call `[TOOL_CALL_0019]`
 
 *2026-12-26 16:42:07 IST · saved record 20*
 
-Tool: **Read** · call `[TOOL_CALL_0019]`
+Tool: **Read** · call `[TOOL CALL 1044]`
 
 <!-- copy line=20 part=0.0 field="result" bytes=7746 fenced=1 -->
 ````text
@@ -244,12 +244,12 @@ Tool: **Read** · call `[TOOL_CALL_0019]`
 
 *2026-12-26 16:42:07 IST · saved record 21 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0020]`
+Tool call: **Bash** · call `[TOOL CALL 1045]`
 
 <!-- copy line=21 part=0 field="input-rest" bytes=116 fenced=1 -->
 ```json
 {
- "command": "git -C \"[PROJECT_FOLDER]\" diff -- src",
+ "command": "git -C \"[PROJECT FOLDER]\" diff -- src",
  "description": "Show uncommitted diff for src directory"
 }
 ```
@@ -260,12 +260,12 @@ Tool call: **Bash** · call `[TOOL_CALL_0020]`
 
 *2026-12-26 16:42:08 IST · saved record 22 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0021]`
+Tool call: **Read** · call `[TOOL CALL 1046]`
 
 <!-- copy line=22 part=0 field="input-rest" bytes=69 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\src\\components\\ui\\Amount.tsx"
+ "file_path": "[PROJECT FOLDER]\\src\\components\\ui\\Amount.tsx"
 }
 ```
 
@@ -275,12 +275,12 @@ Tool call: **Read** · call `[TOOL_CALL_0021]`
 
 *2026-12-26 16:42:08 IST · saved record 23 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0022]`
+Tool call: **Read** · call `[TOOL CALL 1047]`
 
 <!-- copy line=23 part=0 field="input-rest" bytes=56 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\src\\lib\\links.ts"
+ "file_path": "[PROJECT FOLDER]\\src\\lib\\links.ts"
 }
 ```
 
@@ -290,12 +290,12 @@ Tool call: **Read** · call `[TOOL_CALL_0022]`
 
 *2026-12-26 16:42:08 IST · saved record 24*
 
-Tool: **Bash** · call `[TOOL_CALL_0020]`
+Tool: **Bash** · call `[TOOL CALL 1045]`
 
-<!-- copy line=24 part=0.0 field="result" bytes=2183 fenced=1 -->
+<!-- copy line=24 part=0.0 field="result" bytes=2178 fenced=1 -->
 ```text
 <persisted-output>
-Output too large (45.8KB). Full output saved to: [LOCAL_USER_PATH_REDACTED]\.claude\projects\[PROJECT_FOLDER]\[SESSION_IDENTIFIER_REDACTED]\tool-results\bl86p3vkl.txt
+Output too large (45.8KB). Full output saved to: [PRIVATE LOCAL PATH REDACTED]\.claude\projects\[PROJECT FOLDER]\[SESSION ID REDACTED]\tool-results\bl86p3vkl.txt
 
 Preview (first 2KB):
 diff --git a/src/components/chart/MarginLine.tsx b/src/components/chart/MarginLine.tsx
@@ -1194,7 +1194,7 @@ index 5b2d072..3e4a3fa 100644
 
 *2026-12-26 16:42:08 IST · saved record 25*
 
-Tool: **Read** · call `[TOOL_CALL_0022]`
+Tool: **Read** · call `[TOOL CALL 1047]`
 
 <!-- copy line=25 part=0.0 field="result" bytes=342 fenced=1 -->
 ```text
@@ -1210,7 +1210,7 @@ Tool: **Read** · call `[TOOL_CALL_0022]`
 
 *2026-12-26 16:42:08 IST · saved record 26*
 
-Tool: **Read** · call `[TOOL_CALL_0021]`
+Tool: **Read** · call `[TOOL CALL 1046]`
 
 <!-- copy line=26 part=0.0 field="result" bytes=383 fenced=1 -->
 ```text
@@ -1238,13 +1238,13 @@ Tool: **Read** · call `[TOOL_CALL_0021]`
 
 *2026-12-26 16:42:11 IST · saved record 38 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0023]`
+Tool call: **Read** · call `[TOOL CALL 1048]`
 
 `file_path`:
 
-<!-- copy line=38 part=0 field="input:file_path" bytes=117 fenced=1 -->
+<!-- copy line=38 part=0 field="input:file_path" bytes=112 fenced=1 -->
 ```text
-[LOCAL_USER_PATH_REDACTED]\.claude\projects\[PROJECT_FOLDER]\[SESSION_IDENTIFIER_REDACTED]\tool-results\bl86p3vkl.txt
+[PRIVATE LOCAL PATH REDACTED]\.claude\projects\[PROJECT FOLDER]\[SESSION ID REDACTED]\tool-results\bl86p3vkl.txt
 ```
 
 <!-- copy line=38 part=0 field="input-rest" bytes=2 fenced=1 -->
@@ -1258,7 +1258,7 @@ Tool call: **Read** · call `[TOOL_CALL_0023]`
 
 *2026-12-26 16:42:11 IST · saved record 39*
 
-Tool: **Read** · call `[TOOL_CALL_0023]`
+Tool: **Read** · call `[TOOL CALL 1048]`
 
 <!-- copy line=39 part=0.0 field="result" bytes=50223 fenced=1 -->
 ```text
@@ -2117,12 +2117,12 @@ Tool: **Read** · call `[TOOL_CALL_0023]`
 
 *2026-12-26 16:42:11 IST · saved record 40 · model claude-haiku-5-5*
 
-Tool call: **Bash** · call `[TOOL_CALL_0024]`
+Tool call: **Bash** · call `[TOOL CALL 1049]`
 
 <!-- copy line=40 part=0 field="input-rest" bytes=106 fenced=1 -->
 ```json
 {
- "command": "git -C \"[PROJECT_FOLDER]\" diff --stat -- src",
+ "command": "git -C \"[PROJECT FOLDER]\" diff --stat -- src",
  "description": "Show diff stat for src"
 }
 ```
@@ -2133,7 +2133,7 @@ Tool call: **Bash** · call `[TOOL_CALL_0024]`
 
 *2026-12-26 16:42:12 IST · saved record 41*
 
-Tool: **Bash** · call `[TOOL_CALL_0024]`
+Tool: **Bash** · call `[TOOL CALL 1049]`
 
 <!-- copy line=41 part=0.0 field="result" bytes=937 fenced=1 -->
 ```text
@@ -2172,12 +2172,12 @@ Tool: **Bash** · call `[TOOL_CALL_0024]`
 
 *2026-12-26 16:42:15 IST · saved record 48 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0025]`
+Tool call: **Read** · call `[TOOL CALL 1050]`
 
 <!-- copy line=48 part=0 field="input-rest" bytes=62 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\src\\lib\\useArrivals.ts"
+ "file_path": "[PROJECT FOLDER]\\src\\lib\\useArrivals.ts"
 }
 ```
 
@@ -2187,7 +2187,7 @@ Tool call: **Read** · call `[TOOL_CALL_0025]`
 
 *2026-12-26 16:42:15 IST · saved record 49*
 
-Tool: **Read** · call `[TOOL_CALL_0025]`
+Tool: **Read** · call `[TOOL CALL 1050]`
 
 <!-- copy line=49 part=0.0 field="result" bytes=3722 fenced=1 -->
 ```text
@@ -2277,12 +2277,12 @@ Tool: **Read** · call `[TOOL_CALL_0025]`
 
 *2026-12-26 16:42:15 IST · saved record 50 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0026]`
+Tool call: **Read** · call `[TOOL CALL 1051]`
 
 <!-- copy line=50 part=0 field="input-rest" bytes=73 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\src\\components\\story\\Filings.tsx"
+ "file_path": "[PROJECT FOLDER]\\src\\components\\story\\Filings.tsx"
 }
 ```
 
@@ -2292,7 +2292,7 @@ Tool call: **Read** · call `[TOOL_CALL_0026]`
 
 *2026-12-26 16:42:15 IST · saved record 51*
 
-Tool: **Read** · call `[TOOL_CALL_0026]`
+Tool: **Read** · call `[TOOL CALL 1051]`
 
 <!-- copy line=51 part=0.0 field="result" bytes=6883 fenced=1 -->
 ```text
@@ -2446,12 +2446,12 @@ Tool: **Read** · call `[TOOL_CALL_0026]`
 
 *2026-12-26 16:42:15 IST · saved record 52 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0027]`
+Tool call: **Read** · call `[TOOL CALL 1052]`
 
 <!-- copy line=52 part=0 field="input-rest" bytes=74 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\src\\components\\chart\\YearBars.tsx"
+ "file_path": "[PROJECT FOLDER]\\src\\components\\chart\\YearBars.tsx"
 }
 ```
 
@@ -2461,7 +2461,7 @@ Tool call: **Read** · call `[TOOL_CALL_0027]`
 
 *2026-12-26 16:42:15 IST · saved record 53*
 
-Tool: **Read** · call `[TOOL_CALL_0027]`
+Tool: **Read** · call `[TOOL CALL 1052]`
 
 <!-- copy line=53 part=0.0 field="result" bytes=12602 fenced=1 -->
 ```text
@@ -2713,12 +2713,12 @@ Tool: **Read** · call `[TOOL_CALL_0027]`
 
 *2026-12-26 16:42:15 IST · saved record 54 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0028]`
+Tool call: **Read** · call `[TOOL CALL 1053]`
 
 <!-- copy line=54 part=0 field="input-rest" bytes=73 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\src\\components\\story\\Changes.tsx"
+ "file_path": "[PROJECT FOLDER]\\src\\components\\story\\Changes.tsx"
 }
 ```
 
@@ -2728,7 +2728,7 @@ Tool call: **Read** · call `[TOOL_CALL_0028]`
 
 *2026-12-26 16:42:15 IST · saved record 55*
 
-Tool: **Read** · call `[TOOL_CALL_0028]`
+Tool: **Read** · call `[TOOL CALL 1053]`
 
 <!-- copy line=55 part=0.0 field="result" bytes=3644 fenced=1 -->
 ```text
@@ -2821,13 +2821,13 @@ Tool: **Read** · call `[TOOL_CALL_0028]`
 
 *2026-12-26 16:43:17 IST · saved record 62 · model claude-haiku-5-5*
 
-Tool call: **Grep** · call `[TOOL_CALL_0029]`
+Tool call: **Grep** · call `[TOOL CALL 1054]`
 
 <!-- copy line=62 part=0 field="input-rest" bytes=161 fenced=1 -->
 ```json
 {
  "pattern": "useArrivals|selectYear|searchParams|location\\.search|URLSearchParams",
- "path": "[PROJECT_FOLDER]\\src",
+ "path": "[PROJECT FOLDER]\\src",
  "output_mode": "content",
  "-n": true
 }
@@ -2839,7 +2839,7 @@ Tool call: **Grep** · call `[TOOL_CALL_0029]`
 
 *2026-12-26 16:43:17 IST · saved record 63*
 
-Tool: **Grep** · call `[TOOL_CALL_0029]`
+Tool: **Grep** · call `[TOOL CALL 1054]`
 
 <!-- copy line=63 part=0.0 field="result" bytes=650 fenced=1 -->
 ```text
@@ -2861,12 +2861,12 @@ src\lib\useArrivals.ts:76:  }, [selectYear])
 
 *2026-12-26 16:43:17 IST · saved record 64 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0030]`
+Tool call: **Read** · call `[TOOL CALL 1055]`
 
-<!-- copy line=64 part=0 field="input-rest" bytes=126 fenced=1 -->
+<!-- copy line=64 part=0 field="input-rest" bytes=129 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\.claude\\skills\\vercel-react-best-practices\\rules\\client-event-listeners.md"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\.claude\\skills\\vercel-react-best-practices\\rules\\client-event-listeners.md"
 }
 ```
 
@@ -2876,7 +2876,7 @@ Tool call: **Read** · call `[TOOL_CALL_0030]`
 
 *2026-12-26 16:43:17 IST · saved record 65*
 
-Tool: **Read** · call `[TOOL_CALL_0030]`
+Tool: **Read** · call `[TOOL CALL 1055]`
 
 <!-- copy line=65 part=0.0 field="result" bytes=2185 fenced=1 -->
 ````text
@@ -2963,12 +2963,12 @@ Tool: **Read** · call `[TOOL_CALL_0030]`
 
 *2026-12-26 16:43:17 IST · saved record 66 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0031]`
+Tool call: **Read** · call `[TOOL CALL 1056]`
 
-<!-- copy line=66 part=0 field="input-rest" bytes=123 fenced=1 -->
+<!-- copy line=66 part=0 field="input-rest" bytes=126 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\.claude\\skills\\vercel-react-best-practices\\rules\\advanced-use-latest.md"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\.claude\\skills\\vercel-react-best-practices\\rules\\advanced-use-latest.md"
 }
 ```
 
@@ -2978,7 +2978,7 @@ Tool call: **Read** · call `[TOOL_CALL_0031]`
 
 *2026-12-26 16:43:17 IST · saved record 67*
 
-Tool: **Read** · call `[TOOL_CALL_0031]`
+Tool: **Read** · call `[TOOL CALL 1056]`
 
 <!-- copy line=67 part=0.0 field="result" bytes=1183 fenced=1 -->
 ````text
@@ -3030,12 +3030,12 @@ Tool: **Read** · call `[TOOL_CALL_0031]`
 
 *2026-12-26 16:43:17 IST · saved record 68 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0032]`
+Tool call: **Read** · call `[TOOL CALL 1057]`
 
-<!-- copy line=68 part=0 field="input-rest" bytes=133 fenced=1 -->
+<!-- copy line=68 part=0 field="input-rest" bytes=136 fenced=1 -->
 ```json
 {
- "file_path": "[LOCAL_USER_PATH_REDACTED]\\.claude\\skills\\vercel-react-best-practices\\rules\\rerender-no-inline-components.md"
+ "file_path": "[PRIVATE LOCAL PATH REDACTED]\\.claude\\skills\\vercel-react-best-practices\\rules\\rerender-no-inline-components.md"
 }
 ```
 
@@ -3045,7 +3045,7 @@ Tool call: **Read** · call `[TOOL_CALL_0032]`
 
 *2026-12-26 16:43:17 IST · saved record 69*
 
-Tool: **Read** · call `[TOOL_CALL_0032]`
+Tool: **Read** · call `[TOOL CALL 1057]`
 
 <!-- copy line=69 part=0.0 field="result" bytes=2375 fenced=1 -->
 ````text
@@ -3149,12 +3149,12 @@ Tool: **Read** · call `[TOOL_CALL_0032]`
 
 *2026-12-26 16:43:19 IST · saved record 76 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0033]`
+Tool call: **Read** · call `[TOOL CALL 1058]`
 
 <!-- copy line=76 part=0 field="input-rest" bytes=50 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\src\\App.tsx"
+ "file_path": "[PROJECT FOLDER]\\src\\App.tsx"
 }
 ```
 
@@ -3164,7 +3164,7 @@ Tool call: **Read** · call `[TOOL_CALL_0033]`
 
 *2026-12-26 16:43:19 IST · saved record 77*
 
-Tool: **Read** · call `[TOOL_CALL_0033]`
+Tool: **Read** · call `[TOOL CALL 1058]`
 
 <!-- copy line=77 part=0.0 field="result" bytes=2603 fenced=1 -->
 ```text
@@ -3248,12 +3248,12 @@ Tool: **Read** · call `[TOOL_CALL_0033]`
 
 *2026-12-26 16:43:19 IST · saved record 78 · model claude-haiku-5-5*
 
-Tool call: **Read** · call `[TOOL_CALL_0034]`
+Tool call: **Read** · call `[TOOL CALL 1059]`
 
 <!-- copy line=78 part=0 field="input-rest" bytes=72 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\src\\components\\ui\\KeepYears.tsx"
+ "file_path": "[PROJECT FOLDER]\\src\\components\\ui\\KeepYears.tsx"
 }
 ```
 
@@ -3263,7 +3263,7 @@ Tool call: **Read** · call `[TOOL_CALL_0034]`
 
 *2026-12-26 16:43:19 IST · saved record 79*
 
-Tool: **Read** · call `[TOOL_CALL_0034]`
+Tool: **Read** · call `[TOOL CALL 1059]`
 
 <!-- copy line=79 part=0.0 field="result" bytes=375 fenced=1 -->
 ```text
@@ -3297,7 +3297,7 @@ Tool: **Read** · call `[TOOL_CALL_0034]`
 
 *2026-12-26 16:44:38 IST · saved record 86 · model claude-haiku-5-5*
 
-Tool call: **SubagentHandback** · call `[TOOL_CALL_0035]`
+Tool call: **SubagentHandback** · call `[TOOL CALL 1060]`
 
 `message`:
 
@@ -3342,7 +3342,7 @@ Other changed files (Amount.tsx, links.ts, Opening, Timeline, YearPanel, MarginL
 
 *2026-12-26 16:44:38 IST · saved record 87*
 
-Tool: **SubagentHandback** · call `[TOOL_CALL_0035]`
+Tool: **SubagentHandback** · call `[TOOL CALL 1060]`
 
 <!-- copy line=87 part=0.0 field="result" bytes=61 fenced=1 -->
 ```text

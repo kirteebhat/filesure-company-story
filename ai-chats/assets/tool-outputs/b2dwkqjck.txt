@@ -2,8 +2,8 @@
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 const here = import.meta.dirname
-process.chdir('[PROJECT_FOLDER]')
-const { preview } = await import('file:///[PROJECT_FOLDER]/node_modules/vite/dist/node/index.js')
+process.chdir('[PROJECT FOLDER]')
+const { preview } = await import('file:///[PROJECT FOLDER]/node_modules/vite/dist/node/index.js')
 const [runs, ...builds] = process.argv.slice(2)
 for (const spec of builds) {
   const i = spec.indexOf(':'), label = spec.slice(0, i), outDir = spec.slice(i + 1)
@@ -302,10 +302,10 @@ working-2.json
 < process.exit(problems ? 1 : 0)
 ---
 > import { createRequire as __cr } from 'node:module'
-> const __req = __cr('file:///[PROJECT_FOLDER]/package.json')
+> const __req = __cr('file:///[PROJECT FOLDER]/package.json')
 > const __pw = __req('playwright-core')
 > const ENGINE = process.env.ENGINE ?? 'chromium'
-> const BASE = '[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/browsers'
+> const BASE = '[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/browsers'
 > const chromium = ENGINE === 'firefox' ? __pw.firefox : ENGINE === 'webkit' ? __pw.webkit : __pw.chromium
 > const LAUNCH = ENGINE === 'firefox' ? { executablePath: BASE + '/firefox-1589/firefox/firefox.exe', timeout: 60000 }
 >   : ENGINE === 'webkit' ? { executablePath: BASE + '/webkit-2413/Playwright.exe', timeout: 60000 }
@@ -318,7 +318,7 @@ working-2.json
 > import { readFileSync } from 'node:fs'
 > 
 > const url = 'http://localhost:4173/'
-> const source = JSON.parse(readFileSync(new URL('file:///[PROJECT_FOLDER]/data/raw/filings.json'), 'utf8'))
+> const source = JSON.parse(readFileSync(new URL('file:///[PROJECT FOLDER]/data/raw/filings.json'), 'utf8'))
 > const records = source.filings
 > 
 > /* ---- The expected values, from the source file alone ---- */
@@ -921,10 +921,10 @@ working-2.json
 < process.exit(problems ? 1 : 0)
 ---
 > import { createRequire as __cr } from 'node:module'
-> const __req = __cr('file:///[PROJECT_FOLDER]/package.json')
+> const __req = __cr('file:///[PROJECT FOLDER]/package.json')
 > const __pw = __req('playwright-core')
 > const ENGINE = process.env.ENGINE ?? 'chromium'
-> const BASE = '[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p13/browsers'
+> const BASE = '[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p13/browsers'
 > const chromium = ENGINE === 'firefox' ? __pw.firefox : ENGINE === 'webkit' ? __pw.webkit : __pw.chromium
 > const LAUNCH = ENGINE === 'firefox' ? { executablePath: BASE + '/firefox-1589/firefox/firefox.exe', timeout: 60000 }
 >   : ENGINE === 'webkit' ? { executablePath: BASE + '/webkit-2413/Playwright.exe', timeout: 60000 }

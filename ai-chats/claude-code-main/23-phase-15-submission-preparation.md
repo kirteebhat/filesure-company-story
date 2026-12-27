@@ -1,10 +1,10 @@
 # Claude Code main conversation: phase 15 submission preparation
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
-> Part 18 of 19, in the original order.
+> Reading part 23. It is the same text as [the complete file](../claude-code-main-conversation.md), split so that GitHub can display it.
 
 ---
 
@@ -130,15 +130,15 @@ I'll start with the brief: a fresh request to the official page, a search of the
 
 *2026-12-26 21:29:12 IST · saved record 7469 · model claude-opus-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0907]`
+Tool call: **Bash** · call `[TOOL CALL 0834]`
 
 `command`:
 
-<!-- copy line=7469 part=0 field="input:command" bytes=715 fenced=1 -->
+<!-- copy line=7469 part=0 field="input:command" bytes=705 fenced=1 -->
 ```bash
-for u in https://careers.filesure.in/project https://careers.filesure.in/jobs/ai-builder-internship; do echo "== $u"; curl -sL --max-time 30 -o "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/page.html" -w '%{http_code} %{content_type} %{size_download} final=%{url_effective}\n' "$u"; python -I -c "
+for u in https://careers.filesure.in/project https://careers.filesure.in/jobs/ai-builder-internship; do echo "== $u"; curl -sL --max-time 30 -o "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/page.html" -w '%{http_code} %{content_type} %{size_download} final=%{url_effective}\n' "$u"; python -I -c "
 import re,html,sys
-t=open(r'[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/page.html',encoding='utf-8',errors='replace').read()
+t=open(r'[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/page.html',encoding='utf-8',errors='replace').read()
 t=re.sub(r'(?s)<(script|style).*?</\1>',' ',t); t=html.unescape(re.sub(r'<[^>]+>','\n',t)); sys.stdout.reconfigure(encoding='utf-8'); print(re.sub(r'\s*\n\s*','\n',t).strip()[:7000])"; done
 ```
 
@@ -155,13 +155,13 @@ t=re.sub(r'(?s)<(script|style).*?</\1>',' ',t); t=html.unescape(re.sub(r'<[^>]+>
 
 *2026-12-26 21:29:16 IST · saved record 7470 · model claude-opus-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0908]`
+Tool call: **Bash** · call `[TOOL CALL 0835]`
 
 `command`:
 
-<!-- copy line=7470 part=0 field="input:command" bytes=864 fenced=1 -->
+<!-- copy line=7470 part=0 field="input:command" bytes=867 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && echo "== project files naming the brief"; git ls-files | grep -iE 'brief|assignment|instruction|task|take-?home'; ls -a; echo "== ever in history"; git log --all --name-only --format= | sort -u | grep -iE 'brief|assignment|instruction|take-?home'; echo "== your folders, by filename only"; for d in Downloads Desktop Documents OneDrive Pictures Videos; do timeout 40 find "[LOCAL_USER_PATH_REDACTED]/$d" -maxdepth 5 \( -name node_modules -o -name .git \) -prune -o -type f \( -iname '*filesure*' -o -iname '*tarangini*' -o -iname '*take*home*' -o -iname '*assignment*' -o -iname '*internship*' -o -iname '*ai*builder*' -o -iname '*filings*' \) -printf '%TY-%Tm-%Td %s %p\n' 2>/dev/null; done | head -40; echo "== references in docs"; grep -rnE 'careers\.filesure|job posting|brief' --include=*.md . --exclude-dir=node_modules | cut -c1-220
+cd "[PROJECT FOLDER]" && echo "== project files naming the brief"; git ls-files | grep -iE 'brief|assignment|instruction|task|take-?home'; ls -a; echo "== ever in history"; git log --all --name-only --format= | sort -u | grep -iE 'brief|assignment|instruction|take-?home'; echo "== your folders, by filename only"; for d in Downloads Desktop Documents OneDrive Pictures Videos; do timeout 40 find "[PRIVATE LOCAL PATH REDACTED]/$d" -maxdepth 5 \( -name node_modules -o -name .git \) -prune -o -type f \( -iname '*filesure*' -o -iname '*tarangini*' -o -iname '*take*home*' -o -iname '*assignment*' -o -iname '*internship*' -o -iname '*ai*builder*' -o -iname '*filings*' \) -printf '%TY-%Tm-%Td %s %p\n' 2>/dev/null; done | head -40; echo "== references in docs"; grep -rnE 'careers\.filesure|job posting|brief' --include=*.md . --exclude-dir=node_modules | cut -c1-220
 ```
 
 <!-- copy line=7470 part=0 field="input-rest" bytes=96 fenced=1 -->
@@ -177,13 +177,13 @@ cd "[PROJECT_FOLDER]" && echo "== project files naming the brief"; git ls-files 
 
 *2026-12-26 21:29:21 IST · saved record 7471 · model claude-opus-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0909]`
+Tool call: **Bash** · call `[TOOL CALL 0836]`
 
 `command`:
 
-<!-- copy line=7471 part=0 field="input:command" bytes=1379 fenced=1 -->
+<!-- copy line=7471 part=0 field="input:command" bytes=1374 fenced=1 -->
 ```bash
-L=https://filesure-company-story-silk.vercel.app; cd "[PROJECT_FOLDER]"; S="[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad"; date; echo "== headers"; curl -sI $L/ | tr -d '\r' | grep -iE '^HTTP|content-type|x-content|referrer|x-frame|x-robots|x-vercel|strict-transport|content-security'; echo "== paths"; for p in / /robots.txt /favicon.png /filesure-logo.png /design-system.html /no-such-page; do echo "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' $L$p) $p"; done; curl -s $L/robots.txt; echo "== page"; curl -s $L/ -o "$S/live.html"; grep -oE '<title>[^<]*|<meta name="robots"[^>]*>|assets/[A-Za-z0-9_.-]+' "$S/live.html" | sort -u; echo "== same bytes as local build?"; ls dist/assets | grep -E 'js|css'; for f in $(cd dist && find . -type f ! -name '*.woff*' | sed 's|^\./||'); do a=$(curl -s "$L/$f" | sha256sum | cut -c1-12); b=$(sha256sum < "dist/$f" | cut -c1-12); [ $a = $b ] && echo "same $f" || echo "DIFF $f $a $b"; done; curl -s $L/ | grep -ciE 'gmail|kirtee|AppData'; echo "== github"; git ls-remote origin; git status -sb; git rev-list --count --all; curl -s https://api.github.com/repos/kirteebhat/filesure-company-story | grep -E '"(homepage|description|visibility)"'; curl -s https://api.github.com/repos/kirteebhat/filesure-company-story/deployments | grep -E '"(sha|environment|created_at)"' | head
+L=https://filesure-company-story-silk.vercel.app; cd "[PROJECT FOLDER]"; S="[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad"; date; echo "== headers"; curl -sI $L/ | tr -d '\r' | grep -iE '^HTTP|content-type|x-content|referrer|x-frame|x-robots|x-vercel|strict-transport|content-security'; echo "== paths"; for p in / /robots.txt /favicon.png /filesure-logo.png /design-system.html /no-such-page; do echo "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' $L$p) $p"; done; curl -s $L/robots.txt; echo "== page"; curl -s $L/ -o "$S/live.html"; grep -oE '<title>[^<]*|<meta name="robots"[^>]*>|assets/[A-Za-z0-9_.-]+' "$S/live.html" | sort -u; echo "== same bytes as local build?"; ls dist/assets | grep -E 'js|css'; for f in $(cd dist && find . -type f ! -name '*.woff*' | sed 's|^\./||'); do a=$(curl -s "$L/$f" | sha256sum | cut -c1-12); b=$(sha256sum < "dist/$f" | cut -c1-12); [ $a = $b ] && echo "same $f" || echo "DIFF $f $a $b"; done; curl -s $L/ | grep -ciE 'gmail|kirtee|AppData'; echo "== github"; git ls-remote origin; git status -sb; git rev-list --count --all; curl -s https://api.github.com/repos/kirteebhat/filesure-company-story | grep -E '"(homepage|description|visibility)"'; curl -s https://api.github.com/repos/kirteebhat/filesure-company-story/deployments | grep -E '"(sha|environment|created_at)"' | head
 ```
 
 <!-- copy line=7471 part=0 field="input-rest" bytes=104 fenced=1 -->
@@ -199,13 +199,13 @@ L=https://filesure-company-story-silk.vercel.app; cd "[PROJECT_FOLDER]"; S="[LOC
 
 *2026-12-26 21:29:23 IST · saved record 7472 · model claude-opus-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0910]`
+Tool call: **Bash** · call `[TOOL CALL 0837]`
 
 `command`:
 
 <!-- copy line=7472 part=0 field="input:command" bytes=492 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && grep -nHiE 'deploy|publish|public|push|commit|remote|vercel|not yet|not tested|not met|missing|outstanding|awaiting|on hold|not started|unknown|README|phone|narrator|screen reader|lighthouse|node ' README.md PROJECT_PROGRESS.md docs/ASSIGNMENT_COMPLIANCE.md docs/FINAL_QA_CHECKLIST.md docs/DEPLOYMENT.md docs/SECURITY_AND_PRIVACY_AUDIT.md docs/PERFORMANCE_REPORT.md docs/ACCEPTANCE_CRITERIA.md docs/TECHNICAL_ARCHITECTURE.md docs/PRODUCT_REQUIREMENTS.md | cut -c1-330
+cd "[PROJECT FOLDER]" && grep -nHiE 'deploy|publish|public|push|commit|remote|vercel|not yet|not tested|not met|missing|outstanding|awaiting|on hold|not started|unknown|README|phone|narrator|screen reader|lighthouse|node ' README.md PROJECT_PROGRESS.md docs/ASSIGNMENT_COMPLIANCE.md docs/FINAL_QA_CHECKLIST.md docs/DEPLOYMENT.md docs/SECURITY_AND_PRIVACY_AUDIT.md docs/PERFORMANCE_REPORT.md docs/ACCEPTANCE_CRITERIA.md docs/TECHNICAL_ARCHITECTURE.md docs/PRODUCT_REQUIREMENTS.md | cut -c1-330
 ```
 
 <!-- copy line=7472 part=0 field="input-rest" bytes=77 fenced=1 -->
@@ -221,7 +221,7 @@ cd "[PROJECT_FOLDER]" && grep -nHiE 'deploy|publish|public|push|commit|remote|ve
 
 *2026-12-26 21:29:26 IST · saved record 7474*
 
-Tool: **Bash** · call `[TOOL_CALL_0907]`
+Tool: **Bash** · call `[TOOL CALL 0834]`
 
 <!-- copy line=7474 part=0.0 field="result" bytes=2995 fenced=1 -->
 ```text
@@ -350,9 +350,9 @@ CIN: U62013MH2023PTC411571
 
 *2026-12-26 21:29:28 IST · saved record 7476*
 
-Tool: **Bash** · call `[TOOL_CALL_0908]`
+Tool: **Bash** · call `[TOOL CALL 0835]`
 
-<!-- copy line=7476 part=0.0 field="result" bytes=5580 fenced=1 -->
+<!-- copy line=7476 part=0.0 field="result" bytes=4872 fenced=1 -->
 ```text
 == project files naming the brief
 docs/ASSIGNMENT_COMPLIANCE.md
@@ -384,23 +384,7 @@ vite.config.ts
 == ever in history
 docs/ASSIGNMENT_COMPLIANCE.md
 == your folders, by filename only
-2026-05-27 989333 [PERSONAL_FILE_REDACTED]
-2025-10-27 12203 [PERSONAL_FILE_REDACTED]
-2026-12-25 3164 [LOCAL_USER_PATH_REDACTED]/Downloads/filings.json
-2026-10-10 1070081 [PERSONAL_FILE_REDACTED]
-2026-09-13 20130 [PERSONAL_FILE_REDACTED]
-2026-09-13 17402 [PERSONAL_FILE_REDACTED]
-2026-09-13 19170 [PERSONAL_FILE_REDACTED]
-2026-09-13 15864 [PERSONAL_FILE_REDACTED]
-2026-05-27 426155 [PERSONAL_FILE_REDACTED]
-2025-05-05 240302 [PERSONAL_FILE_REDACTED]
-2025-05-14 203663 [PERSONAL_FILE_REDACTED]
-2025-05-14 290740 [PERSONAL_FILE_REDACTED]
-2025-05-14 205903 [PERSONAL_FILE_REDACTED]
-2025-05-14 276102 [PERSONAL_FILE_REDACTED]
-2025-05-14 342074 [PERSONAL_FILE_REDACTED]
-2025-05-14 334134 [PERSONAL_FILE_REDACTED]
-2025-05-14 180385 [PERSONAL_FILE_REDACTED]
+[PRIVATE FILE LISTING REDACTED: 17 files]
 == references in docs
 ./docs/ACCEPTANCE_CRITERIA.md:3:Criteria: draft 1 (Phase 1), to be revised once the brief is read. The application is built, through Phase 12. It is not deployed. Where each criterion stands is recorded in [State at Phas
 ./docs/ASSIGNMENT_COMPLIANCE.md:5:Update, 26 December 2026: since that check a README has been written, Lighthouse has been run, and the page has been checked in Firefox and WebKit. Still outstanding: the brief, deployme
@@ -441,9 +425,9 @@ docs/ASSIGNMENT_COMPLIANCE.md
 
 *2026-12-26 21:30:03 IST · saved record 7483*
 
-Tool: **Bash** · call `[TOOL_CALL_0909]`
+Tool: **Bash** · call `[TOOL CALL 0836]`
 
-<!-- copy line=7483 part=0.0 field="result" bytes=1379 fenced=1 -->
+<!-- copy line=7483 part=0.0 field="result" bytes=1371 fenced=1 -->
 ```text
 Sat Dec 26 21:29:28 IST 2026
 == headers
@@ -454,7 +438,7 @@ Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 X-Vercel-Cache: HIT
-X-Vercel-Id: [ACCOUNT_IDENTIFIER_REDACTED]
+X-Vercel-Id: [REQUEST ID REDACTED]
 == paths
 200 text/html; charset=utf-8 /
 200 text/plain; charset=utf-8 /robots.txt
@@ -497,12 +481,12 @@ ce37f6b1b5cf338a3704137f0c606aa9df2c6b0c	refs/heads/main
 
 *2026-12-26 21:30:03 IST · saved record 7484*
 
-Tool: **Bash** · call `[TOOL_CALL_0910]`
+Tool: **Bash** · call `[TOOL CALL 0837]`
 
-<!-- copy line=7484 part=0.0 field="result" bytes=2047 fenced=1 -->
+<!-- copy line=7484 part=0.0 field="result" bytes=2042 fenced=1 -->
 ```text
 <persisted-output>
-Output too large (31.4KB). Full output saved to: [LOCAL_USER_PATH_REDACTED]\.claude\projects\[PROJECT_FOLDER]\[SESSION_IDENTIFIER_REDACTED]\tool-results\bi1q000y0.txt
+Output too large (31.4KB). Full output saved to: [PRIVATE LOCAL PATH REDACTED]\.claude\projects\[PROJECT FOLDER]\[SESSION ID REDACTED]\tool-results\bi1q000y0.txt
 
 Preview (first 2KB):
 README.md:3:A public page that turns a company's raw filings into a story a first-time visitor can follow in about a minute: its history, revenue, profit or loss, important events, and the data problems that cannot yet be trusted.
@@ -752,13 +736,13 @@ The brief can't be retrieved: the official page returns 401 and no copy exists i
 
 *2026-12-26 21:30:09 IST · saved record 7496 · model claude-opus-5-6*
 
-Tool call: **Read** · call `[TOOL_CALL_0911]`
+Tool call: **Read** · call `[TOOL CALL 0838]`
 
 `file_path`:
 
-<!-- copy line=7496 part=0 field="input:file_path" bytes=117 fenced=1 -->
+<!-- copy line=7496 part=0 field="input:file_path" bytes=112 fenced=1 -->
 ```text
-[LOCAL_USER_PATH_REDACTED]\.claude\projects\[PROJECT_FOLDER]\[SESSION_IDENTIFIER_REDACTED]\tool-results\bi1q000y0.txt
+[PRIVATE LOCAL PATH REDACTED]\.claude\projects\[PROJECT FOLDER]\[SESSION ID REDACTED]\tool-results\bi1q000y0.txt
 ```
 
 <!-- copy line=7496 part=0 field="input-rest" bytes=2 fenced=1 -->
@@ -772,7 +756,7 @@ Tool call: **Read** · call `[TOOL_CALL_0911]`
 
 *2026-12-26 21:30:09 IST · saved record 7497*
 
-Tool: **Read** · call `[TOOL_CALL_0911]`
+Tool: **Read** · call `[TOOL CALL 0838]`
 
 <!-- copy line=7497 part=0.0 field="result" bytes=32808 fenced=1 -->
 ```text
@@ -979,13 +963,13 @@ Tool: **Read** · call `[TOOL_CALL_0911]`
 
 *2026-12-26 21:30:12 IST · saved record 7498 · model claude-opus-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0912]`
+Tool call: **Bash** · call `[TOOL CALL 0839]`
 
 `command`:
 
-<!-- copy line=7498 part=0 field="input:command" bytes=491 fenced=1 -->
+<!-- copy line=7498 part=0 field="input:command" bytes=497 fenced=1 -->
 ```bash
-ls -l --time-style=full-iso [LOCAL_USER_PATH_REDACTED]/Downloads/filings.json | cut -c30-90; cd "[PROJECT_FOLDER]"; sha256sum [LOCAL_USER_PATH_REDACTED]/Downloads/filings.json data/raw/filings.json | cut -c1-20; git log --reverse --format='%h %aI' | head -1; echo "== first screen numbers in docs"; sed -n 55,82p docs/ACCEPTANCE_CRITERIA.md | cut -c1-260; sed -n 28,45p README.md; sed -n 1,12p docs/PERFORMANCE_REPORT.md | cut -c1-240; sed -n 58,100p docs/PERFORMANCE_REPORT.md | cut -c1-260
+ls -l --time-style=full-iso [PRIVATE LOCAL PATH REDACTED]/Downloads/filings.json | cut -c30-90; cd "[PROJECT FOLDER]"; sha256sum [PRIVATE LOCAL PATH REDACTED]/Downloads/filings.json data/raw/filings.json | cut -c1-20; git log --reverse --format='%h %aI' | head -1; echo "== first screen numbers in docs"; sed -n 55,82p docs/ACCEPTANCE_CRITERIA.md | cut -c1-260; sed -n 28,45p README.md; sed -n 1,12p docs/PERFORMANCE_REPORT.md | cut -c1-240; sed -n 58,100p docs/PERFORMANCE_REPORT.md | cut -c1-260
 ```
 
 <!-- copy line=7498 part=0 field="input-rest" bytes=94 fenced=1 -->
@@ -1001,15 +985,15 @@ ls -l --time-style=full-iso [LOCAL_USER_PATH_REDACTED]/Downloads/filings.json | 
 
 *2026-12-26 21:30:17 IST · saved record 7499 · model claude-opus-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0913]`
+Tool call: **Bash** · call `[TOOL CALL 0840]`
 
 `command`:
 
-<!-- copy line=7499 part=0 field="input:command" bytes=1771 fenced=1 -->
+<!-- copy line=7499 part=0 field="input:command" bytes=1761 fenced=1 -->
 ```bash
-cat > "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/live.mjs" <<'EOF'
+cat > "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/live.mjs" <<'EOF'
 import { createRequire } from 'node:module'
-const pw = createRequire('file:///[PROJECT_FOLDER]/package.json')('playwright-core')
+const pw = createRequire('file:///[PROJECT FOLDER]/package.json')('playwright-core')
 const L = 'https://filesure-company-story-silk.vercel.app/', b = await pw.chromium.launch({ channel: 'msedge' })
 await Promise.all([['desktop', { viewport: { width: 1280, height: 800 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]].map(async ([n, o]) => {
   const c = await b.newContext(o), p = await c.newPage(), logs = [], bad = [], hosts = new Set()
@@ -1022,7 +1006,7 @@ await Promise.all([['desktop', { viewport: { width: 1280, height: 800 } }], ['ph
   console.log(n, JSON.stringify({ ...d, openRecord: await p.locator('#filings button[aria-expanded="true"]').innerText(), console: logs, failed: bad, hosts: [...hosts] })); await c.close()
 })); await b.close()
 EOF
-node "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER_REDACTED]/scratchpad/p14/live.mjs"
+node "[PRIVATE LOCAL PATH REDACTED]/AppData/Local/Temp/claude/s/[SESSION ID REDACTED]/scratchpad/p14/live.mjs"
 ```
 
 <!-- copy line=7499 part=0 field="input-rest" bytes=82 fenced=1 -->
@@ -1038,11 +1022,11 @@ node "[LOCAL_USER_PATH_REDACTED]/AppData/Local/Temp/claude/s/[SESSION_IDENTIFIER
 
 *2026-12-26 21:30:19 IST · saved record 7507*
 
-Tool: **Bash** · call `[TOOL_CALL_0912]`
+Tool: **Bash** · call `[TOOL CALL 0839]`
 
-<!-- copy line=7507 part=0.0 field="result" bytes=6558 fenced=1 -->
+<!-- copy line=7507 part=0.0 field="result" bytes=6574 fenced=1 -->
 ````text
- 2026-12-25 13:20:53.908467300 +0530 [PERSONAL_FILE_REDACTED]
+ 2026-12-25 13:20:53.908467300 +0530 [PRIVATE LOCAL PATH REDACTED]/Downloads/
 ba2e47f2f4185975d3f3
 ba2e47f2f4185975d3f3
 02c45c5 2026-12-25T17:16:00+05:30
@@ -1154,7 +1138,7 @@ The score of 66 (up from 58) is limited by the `noindex` meta tag: Lighthouse ma
 
 *2026-12-26 21:30:32 IST · saved record 7508*
 
-Tool: **Bash** · call `[TOOL_CALL_0913]`
+Tool: **Bash** · call `[TOOL CALL 0840]`
 
 <!-- copy line=7508 part=0.0 field="result" bytes=641 fenced=1 -->
 ```text

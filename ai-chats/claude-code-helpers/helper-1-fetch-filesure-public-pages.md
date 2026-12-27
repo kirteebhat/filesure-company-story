@@ -1,8 +1,8 @@
 # Claude Code helper: Fetch FileSure public pages
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
 > Claude started this helper during the main conversation. The user did not type in it.
 
@@ -45,7 +45,7 @@ Your final report is delivered through SubagentHandback: when your work is compl
 
 *2026-12-25 13:48:30 IST · saved record 14 · model claude-haiku-5-5*
 
-Tool call: **WebFetch** · call `[TOOL_CALL_0001]`
+Tool call: **WebFetch** · call `[TOOL CALL 1026]`
 
 `prompt`:
 
@@ -67,7 +67,7 @@ Report verbatim: all navigation menu items (top nav, footer nav) with their link
 
 *2026-12-25 13:48:31 IST · saved record 15 · model claude-haiku-5-5*
 
-Tool call: **WebFetch** · call `[TOOL_CALL_0002]`
+Tool call: **WebFetch** · call `[TOOL CALL 1027]`
 
 `prompt`:
 
@@ -89,7 +89,7 @@ Report verbatim: all navigation menu items (top nav, footer nav) with their link
 
 *2026-12-25 13:48:32 IST · saved record 16*
 
-Tool: **WebFetch** · call `[TOOL_CALL_0002]`
+Tool: **WebFetch** · call `[TOOL CALL 1027]`
 
 <!-- copy line=16 part=0.0 field="result" bytes=215 fenced=1 -->
 ```text
@@ -104,7 +104,7 @@ The response body was not retrieved. If this URL requires authentication, use an
 
 *2026-12-25 13:48:33 IST · saved record 17*
 
-Tool: **WebFetch** · call `[TOOL_CALL_0001]`
+Tool: **WebFetch** · call `[TOOL CALL 1026]`
 
 <!-- copy line=17 part=0.0 field="result" bytes=215 fenced=1 -->
 ```text
@@ -128,7 +128,7 @@ The response body was not retrieved. If this URL requires authentication, use an
 
 *2026-12-25 13:48:36 IST · saved record 25 · model claude-haiku-5-5*
 
-Tool call: **SubagentHandback** · call `[TOOL_CALL_0003]`
+Tool call: **SubagentHandback** · call `[TOOL CALL 1028]`
 
 `message`:
 
@@ -155,7 +155,7 @@ If you need this research, a browser-based capture of the pages or saved HTML yo
 
 *2026-12-25 13:48:36 IST · saved record 26*
 
-Tool: **SubagentHandback** · call `[TOOL_CALL_0003]`
+Tool: **SubagentHandback** · call `[TOOL CALL 1028]`
 
 <!-- copy line=26 part=0.0 field="result" bytes=61 fenced=1 -->
 ```text

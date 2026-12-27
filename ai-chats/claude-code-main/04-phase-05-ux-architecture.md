@@ -1,10 +1,10 @@
 # Claude Code main conversation: phase 05 ux architecture
 
-> **Public copy with privacy redactions.** Personal details were replaced by labels in square brackets, such as `[PERSONAL_EMAIL_REDACTED]`. The rest of the message text was not rewritten. See [INDEX.md](../INDEX.md) for what was changed. The complete original is kept privately.
+> **Privacy-protected copy, not the original export.** Personal and work details, and the computer's name and model, were replaced with labels in square brackets, private folder listings were replaced with a note, and some images are left out. Messages are not summarised or reworded, and are in their original order, up to 27 December 2026, 15:42 IST. See [README.md](../README.md) for what was changed and what is missing.
 >
-> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this public copy.
+> Headings, labels and notes in this style were added for reading. Lines starting `<!-- copy` record the length of each item in this copy.
 >
-> Part 4 of 19, in the original order.
+> Reading part 4. It is the same text as [the complete file](../claude-code-main-conversation.md), split so that GitHub can display it.
 
 ---
 
@@ -98,7 +98,7 @@ Starting Phase 5, which is design documents only, with no page code. I'm designi
 
 *2026-12-25 14:52:50 IST · saved record 538 · model claude-sonnet-5-6*
 
-Tool call: **Write** · call `[TOOL_CALL_0139]`
+Tool call: **Write** · call `[TOOL CALL 0066]`
 
 `content`:
 
@@ -288,7 +288,7 @@ The memorable elements are the opening sentence and the **record map**, a small 
 <!-- copy line=538 part=0 field="input-rest" bytes=62 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\UX_ARCHITECTURE.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\UX_ARCHITECTURE.md"
 }
 ```
 
@@ -298,7 +298,7 @@ The memorable elements are the opening sentence and the **record map**, a small 
 
 *2026-12-25 14:52:56 IST · saved record 539 · model claude-sonnet-5-6*
 
-Tool call: **Write** · call `[TOOL_CALL_0140]`
+Tool call: **Write** · call `[TOOL CALL 0067]`
 
 `content`:
 
@@ -364,7 +364,7 @@ These are design assumptions, not research with real users.
 <!-- copy line=539 part=0 field="input-rest" bytes=60 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\USER_JOURNEYS.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\USER_JOURNEYS.md"
 }
 ```
 
@@ -374,7 +374,7 @@ These are design assumptions, not research with real users.
 
 *2026-12-25 14:53:07 IST · saved record 540 · model claude-sonnet-5-6*
 
-Tool call: **Write** · call `[TOOL_CALL_0141]`
+Tool call: **Write** · call `[TOOL CALL 0068]`
 
 `content`:
 
@@ -477,7 +477,7 @@ Native disclosure under the charts. Columns: year, revenue, profit, margin, stat
 <!-- copy line=540 part=0 field="input-rest" bytes=72 fenced=1 -->
 ```json
 {
- "file_path": "[PROJECT_FOLDER]\\docs\\INTERACTION_SPECIFICATION.md"
+ "file_path": "[PROJECT FOLDER]\\docs\\INTERACTION_SPECIFICATION.md"
 }
 ```
 
@@ -487,13 +487,13 @@ Native disclosure under the charts. Columns: year, revenue, profit, margin, stat
 
 *2026-12-25 14:53:11 IST · saved record 541 · model claude-sonnet-5-6*
 
-Tool call: **Bash** · call `[TOOL_CALL_0142]`
+Tool call: **Bash** · call `[TOOL CALL 0069]`
 
 `command`:
 
 <!-- copy line=541 part=0 field="input:command" bytes=1636 fenced=1 -->
 ```bash
-cd "[PROJECT_FOLDER]" && cat > patch.py <<'EOF'
+cd "[PROJECT FOLDER]" && cat > patch.py <<'EOF'
 p = 'PROJECT_PROGRESS.md'
 t = open(p, encoding='utf-8').read()
 def sub(old, new):
@@ -538,11 +538,11 @@ EOF
 
 *2026-12-25 14:53:11 IST · saved record 543*
 
-Tool: **Write** · call `[TOOL_CALL_0139]`
+Tool: **Write** · call `[TOOL CALL 0066]`
 
 <!-- copy line=543 part=0.0 field="result" bytes=138 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\UX_ARCHITECTURE.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\UX_ARCHITECTURE.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -551,11 +551,11 @@ File created successfully at: [PROJECT_FOLDER]\docs\UX_ARCHITECTURE.md (file sta
 
 *2026-12-25 14:53:11 IST · saved record 552*
 
-Tool: **Write** · call `[TOOL_CALL_0140]`
+Tool: **Write** · call `[TOOL CALL 0067]`
 
 <!-- copy line=552 part=0.0 field="result" bytes=136 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\USER_JOURNEYS.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\USER_JOURNEYS.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -564,11 +564,11 @@ File created successfully at: [PROJECT_FOLDER]\docs\USER_JOURNEYS.md (file state
 
 *2026-12-25 14:53:11 IST · saved record 554*
 
-Tool: **Write** · call `[TOOL_CALL_0141]`
+Tool: **Write** · call `[TOOL CALL 0068]`
 
 <!-- copy line=554 part=0.0 field="result" bytes=148 fenced=1 -->
 ```text
-File created successfully at: [PROJECT_FOLDER]\docs\INTERACTION_SPECIFICATION.md (file state is current in your context — no need to Read it back)
+File created successfully at: [PROJECT FOLDER]\docs\INTERACTION_SPECIFICATION.md (file state is current in your context — no need to Read it back)
 ```
 
 ---
@@ -577,7 +577,7 @@ File created successfully at: [PROJECT_FOLDER]\docs\INTERACTION_SPECIFICATION.md
 
 *2026-12-25 14:53:13 IST · saved record 555*
 
-Tool: **Bash** · call `[TOOL_CALL_0142]`
+Tool: **Bash** · call `[TOOL CALL 0069]`
 
 <!-- copy line=555 part=0.0 field="result" bytes=306 fenced=1 -->
 ```text

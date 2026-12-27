@@ -100,7 +100,7 @@ The site is a static build of `dist/`. It has not been deployed yet. See [docs/D
 
 ## How AI tools were used
 
-The project was built with an AI coding assistant (Claude Code, by Anthropic), working phase by phase under the author's direction. The assistant wrote and edited code and documents. Each phase was reviewed before the next began. Calculations were checked independently (`scripts/audit/verify.py` and `tests/unit/fixtures/expected.py`), and browser results were recorded only when the checks had actually run. Development transcripts are not part of this repository.
+The project was built with an AI coding assistant (Claude Code, by Anthropic), working phase by phase under the author's direction. The assistant wrote and edited code and documents. Each phase was reviewed before the next began. Calculations were checked independently (`scripts/audit/verify.py` and `tests/unit/fixtures/expected.py`), and browser results were recorded only when the checks had actually run. The AI conversations are in [ai-chats/](ai-chats/README.md), as Markdown copies with personal and confidential details redacted.
 
 ## Documents
 
